@@ -1,0 +1,10 @@
+{
+  "name": "CodeSeekho",
+  "short_name": "CodeSeekho",
+  "description": "Learn Python, SQL, HTML, CSS and JavaScript for free, in English or Hinglish.",
+  "start_url": "./",
+  "display": "standalone",
+  "background_color": "#F5F5F7",
+  "theme_color": "#0071E3",
+  "icons": [{ "src": "img/icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" }]
+}
