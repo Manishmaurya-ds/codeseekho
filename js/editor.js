@@ -6,6 +6,7 @@ import { $, h, esc, copyText, toast } from './ui.js';
 import { runPython, stopPython, isReady as pyStarted } from './runners/python.js';
 import { runWeb } from './runners/web.js';
 import { runSql, sqlReady } from './runners/sql.js';
+import { TABLES } from './runners/sql-seed.js';
 import { renderTurtle } from './runners/turtle-view.js';
 import * as store from './store.js';
 
@@ -71,6 +72,8 @@ export function createEditor(opts) {
   const stdinTa = $('.ed-stdin textarea', root);
   if (stdinTa && opts.stdin) stdinTa.value = opts.stdin;
   ta.value = saved ?? original;
+
+  if (lang === 'sql' && opts.mode !== 'playground') addTablePanel(root, `${original}\n${opts.check?.expect || ''}`, isEx);
 
   const stdinBox = $('.ed-stdin', root);
   const paint = () => {
@@ -175,6 +178,7 @@ export function createEditor(opts) {
     setRunning(true);
     const code = ta.value;
     const check = withCheck ? opts.check || {} : {};
+    let note = '';
     let verdict;
     const started = performance.now();
     try {
@@ -192,8 +196,10 @@ export function createEditor(opts) {
         if (!res.error && !printed && !res.images?.length && !res.turtle) out.write(t('noOutput'), 'muted');
         if (withCheck) {
           if (check.expect != null) verdict = !res.error && norm(printed) === norm(check.expect);
-          else if (check.test) verdict = !!res.test_ok;
-          else verdict = !res.error;
+          else if (check.test) {
+            verdict = !!res.test_ok;
+            if (!verdict && res.test_error && !res.error) note = res.test_error;
+          } else verdict = !res.error;
         }
       } else if (lang === 'sql') {
         if (!sqlReady()) status.textContent = t('loadingSql');
@@ -227,7 +233,7 @@ export function createEditor(opts) {
     } finally {
       setRunning(false);
     }
-    if (withCheck) showVerdict(verdict);
+    if (withCheck) showVerdict(verdict, note);
     const r = outBox.getBoundingClientRect();
     if (r.top > innerHeight - 120) outBox.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
     return verdict;
@@ -247,7 +253,7 @@ export function createEditor(opts) {
     });
   }
 
-  function showVerdict(ok) {
+  function showVerdict(ok, note = '') {
     root.classList.toggle('passed', !!ok);
     root.classList.toggle('failed', !ok);
     const box = h(`<div class="verdict ${ok ? 'ok' : 'no'}" role="status">${icon(ok ? 'circle-check' : 'alert-triangle')}<span></span></div>`);
@@ -258,6 +264,11 @@ export function createEditor(opts) {
       opts.onSolved?.();
     } else {
       $('span', box).textContent = t('wrong');
+      if (note) {
+        const small = h('<small class="verdict-note"></small>');
+        small.textContent = note;
+        box.append(small);
+      }
     }
     outBox.prepend(box);
   }
@@ -275,6 +286,33 @@ export function createEditor(opts) {
 }
 
 /** XP pop and badge toast. Kept in one place so every reward looks the same. */
+/** In SQL lessons: which tables the query uses, their columns, and (on tap) every row, so learners know the data. */
+function addTablePanel(root, src, open) {
+  const used = Object.keys(TABLES).filter((n) => new RegExp(`\\b${n}\\b`, 'i').test(src));
+  if (!used.length) return;
+  const box = h(`<details class="ed-tables" ${open ? 'open' : ''}>
+    <summary>${icon('database')}<span class="ed-tables-label">${t('tablesUsed')}</span>
+      <span class="ed-tables-list">${used.map((n) => `<span><b>${n}</b> (${TABLES[n]})</span>`).join('')}</span></summary>
+    <div class="ed-tables-rows"></div></details>`);
+  let loaded = false;
+  const load = async () => {
+    if (loaded) return;
+    loaded = true;
+    const body = $('.ed-tables-rows', box);
+    body.textContent = '…';
+    const res = await runSql(used.map((n) => `SELECT * FROM ${n};`).join('\n'));
+    body.textContent = '';
+    res.results.forEach((r, i) => {
+      body.append(h(`<div class="sql-result"><div class="sql-meta"><b>${used[i]}</b> · ${r.values.length} rows</div>
+        <div class="sql-scroll"><table><thead><tr>${r.columns.map((c) => `<th>${esc(c)}</th>`).join('')}</tr></thead>
+        <tbody>${r.values.map((row) => `<tr>${row.map((v) => `<td class="${v === null ? 'null' : typeof v === 'number' ? 'num' : ''}">${v === null ? 'NULL' : esc(v)}</td>`).join('')}</tr>`).join('')}</tbody></table></div></div>`));
+    });
+  };
+  box.addEventListener('toggle', () => { if (box.open) load(); });
+  if (open) load();
+  $('.ed-head', root).after(box);
+}
+
 export function celebrate(badges = [], xp = 0, anchor = null) {
   if (xp && anchor) {
     const r = anchor.getBoundingClientRect();

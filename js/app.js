@@ -9,6 +9,7 @@ import { CONFIG } from './config.js';
 import { mountChat, setChatContext } from './chat.js';
 import { TABLES } from './runners/sql-seed.js';
 import { bento, wireBento, activityRings } from './bento.js';
+import { renderQuiz } from './quiz.js';
 
 const main = $('#main');
 
@@ -185,15 +186,32 @@ function viewCourse(c) {
     ${c.sections.map((sec) => `<section class="unit">
       <h2>${esc(tr(sec.title))}</h2>
       <ol class="lesson-list">${sec.lessons.map((l) => `<li><a href="#/c/${c.id}/${l.id}" class="${s.done[l.key] ? 'done' : ''}">
-        <span class="lnum">${s.done[l.key] ? icon('check') : l.index + 1}</span><span class="ltitle">${esc(tr(l.title))}</span>
+        <span class="lnum">${s.done[l.key] ? icon('check') : l.index + 1}</span><span class="ltitle">${esc(tr(l.title))}${lessonMeta(l)}</span>
         ${l.blocks.some((b) => b.exercise) ? `<span class="lex ${s.ex[l.key] ? 'solved' : ''}" title="Has an exercise">${icon('target')}</span>` : ''}</a></li>`).join('')}</ol>
     </section>`).join('')}
   </div>`);
   return { el, title: `${c.name} · ${CONFIG.siteName}`, tab: 'learn' };
 }
 
-function renderBlock(b, lesson) {
+/** "18 examples · 40 questions" under the title of a lesson written in the detailed format. */
+function lessonMeta(l) {
+  if (!l.blocks.some((b) => b.h)) return '';
+  const ex = l.blocks.filter((b) => b.code !== undefined).length;
+  const qs = l.blocks.reduce((n, b) => n + (b.exercise ? 1 : 0) + (b.quiz ? b.quiz.length : 0), 0);
+  return `<small class="lmeta">${ex} ${t('examples')} · ${qs} ${t('questions')}</small>`;
+}
+
+function renderBlock(b, lesson, ctx = { ex: 0, example: 0, q: 0, subs: [] }) {
   const c = lesson.course;
+  if (b.h) {
+    const id = `sub-${ctx.subs.length + 1}`;
+    ctx.subs.push({ id, title: tr(b.h) });
+    return h(`<h2 class="sub" id="${id}">${esc(tr(b.h))}</h2>`);
+  }
+  if (b.how) {
+    return h(`<details class="how" open><summary>${icon('list-check')}<span>${t('howItWorks')}</span></summary><div class="prose">${md(tr(b.how))}</div></details>`);
+  }
+  if (b.quiz) return renderQuiz(b.quiz, lesson, ctx);
   if (typeof b === 'string' || (b.en && !b.code && !b.exercise)) return h(`<div class="prose">${md(tr(b))}</div>`);
   if (b.tip || b.warn) {
     const v = b.tip || b.warn;
@@ -206,13 +224,21 @@ function renderBlock(b, lesson) {
       ed.el.classList.add('static');
       return ed.el;
     }
-    return createEditor({ lang, code: b.code, html: b.html, stdin: b.stdin, preview: b.preview, mode: 'example' }).el;
+    const ed = createEditor({ lang, code: b.code, html: b.html, stdin: b.stdin, preview: b.preview, mode: 'example' });
+    if (!b.title) return ed.el;
+    ctx.example += 1;
+    const card = h(`<div class="example"><p class="ex-title"><span class="ex-n">${t('example')} ${ctx.example}</span><span>${esc(tr(b.title))}</span></p></div>`);
+    card.append(ed.el);
+    return card;
   }
   if (b.exercise) {
     const x = b.exercise;
     const lang = x.lang || c.runner;
+    ctx.ex += 1;
+    const key = ctx.ex === 1 ? lesson.key : `${lesson.key}~${ctx.ex}`;
+    const numbered = lesson.blocks.filter((y) => y.exercise).length > 1;
     const wrap = h(`<section class="exercise">
-      <h3>${icon('target')}${t('tryIt')}</h3>
+      <h3>${icon('target')}${numbered ? `${t('exercise')} ${ctx.ex}` : t('tryIt')}</h3>
       <div class="prose">${md(tr(x.task))}</div>
       <div class="ex-help">
         ${x.hint ? `<details><summary>${icon('bulb')}${t('hint')}</summary><div class="prose">${md(tr(x.hint))}</div></details>` : ''}
@@ -221,8 +247,8 @@ function renderBlock(b, lesson) {
     </section>`);
     if (x.solution) $('.sol-code', wrap).textContent = x.solution;
     const ed = createEditor({
-      lang, code: x.starter ?? '', html: x.html, stdin: x.stdin, preview: x.preview, mode: 'exercise', key: lesson.key,
-      check: { expect: x.expect, test: x.test }, storageKey: `codeseekho:ex:${lesson.key}`,
+      lang, code: x.starter ?? '', html: x.html, stdin: x.stdin, preview: x.preview, mode: 'exercise', key,
+      check: { expect: x.expect, test: x.test }, storageKey: `codeseekho:ex:${key}`,
     });
     $('.ex-help', wrap).before(ed.el);
     return wrap;
@@ -257,7 +283,17 @@ function viewLesson(c, l) {
     </article>
   </div>`);
   const blocks = $('.blocks', el);
-  l.blocks.forEach((b) => blocks.append(renderBlock(b, l)));
+  const ctx = { ex: 0, example: 0, q: 0, subs: [] };
+  l.blocks.forEach((b) => blocks.append(renderBlock(b, l, ctx)));
+  if (ctx.subs.length >= 2) {
+    const nav = h(`<nav class="in-lesson" aria-label="${t('inThisLesson')}"><p>${t('inThisLesson')}</p>
+      <ol>${ctx.subs.map((x) => `<li><button type="button" data-to="${x.id}">${esc(x.title)}</button></li>`).join('')}</ol></nav>`);
+    nav.addEventListener('click', (e) => {
+      const to = e.target.closest('button')?.dataset.to;
+      if (to) $(`#${to}`, el)?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    });
+    blocks.prepend(nav);
+  }
   const btn = $('.done-btn', el);
   const paintBtn = () => {
     const done = !!store.get().done[l.key];

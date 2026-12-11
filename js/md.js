@@ -45,7 +45,8 @@ export function md(src) {
     } else if (/^\|.*\|\s*$/.test(line)) {
       const rows = [];
       while (i < lines.length && /^\|.*\|\s*$/.test(lines[i])) { rows.push(lines[i]); i += 1; }
-      const cells = (r) => r.trim().slice(1, -1).split('|').map((c) => c.trim());
+      // \| inside a cell is a literal pipe, not a column break.
+      const cells = (r) => r.trim().slice(1, -1).replace(/\\\|/g, '\u0000').split('|').map((c) => c.trim().replace(/\u0000/g, '|'));
       const head = cells(rows[0]);
       const body = rows.slice(rows[1] && /^\|[\s:-]+\|/.test(rows[1]) ? 2 : 1).map(cells);
       out.push(`<div class="md-table"><table><thead><tr>${head.map((c) => `<th>${inline(c)}</th>`).join('')}</tr></thead><tbody>${

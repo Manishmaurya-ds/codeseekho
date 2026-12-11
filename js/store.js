@@ -2,8 +2,9 @@
 const KEY = 'codeseekho:progress:v1';
 const XP_LESSON = 10;
 const XP_EXERCISE = 20;
+const XP_QUIZ = 5;
 
-const blank = () => ({ xp: 0, done: {}, ex: {}, days: [], badges: {}, runs: 0, name: '', last: null });
+const blank = () => ({ xp: 0, done: {}, ex: {}, quiz: {}, days: [], badges: {}, runs: 0, name: '', last: null });
 let state = blank();
 try { state = { ...blank(), ...JSON.parse(localStorage.getItem(KEY) || '{}') }; } catch { /* ignore */ }
 const listeners = new Set();
@@ -110,6 +111,17 @@ export function solveExercise(key) {
   const badges = checkBadges();
   save();
   return { xp: XP_EXERCISE, badges };
+}
+
+/** A quick-check question answered correctly for the first time. */
+export function answerQuiz(key) {
+  if (state.quiz[key]) return { xp: 0, badges: [] };
+  state.quiz[key] = Date.now();
+  state.xp += XP_QUIZ;
+  markDay();
+  const badges = checkBadges();
+  save();
+  return { xp: XP_QUIZ, badges };
 }
 
 export function countRun(kind) {
