@@ -5,7 +5,6 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, os.path.join(ROOT, 'js', 'runners'))
 import cs_runtime  # noqa: E402
 import tempfile  # noqa: E402
-os.chdir(tempfile.mkdtemp(prefix='cs-dev-'))  # examples that write files must not litter the project
 
 class H(http.server.SimpleHTTPRequestHandler):
     def __init__(self, *a, **k):
@@ -53,5 +52,6 @@ def split_sql(sql):
     return [p for p in parts if p.strip()]
 
 if __name__ == '__main__':
+    os.chdir(tempfile.mkdtemp(prefix='cs-dev-'))  # examples that write files must not litter the project
     port = int(sys.argv[1]) if len(sys.argv) > 1 else 8123
     http.server.ThreadingHTTPServer(('127.0.0.1', port), H).serve_forever()

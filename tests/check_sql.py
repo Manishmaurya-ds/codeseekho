@@ -22,6 +22,11 @@ for b in blocks:
         got = run(b['code'])
     except Exception as e:
         fails += 1; print('FAILED', where, e); continue
+    if b['kind'] == 'sqlquiz':
+        ok = got is not None and (len(got) == int(b['expect']) if b['mode'] == 'rows' else (len(got) > 0 and str(got[0][0]) == b['expect']))
+        if not ok:
+            fails += 1; print('QUIZ ANSWER WRONG', where, got, b['expect'])
+        continue
     if b['kind'] == 'example':
         if got is None and 'SELECT' in b['code'].upper():
             fails += 1; print('NO RESULT', where)
