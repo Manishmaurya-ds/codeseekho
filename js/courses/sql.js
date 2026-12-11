@@ -3,6 +3,7 @@
 import { sqlCore } from './sql-pro-1.js';
 import { sqlAnalysis, sqlDesign } from './sql-pro-2.js';
 import { sqlAdvanced } from './sql-pro-3.js';
+import { sqlFiltering } from './sql-filtering.js';
 
 const course = {
   id: 'sql',
@@ -267,6 +268,6 @@ Neeche ka har example data badal ke ek \`SELECT\` chalata hai, taaki aap result 
 };
 
 const [reading, summaries, changing] = course.sections;
-course.sections = [reading, summaries, sqlCore, sqlAnalysis, changing, sqlDesign, sqlAdvanced];
+course.sections = [reading, sqlFiltering, summaries, sqlCore, sqlAnalysis, changing, sqlDesign, sqlAdvanced];
 
 export default course;

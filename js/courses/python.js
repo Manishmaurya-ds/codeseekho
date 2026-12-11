@@ -4,6 +4,23 @@ import { pyCore } from './python-pro-1.js';
 import { pyOop, pyQuality } from './python-pro-2.js';
 import { pyData, pyEcosystem } from './python-pro-3.js';
 import { dsCommon, dsAnalysis, dsML, dsAI } from './python-ds.js';
+import { pyConditions } from './python-conditions.js';
+import { upgradeGettingStarted } from './python-basics.js';
+import { pyStrings } from './python-strings.js';
+import { pyLoops } from './python-loops.js';
+import { pyLists } from './python-lists.js';
+import { pyCollections } from './python-collections.js';
+import { pyFunctions } from './python-functions.js';
+import { pyBuiltins } from './python-builtins.js';
+import { pyErrors } from './python-errors.js';
+import { pyFiles } from './python-files.js';
+import { pyModules } from './python-modules.js';
+import { pyNumbers } from './python-numbers.js';
+import { pyOopBasics } from './python-oop.js';
+import { pyAdvanced } from './python-advanced.js';
+import { pyEcosystemNew } from './python-ecosystem-new.js';
+import turtleGraphics from './python/ecosystem/turtle-graphics.js';
+import { pyDsMap, pyNumpy, pyPandas, pyCharts, pyML, pyAI, dsReplaces } from './python-ds-new.js';
 
 const course = {
   id: 'python',
@@ -485,14 +502,101 @@ Common errors: \`SyntaxError\` (code mein typo), \`NameError\` (anjaan naam), \`
   const n = course.sections.length - more.length;
   const basics = course.sections.slice(0, n);
   const [better, modules, advanced, data] = more;
+  upgradeGettingStarted(basics[0]);
+  // "Making decisions" replaces the single if-else lesson and sits between text and loops.
+  const di = basics.findIndex((sec) => sec.lessons.some((l) => l.id === 'if-else'));
+  if (di >= 0) {
+    const sec = basics[di];
+    // Old short lessons whose ids the new loops section does not reuse are kept after it.
+    const loopIds = pyLoops.lessons.map((l) => l.id);
+    const leftover = sec.lessons.filter((l) => !['strings', 'if-else', ...loopIds].includes(l.id));
+    pyLoops.lessons.push(...leftover);
+    basics.splice(di, 1, pyStrings, pyConditions, pyLoops);
+  }
+  // The detailed Lists section replaces the old single 'lists' lesson; the rest of "Collections" follows it.
+  const ci = basics.findIndex((sec) => sec.lessons.some((l) => l.id === 'lists'));
+  if (ci >= 0) {
+    const listIds = pyLists.lessons.map((l) => l.id);
+    basics[ci].lessons = basics[ci].lessons.filter((l) => !listIds.includes(l.id));
+    basics.splice(ci, 0, pyLists);
+  }
+  // Tuples, sets and dictionaries: the new detailed lessons come first in the old "Collections" section.
+  const ti = basics.findIndex((sec) => sec.lessons.some((l) => l.id === 'tuples-sets' || l.id === 'dictionaries'));
+  if (ti >= 0) {
+    const newIds = pyCollections.lessons.map((l) => l.id);
+    const drop = [...newIds, ...pyCollections.replaces];
+    basics[ti].title = pyCollections.title;
+    basics[ti].lessons = [...pyCollections.lessons, ...basics[ti].lessons.filter((l) => !drop.includes(l.id))];
+  }
+  // Functions: the detailed lessons replace the old single 'functions' lesson.
+  const fi = basics.findIndex((sec) => sec.lessons.some((l) => l.id === 'functions'));
+  if (fi >= 0) {
+    const fnIds = pyFunctions.lessons.map((l) => l.id);
+    basics[fi].title = pyFunctions.title;
+    basics[fi].lessons = [...pyFunctions.lessons, ...basics[fi].lessons.filter((l) => !fnIds.includes(l.id))];
+    basics.splice(fi + 1, 0, pyBuiltins, pyErrors, pyFiles, pyModules, pyNumbers, pyOopBasics, pyAdvanced, pyEcosystemNew);
+    // The old short 'errors' lesson (in "Going further") is replaced by the new section.
+    const errIds = pyErrors.lessons.map((l) => l.id);
+    for (const sec of basics) {
+      if (sec !== pyErrors) sec.lessons = sec.lessons.filter((l) => !errIds.includes(l.id));
+    }
+  }
+  // OOP: the detailed section replaces the old short 'classes' lesson and the older OOP lessons it covers;
+  // the remaining older OOP lessons (properties, ABCs, design patterns) stay as advanced topics.
+  {
+    const drop = [...pyOopBasics.lessons.map((l) => l.id), ...pyOopBasics.replaces];
+    for (const sec of [...basics, better, modules, advanced, pyOop]) {
+      if (sec !== pyOopBasics) sec.lessons = sec.lessons.filter((l) => !drop.includes(l.id));
+    }
+    pyOop.title = { en: 'Object-oriented Python: advanced topics', hi: 'Object-oriented Python: advanced topics' };
+    // Same for the detailed Advanced Python lessons.
+    const advDrop = [...pyAdvanced.lessons.map((l) => l.id), ...pyAdvanced.replaces];
+    for (const sec of [...basics, better, pyCore, modules, advanced, pyOop, pyQuality]) {
+      if (sec !== pyAdvanced) sec.lessons = sec.lessons.filter((l) => !advDrop.includes(l.id));
+    }
+    for (let i = basics.length - 1; i >= 0; i -= 1) if (!basics[i].lessons.length) basics.splice(i, 1);
+  }
   // The original "data" section (first steps with Matplotlib and pandas, then the cheat sheet) opens the data
   // tracks; the cheat sheet moves to the very end.
   const sheetAt = data.lessons.findIndex((l) => l.id === 'cheat-sheet');
   const sheet = sheetAt >= 0 ? data.lessons.splice(sheetAt, 1) : [];
   data.title = { en: 'First steps with data', hi: 'Data ke saath pehle kadam' };
   const wrapUp = { title: { en: 'Python cheat sheet', hi: 'Python cheat sheet' }, lessons: sheet };
+  // Older short lessons now fully covered by the detailed sections above.
+  const covered = ['slicing', 'comprehensions', 'args-kwargs', 'functional', 'recursion',
+    'math-random', 'datetime', 'collections', 'files-json-csv', 'regex'];
+  for (const sec of [better, modules]) sec.lessons = sec.lessons.filter((l) => !covered.includes(l.id));
+  advanced.title = { en: 'Common pitfalls and hashing', hi: 'Aam galtiyan aur hashing' };
+  // The detailed turtle lesson replaces the two short ones in "Drawing with turtle".
+  // It uses loops, functions and recursion, so it comes right after the Functions section.
+  {
+    const ti2 = basics.findIndex((sec) => sec.lessons.some((l) => l.id === 'turtle-basics'));
+    if (ti2 >= 0) {
+      const [turtleSec] = basics.splice(ti2, 1);
+      turtleSec.lessons = [turtleGraphics];
+      const after = basics.findIndex((sec) => sec.lessons.some((l) => l.id === 'functions-practice'));
+      basics.splice(after + 1, 0, turtleSec);
+    }
+  }
+  // Old short lessons retired as the zero-omission audit replaces them with detailed lessons (see PLAN-python.md).
+  const retired = ['match-case', 'operators-deep', 'numbers-stats', 'data-types-deep', 'scope-namespaces',
+    'strings-deep', 'loops-deep', 'unpacking', 'iterators-itertools', 'dicts-sets-deep',
+    'sqlite-python', 'serialization', 'csv-zip-gzip', 'files-paths', 'lists-arrays',
+    'xml-html', 'config-text-tools', 'string-formatting', 'profiling-performance', 'searching-sorting-counting',
+    'pitfalls', 'idioms-hidden', 'exceptions-deep', 'print-input-deep', 'hashlib', 'security-crypto',
+    'properties-descriptors', 'abc-mixins-metaclasses', 'design-patterns-py',
+    'introspection-dynamic', 'functools-operator', 'threads-processes', 'asyncio', 'internet-python', 'modules-packages', 'os-sys-argparse', 'gui-games', 'more-libraries', 'turtle-basics', 'turtle-patterns'];
+  for (const sec of [better, pyCore, modules, advanced, pyOop, pyQuality, pyData, pyEcosystem]) {
+    sec.lessons = sec.lessons.filter((l) => !retired.includes(l.id));
+  }
+  // Detailed data-science sections come first in the data track; older short lessons they cover are dropped.
+  const dsNew = [pyDsMap, pyNumpy, pyPandas, pyCharts, pyML, pyAI];
+  for (const sec of [data, dsCommon, dsAnalysis, dsML, dsAI]) {
+    sec.lessons = sec.lessons.filter((l) => !dsReplaces.includes(l.id));
+  }
   course.sections = [...basics, better, pyCore, modules, advanced, pyOop, pyQuality, pyData, pyEcosystem,
-    data, dsCommon, dsAnalysis, dsML, dsAI, ...(sheet.length ? [wrapUp] : [])];
+    ...dsNew, data, dsCommon, dsAnalysis, dsML, dsAI, ...(sheet.length ? [wrapUp] : [])]
+    .filter((sec) => sec.lessons.length);
 }
 
 export default course;
