@@ -1,4 +1,5 @@
 // SQL › Filtering in depth › Pattern matching with LIKE, % and _. Original lesson written for CodeSeekho.
+import { task } from '../kit.js';
 const c = String.raw;
 
 export default {
@@ -411,5 +412,15 @@ SELECT COUNT(*) AS no_marks          FROM students WHERE marks IS NULL;` },
       expect: "SELECT name, city, course FROM students WHERE (city LIKE 'K%' OR city LIKE '%bad') AND (course LIKE '%Learning%' OR course LIKE '%Science%');",
       solution: "SELECT name, city, course\nFROM students\nWHERE (city LIKE 'K%' OR city LIKE '%bad')\n  AND (course LIKE '%Learning%' OR course LIKE '%Science%');",
     } },
+      task('Show `full_name` and `email` of contacts whose email ends with **gmail.com** (any case: LIKE ignores case here).', 'Jinka email **gmail.com** par khatam ho (case koi bhi: yahan LIKE case ignore karta hai) un contacts ka `full_name` aur `email`.', c`SELECT full_name, email FROM contacts WHERE email LIKE '%gmail.com';`),
+    task('Show `full_name` and `phone` of contacts whose phone **starts with +91**.', 'Jinka phone **+91 se shuru** hota hai un contacts ka `full_name` aur `phone`.', c`SELECT full_name, phone FROM contacts WHERE phone LIKE '+91%';`),
+    task('Show `id`, `rep` and `product` of sales by reps whose name **ends with "a"**.', 'Jin reps ka naam **"a" par khatam** hota hai unki sales ka `id`, `rep`, `product`.', c`SELECT id, rep, product FROM sales WHERE rep LIKE '%a';`),
+    task('Show `id`, `sale_date` and `amount` of sales made in **March 2026** using LIKE on the date.', 'Date par LIKE lagakar **March 2026** ki sales ka `id`, `sale_date`, `amount`.', c`SELECT id, sale_date, amount FROM sales WHERE sale_date LIKE '2026-03-%';`),
+    task('Show the `title` of courses whose title has **"a" as the second letter** or **contains "Learn"**.', 'Jin courses ke title ka **doosra letter "a"** ho ya title mein **"Learn"** ho unke `title`.', c`SELECT title FROM courses WHERE title LIKE '_a%' OR title LIKE '%Learn%';`),
+    task('Show `name` and `location` of departments whose name **does not contain the letter "e"**.', 'Jin departments ke naam mein **"e" letter nahi** hai unka `name` aur `location`.', c`SELECT name, location FROM departments WHERE name NOT LIKE '%e%';`),
+    task('Show `name` of products whose name has **at least two words** (contains a space).', 'Jin products ke naam mein **kam se kam do shabd** hain (space hai) unke `name`.', c`SELECT name FROM products WHERE name LIKE '% %';`),
+    task('Show `name` and `price` of products whose price has **exactly three digits and ends in 9** (`price LIKE \'__9\'`).', 'Jinka price **bilkul teen digit ka aur 9 par khatam** ho (`price LIKE \'__9\'`) un products ka `name`, `price`.', c`SELECT name, price FROM products WHERE price LIKE '__9';`),
+    task('Show `name` and `city` of employees whose city **starts with B, H or P** (three LIKEs joined by OR).', 'Jin employees ki city **B, H ya P se shuru** ho (OR se jude teen LIKE) unka `name` aur `city`.', c`SELECT name, city FROM employees WHERE city LIKE 'B%' OR city LIKE 'H%' OR city LIKE 'P%';`),
+    task('Show `id`, `account` and `txn_date` of transactions dated in **January** whose account **ends with 1 or 3**.', '**January** ki un transactions ka `id`, `account`, `txn_date` jinka account **1 ya 3 par khatam** ho.', c`SELECT id, account, txn_date FROM transactions WHERE txn_date LIKE '2026-01-%' AND (account LIKE '%1' OR account LIKE '%3');`),
   ],
 };

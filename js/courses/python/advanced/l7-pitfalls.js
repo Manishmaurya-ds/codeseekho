@@ -148,7 +148,7 @@ except* TypeError as eg:
 | \`x > 0 and x < 10\` | \`0 < x < 10\` |
 | a "found" flag in a loop | \`any(...)\`, or \`for ... else\` |
 | \`f = open(p)\` … \`f.close()\` | \`with open(p) as f:\` |
-| \`{**a, **b}\` | \`a | b\` (3.9+) |
+| \`{**a, **b}\` | \`a \\| b\` (3.9+) |
 | \`sum(list_of_lists, [])\` (slow) | \`[x for sub in lists for x in sub]\` or \`itertools.chain.from_iterable\` |
 
 **Old Python 2 code** (ended in 2020, still in old tutorials): \`print "x"\` → \`print("x")\`; \`7 / 2\` was 3, now 3.5; \`raw_input\` → \`input\`; \`xrange\` → \`range\`; \`except E, e\` → \`except E as e\`; \`d.has_key(k)\` → \`k in d\`; strings are now Unicode by default.
@@ -168,7 +168,7 @@ except* TypeError as eg:
 | \`x > 0 and x < 10\` | \`0 < x < 10\` |
 | loop mein "found" flag | \`any(...)\`, ya \`for ... else\` |
 | \`f = open(p)\` … \`f.close()\` | \`with open(p) as f:\` |
-| \`{**a, **b}\` | \`a | b\` (3.9+) |
+| \`{**a, **b}\` | \`a \\| b\` (3.9+) |
 | \`sum(list_of_lists, [])\` (dheema) | \`[x for sub in lists for x in sub]\` ya \`itertools.chain.from_iterable\` |
 
 **Purana Python 2 code** (2020 mein khatam, purane tutorials mein abhi bhi): \`print "x"\` → \`print("x")\`; \`7 / 2\` 3 tha, ab 3.5; \`raw_input\` → \`input\`; \`xrange\` → \`range\`; \`except E, e\` → \`except E as e\`; \`d.has_key(k)\` → \`k in d\`; strings ab default Unicode.

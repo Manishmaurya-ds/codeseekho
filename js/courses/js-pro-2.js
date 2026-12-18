@@ -413,7 +413,7 @@ console.log(JSON.stringify({ price: new Money(12950) }));` },
 | \`[aeiou]\` \`[^0-9]\` \`[a-z]\` | one of these, none of these, a range |
 | \`*\` \`+\` \`?\` \`{3}\` \`{2,5}\` | 0+, 1+, 0 or 1, exactly 3, 2 to 5 times. Add \`?\` to make them lazy: \`.*?\` |
 | \`^\` \`$\` \`\\b\` | start, end, word boundary |
-| \`(…)\` \`(?<year>…)\` \`a|b\` | group, named group, either/or |
+| \`(…)\` \`(?<year>…)\` \`a\\|b\` | group, named group, either/or |
 | \`(?=…)\` \`(?!…)\` | followed by / not followed by (lookahead) |
 
 Flags: \`g\` all matches, \`i\` ignore case, \`m\` ^ and $ per line, \`s\` dot matches new lines, \`u\` full Unicode.`,
@@ -426,7 +426,7 @@ Flags: \`g\` all matches, \`i\` ignore case, \`m\` ^ and $ per line, \`s\` dot m
 | \`[aeiou]\` \`[^0-9]\` \`[a-z]\` | inme se ek, inme se koi nahi, ek range |
 | \`*\` \`+\` \`?\` \`{3}\` \`{2,5}\` | 0+, 1+, 0 ya 1, bilkul 3, 2 se 5 baar. Lazy banane ke liye \`?\` jodo: \`.*?\` |
 | \`^\` \`$\` \`\\b\` | shuru, ant, word ki seema |
-| \`(…)\` \`(?<year>…)\` \`a|b\` | group, named group, ya-to/ya |
+| \`(…)\` \`(?<year>…)\` \`a\\|b\` | group, named group, ya-to/ya |
 | \`(?=…)\` \`(?!…)\` | iske baad aaye / na aaye (lookahead) |
 
 Flags: \`g\` saare matches, \`i\` case ignore, \`m\` har line par ^ aur $, \`s\` dot nayi line bhi, \`u\` poora Unicode.` },

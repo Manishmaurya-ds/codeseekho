@@ -7,6 +7,14 @@ export const TABLES = {
   products: 'id, name, category, price, stock',
   customers: 'id, name, city, joined_on',
   orders: 'id, customer_id, product_id, quantity, order_date',
+  departments: 'id, name, budget, location',
+  exam_scores: 'student_id, subject, score',
+  sales: 'id, region, rep, product, amount, sale_date',
+  payments: 'id, order_id, amount, method, paid_on',
+  logins: 'user_id, login_date',
+  weather: 'id, city, record_date, temperature',
+  transactions: 'id, account, txn_type, amount, txn_date',
+  contacts: 'id, full_name, email, phone',
 };
 
 export const SEED = `
@@ -69,4 +77,63 @@ INSERT INTO orders VALUES
  (1,1,1,10,'2026-01-03'),(2,1,3,1,'2026-01-03'),(3,2,2,2,'2026-01-15'),(4,3,4,1,'2026-02-01'),
  (5,3,5,1,'2026-02-01'),(6,4,7,1,'2026-02-20'),(7,5,1,5,'2026-03-11'),(8,5,9,2,'2026-03-11'),
  (9,1,8,1,'2026-04-02'),(10,2,10,3,'2026-04-18'),(11,6,4,2,'2026-05-09'),(12,4,2,1,'2026-05-23');
+CREATE TABLE departments (id INTEGER PRIMARY KEY, name TEXT NOT NULL UNIQUE, budget INTEGER, location TEXT);
+INSERT INTO departments VALUES
+ (1,'Engineering',5000000,'Bengaluru'),(2,'Sales',1500000,'Mumbai'),(3,'HR',800000,'Chennai'),(4,'Marketing',1200000,'Mumbai'),
+ (5,'Support',600000,'Patna'),(6,'Finance',900000,'Delhi'),(7,'Legal',400000,'Delhi');
+
+CREATE TABLE exam_scores (student_id INTEGER REFERENCES students(id), subject TEXT, score INTEGER);
+INSERT INTO exam_scores VALUES
+ (1,'Maths',92),(1,'Physics',85),(1,'English',78),(2,'Maths',88),(2,'Physics',91),(2,'English',95),
+ (3,'Maths',75),(3,'Physics',68),(3,'English',82),(4,'Maths',99),(4,'Physics',94),(4,'English',88),
+ (5,'Maths',55),(5,'Physics',61),(5,'English',70),(6,'Maths',88),(6,'Physics',79),(6,'English',91),
+ (7,'Maths',47),(7,'Physics',52),(8,'Maths',81),(8,'Physics',74),(8,'English',85),
+ (9,'Maths',92),(9,'Physics',88),(9,'English',76),(11,'Maths',66),(11,'English',72),
+ (12,'Maths',95),(12,'Physics',91),(12,'English',89);
+
+CREATE TABLE sales (id INTEGER PRIMARY KEY, region TEXT, rep TEXT, product TEXT, amount INTEGER, sale_date TEXT);
+INSERT INTO sales VALUES
+ (1,'North','Ravi','Laptop',52000,'2026-01-05'),(2,'South','Meena','Phone',18000,'2026-01-07'),(3,'East','Arjun','Tablet',25000,'2026-01-12'),
+ (4,'West','Sara','Laptop',61000,'2026-01-20'),(5,'North','Ravi','Phone',15000,'2026-01-28'),(6,'South','Meena','Laptop',55000,'2026-02-03'),
+ (7,'North','Kiran','Tablet',22000,'2026-02-09'),(8,'East','Arjun','Phone',17500,'2026-02-14'),(9,'West','Sara','Phone',19000,'2026-02-21'),
+ (10,'South','Deepa','Tablet',24000,'2026-02-27'),(11,'North','Ravi','Laptop',58000,'2026-03-04'),(12,'East','Arjun','Laptop',49000,'2026-03-10'),
+ (13,'West','Sara','Tablet',26000,'2026-03-15'),(14,'South','Meena','Phone',16500,'2026-03-22'),(15,'North','Kiran','Phone',14000,'2026-03-29'),
+ (16,'East','Arjun','Tablet',23500,'2026-04-02'),(17,'West','Vikas','Laptop',63000,'2026-04-08'),(18,'South','Deepa','Laptop',51000,'2026-04-15'),
+ (19,'North','Ravi','Tablet',21000,'2026-04-22'),(20,'East','Arjun','Phone',18500,'2026-04-30'),(21,'West','Sara','Laptop',60000,'2026-05-06'),
+ (22,'South','Meena','Tablet',27000,'2026-05-13'),(23,'North','Kiran','Laptop',54000,'2026-05-19'),(24,'West','Vikas','Phone',20000,'2026-05-27'),
+ (25,'South','Deepa','Phone',17000,'2026-06-02'),(26,'East','Arjun','Laptop',50000,'2026-06-09'),(27,'North','Ravi','Phone',16000,'2026-06-16'),
+ (28,'West','Sara','Tablet',28000,'2026-06-23'),(29,'South','Meena','Laptop',NULL,'2026-06-28');
+
+CREATE TABLE payments (id INTEGER PRIMARY KEY, order_id INTEGER REFERENCES orders(id), amount INTEGER, method TEXT, paid_on TEXT);
+INSERT INTO payments VALUES
+ (1,1,600,'UPI','2026-01-03'),(2,2,950,'Card','2026-01-03'),(3,3,240,'UPI','2026-01-16'),(4,4,699,'Card','2026-02-01'),
+ (5,5,1299,'Card','2026-02-02'),(6,6,1000,'UPI','2026-02-20'),(7,6,499,'UPI','2026-02-25'),(8,7,300,'Cash','2026-03-12'),
+ (9,9,899,'UPI','2026-04-03'),(10,10,1047,'Card','2026-04-18'),(11,11,700,'UPI','2026-05-10');
+
+CREATE TABLE logins (user_id INTEGER REFERENCES customers(id), login_date TEXT);
+INSERT INTO logins VALUES
+ (1,'2026-03-01'),(1,'2026-03-02'),(1,'2026-03-03'),(1,'2026-03-05'),(1,'2026-03-06'),(2,'2026-03-01'),(2,'2026-03-04'),
+ (3,'2026-03-02'),(3,'2026-03-03'),(3,'2026-03-04'),(3,'2026-03-05'),(4,'2026-03-03'),
+ (5,'2026-03-01'),(5,'2026-03-02'),(5,'2026-03-02'),(5,'2026-03-08');
+
+CREATE TABLE weather (id INTEGER PRIMARY KEY, city TEXT, record_date TEXT, temperature INTEGER);
+INSERT INTO weather VALUES
+ (1,'Delhi','2026-03-01',24),(2,'Delhi','2026-03-02',27),(3,'Delhi','2026-03-03',26),(4,'Delhi','2026-03-04',29),
+ (5,'Delhi','2026-03-05',31),(6,'Delhi','2026-03-06',30),(7,'Delhi','2026-03-07',33),
+ (8,'Mumbai','2026-03-01',30),(9,'Mumbai','2026-03-02',31),(10,'Mumbai','2026-03-03',31),(11,'Mumbai','2026-03-04',29),
+ (12,'Mumbai','2026-03-05',32),(13,'Mumbai','2026-03-06',33),(14,'Mumbai','2026-03-07',32);
+
+CREATE TABLE transactions (id INTEGER PRIMARY KEY, account TEXT, txn_type TEXT, amount INTEGER, txn_date TEXT);
+INSERT INTO transactions VALUES
+ (1,'A101','deposit',5000,'2026-01-02'),(2,'A101','withdrawal',1200,'2026-01-05'),(3,'A102','deposit',8000,'2026-01-03'),
+ (4,'A101','deposit',2500,'2026-01-10'),(5,'A102','withdrawal',3000,'2026-01-12'),(6,'A103','deposit',1500,'2026-01-15'),
+ (7,'A102','withdrawal',6000,'2026-01-20'),(8,'A103','withdrawal',500,'2026-01-22'),(9,'A101','withdrawal',4000,'2026-01-25'),
+ (10,'A103','deposit',2000,'2026-01-28'),(11,'A102','deposit',1500,'2026-02-01');
+
+CREATE TABLE contacts (id INTEGER PRIMARY KEY, full_name TEXT, email TEXT, phone TEXT);
+INSERT INTO contacts VALUES
+ (1,'  ravi KUMAR ','Ravi.Kumar@Gmail.com','98765 43210'),(2,'sunita devi','sunita@yahoo.in','+91-9123456780'),
+ (3,'IMRAN ALI',NULL,'9988776655'),(4,'Lakshmi  Pillai','lakshmi.p@outlook.com ','(080) 2345-6789'),
+ (5,'gurpreet kaur','GURPREET@GMAIL.COM',NULL),(6,'Nikhil Bose','nikhil@gmail','9000000001'),
+ (7,'ravi kumar','ravi.kumar@gmail.com','9876543210');
 `;

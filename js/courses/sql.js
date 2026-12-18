@@ -4,6 +4,7 @@ import { sqlCore } from './sql-pro-1.js';
 import { sqlAnalysis, sqlDesign } from './sql-pro-2.js';
 import { sqlAdvanced } from './sql-pro-3.js';
 import { sqlFiltering } from './sql-filtering.js';
+import { sqlSections, sqlReplaces } from './sql/index.js';
 
 const course = {
   id: 'sql',
@@ -268,6 +269,10 @@ Neeche ka har example data badal ke ek \`SELECT\` chalata hai, taaki aap result 
 };
 
 const [reading, summaries, changing] = course.sections;
-course.sections = [reading, sqlFiltering, summaries, sqlCore, sqlAnalysis, changing, sqlDesign, sqlAdvanced];
+const oldSections = [reading, sqlFiltering, summaries, sqlCore, sqlAnalysis, changing, sqlDesign, sqlAdvanced];
+// New detailed sections come first; old short lessons stay until a detailed lesson replaces them.
+const taken = new Set([...sqlReplaces, ...sqlSections.flatMap((s) => s.lessons.map((l) => l.id))]);
+const rest = oldSections.map((s) => ({ ...s, lessons: s.lessons.filter((l) => !taken.has(l.id)) })).filter((s) => s.lessons.length);
+course.sections = [...sqlSections, ...rest];
 
 export default course;

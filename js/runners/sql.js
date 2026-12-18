@@ -2,6 +2,7 @@
 import { CONFIG } from '../config.js';
 import { loadScript } from '../ui.js';
 import { SEED } from './sql-seed.js';
+import { addSqlFunctions } from './sql-extras.js';
 
 let SQL = null;
 let loading = null;
@@ -18,8 +19,23 @@ async function engine() {
 
 export const sqlReady = () => !!SQL;
 
+/** Like db.exec, but a SELECT that returns no rows still gives a (0-row) result with its column names. */
+function execAll(db, code) {
+  const out = [];
+  for (const st of db.iterateStatements(code)) {
+    try {
+      const columns = st.getColumnNames();
+      const values = [];
+      while (st.step()) values.push(st.get());
+      if (columns.length) out.push({ columns, values });
+    } finally { st.free(); }
+  }
+  return out;
+}
+
 function freshDb(S) {
   const db = new S.Database();
+  addSqlFunctions(db);
   db.run(SEED);
   return db;
 }
@@ -30,7 +46,7 @@ export async function runSql(code, { expect = null } = {}) {
   const db = freshDb(S);
   const out = { results: [], changed: 0, error: null, testOk: undefined };
   try {
-    out.results = db.exec(code);
+    out.results = execAll(db, code);
     out.changed = db.getRowsModified();
   } catch (e) {
     out.error = String(e.message || e);
@@ -38,7 +54,7 @@ export async function runSql(code, { expect = null } = {}) {
   if (expect && !out.error) {
     const ref = freshDb(S);
     try {
-      const want = ref.exec(expect);
+      const want = execAll(ref, expect);
       out.testOk = sameResult(out.results.at(-1), want.at(-1), !/order\s+by/i.test(expect));
     } catch {
       out.testOk = false;

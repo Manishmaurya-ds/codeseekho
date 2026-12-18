@@ -8,15 +8,17 @@ works on phones too. No sign-up, no fees.
 
 ## What's inside
 
-- **245 lessons and 245 self-checking exercises** across 6 courses, from the first line of code to professional
+- **290 lessons and 3,089 self-checking exercises** across 6 courses, from the first line of code to professional
   level:
-  - **Python (88):** basics to decorators, OOP in depth, testing and logging, files, JSON/CSV/SQLite, asyncio,
+  - **Python (108 lessons, 1,734 exercises):** basics to decorators, OOP in depth, testing and logging, files, JSON/CSV/SQLite, asyncio,
     networking, packaging, security, plus a full **data track**: a common toolkit (NumPy, pandas, visualisation,
     statistics) and separate sections for **data analysis**, **machine learning** (scikit-learn) and
     **AI and deep learning** (neural networks, NLP, LLM APIs)
   - **DSA in Python (14)**
-  - **SQL and MySQL (36):** joins, subqueries, window functions, recursive CTEs, JSON, indexes, transactions,
-    triggers, procedures, users and interview questions
+  - **SQL and MySQL (61 lessons, 1,234 exercises):** SELECT to window functions, every join, subqueries and
+    recursive CTEs, ROLLUP-style subtotals, INSERT/UPDATE/DELETE and upserts, table design and normalisation,
+    views, indexes and EXPLAIN, transactions, triggers, JSON, regular expressions, security, administration,
+    LeetCode-style problem sets, interview questions and analytics/ML case studies
   - **HTML (26):** semantic HTML, forms, tables, media, SVG and canvas, ARIA, SEO, PWAs
   - **CSS (36):** the cascade, Flexbox and Grid in depth, animations, transforms, architecture, interview questions
   - **JavaScript (45):** the language in depth, async code, the DOM, browser APIs, modules, patterns, performance
