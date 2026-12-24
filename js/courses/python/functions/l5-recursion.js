@@ -169,12 +169,12 @@ def subsets(items):
 print(fast_pow(2, 30), fast_pow(3, 5))
 print(binary_search([2, 5, 8, 12, 16, 23, 38], 23))
 print(subsets(["a", "b", "c"]))` },
-    { how: { en: `- **Lines 1–7** x^n = (x^(n/2))², so 2^30 takes about 5 steps instead of 30 ([LeetCode 50](https://leetcode.com/problems/powx-n/)) → 1073741824, 243.
+    { how: { en: `- **Lines 1–7** x^n = (x^(n/2))², so 2^30 takes about 5 steps instead of 30 → 1073741824, 243.
 - **Lines 9–19** **binary search**: look at the middle of a sorted list, then search only the half that can contain the target. Each call halves the range, so a million items need about 20 steps → index 5.
-- **Lines 21–25** **subsets** ([LeetCode 78](https://leetcode.com/problems/subsets/)): every subset either leaves out the first item (the subsets of the rest) or includes it → 8 subsets for 3 items (2³).`,
-      hi: `- **Line 1–7** x^n = (x^(n/2))², isliye 2^30 mein 30 ki jagah lagbhag 5 steps ([LeetCode 50](https://leetcode.com/problems/powx-n/)) → 1073741824, 243.
+- **Lines 21–25** **subsets**: every subset either leaves out the first item (the subsets of the rest) or includes it → 8 subsets for 3 items (2³).`,
+      hi: `- **Line 1–7** x^n = (x^(n/2))², isliye 2^30 mein 30 ki jagah lagbhag 5 steps → 1073741824, 243.
 - **Line 9–19** **binary search**: sorted list ka beech dekho, phir sirf wo aadha dhoondho jisme target ho sakta hai. Har call range aadhi karta hai, isliye das lakh items ke liye lagbhag 20 steps → index 5.
-- **Line 21–25** **subsets** ([LeetCode 78](https://leetcode.com/problems/subsets/)): har subset ya pehla item chhodta hai (baaki ke subsets) ya shaamil karta hai → 3 items ke 8 subsets (2³).` } },
+- **Line 21–25** **subsets**: har subset ya pehla item chhodta hai (baaki ke subsets) ya shaamil karta hai → 3 items ke 8 subsets (2³).` } },
     { tip: { en: `How to design a recursive function: (1) What's the smallest input and its answer? (2) If I magically had the answer for a slightly smaller input, how would I build the full answer? Trust that the recursive call works ("leap of faith"), and check that every path reaches the base case.`,
       hi: `Recursive function kaise design karein: (1) Sabse chhota input aur uska jawab kya hai? (2) Agar thode chhote input ka jawab jaadu se mil jaaye, to poora jawab kaise banaun? Bharosa karo ki recursive call chalega ("leap of faith"), aur check karo ki har raasta base case tak pahunche.` } },
 
@@ -204,7 +204,7 @@ for v in [0, 1, 5, 12]:
     { exercise: { task: { en: 'Write a recursive `power(x, n)` for n ≥ 0 using x^n = x × x^(n−1).', hi: 'n ≥ 0 ke liye x^n = x × x^(n−1) se recursive `power(x, n)` likho.' }, starter: 'def power(x, n):\n    pass\n',
       test: c`for x, n in [(2, 10), (5, 0), (3, 4), (-2, 3)]:
     assert power(x, n) == x ** n`, solution: 'def power(x, n):\n    if n == 0:\n        return 1\n    return x * power(x, n - 1)' } },
-    { exercise: { task: { en: '[LeetCode 50](https://leetcode.com/problems/powx-n/) idea: write `fast_pow(x, n)` (n ≥ 0) that squares the result of `fast_pow(x, n // 2)`, so it takes about log₂ n steps.', hi: '[LeetCode 50](https://leetcode.com/problems/powx-n/) idea: `fast_pow(x, n)` (n ≥ 0) likho jo `fast_pow(x, n // 2)` ke result ka square kare, taaki lagbhag log₂ n steps lagein.' }, starter: 'def fast_pow(x, n):\n    pass\n',
+    { exercise: { task: { en: 'Write `fast_pow(x, n)` (n ≥ 0) that squares the result of `fast_pow(x, n // 2)`, so it takes about log₂ n steps.', hi: '`fast_pow(x, n)` (n ≥ 0) likho jo `fast_pow(x, n // 2)` ke result ka square kare, taaki lagbhag log₂ n steps lagein.' }, starter: 'def fast_pow(x, n):\n    pass\n',
       test: c`for x, n in [(2, 30), (3, 5), (7, 0), (2, 1000)]:
     assert fast_pow(x, n) == x ** n`, solution: 'def fast_pow(x, n):\n    if n == 0:\n        return 1\n    half = fast_pow(x, n // 2)\n    if n % 2 == 0:\n        return half * half\n    return half * half * x' } },
     { exercise: { task: { en: 'Write a recursive `digit_sum(n)` for n ≥ 0 using n % 10 and n // 10.', hi: 'n ≥ 0 ke liye n % 10 aur n // 10 se recursive `digit_sum(n)` likho.' }, starter: 'def digit_sum(n):\n    pass\n',
@@ -230,13 +230,13 @@ assert flatten([["a"], "b"]) == ["a", "b"]`, solution: 'def flatten(nested):\n  
       test: c`import math
 for a, b in [(84, 36), (17, 5), (0, 9), (100, 75)]:
     assert gcd(a, b) == math.gcd(a, b)`, solution: 'def gcd(a, b):\n    if b == 0:\n        return a\n    return gcd(b, a % b)' } },
-    { exercise: { task: { en: '[LeetCode 509](https://leetcode.com/problems/fibonacci-number/) with memoisation: write `fib(n)` using `@lru_cache` so that `fib(80)` returns instantly.', hi: 'Memoisation ke saath [LeetCode 509](https://leetcode.com/problems/fibonacci-number/): `@lru_cache` se `fib(n)` likho taaki `fib(80)` turant lautaaye.' }, starter: 'from functools import lru_cache\n\ndef fib(n):\n    pass\n',
+    { exercise: { task: { en: 'With memoisation: write `fib(n)` using `@lru_cache` so that `fib(80)` returns instantly.', hi: 'Memoisation ke saath: `@lru_cache` se `fib(n)` likho taaki `fib(80)` turant lautaaye.' }, starter: 'from functools import lru_cache\n\ndef fib(n):\n    pass\n',
       test: c`seq = [0, 1]
 for _ in range(100):
     seq.append(seq[-1] + seq[-2])
 for v in [0, 1, 10, 80]:
     assert fib(v) == seq[v]`, solution: 'from functools import lru_cache\n\n@lru_cache(maxsize=None)\ndef fib(n):\n    if n < 2:\n        return n\n    return fib(n - 1) + fib(n - 2)' } },
-    { exercise: { task: { en: '[LeetCode 70](https://leetcode.com/problems/climbing-stairs/) Climbing Stairs with recursion + memo: `ways(n)` = ways(n−1) + ways(n−2), with ways(0) = ways(1) = 1.', hi: 'Recursion + memo se [LeetCode 70](https://leetcode.com/problems/climbing-stairs/) Climbing Stairs: `ways(n)` = ways(n−1) + ways(n−2), ways(0) = ways(1) = 1.' }, starter: 'from functools import lru_cache\n\ndef ways(n):\n    pass\n',
+    { exercise: { task: { en: 'With recursion + memo: `ways(n)` = ways(n−1) + ways(n−2), with ways(0) = ways(1) = 1.', hi: 'Recursion + memo se: `ways(n)` = ways(n−1) + ways(n−2), ways(0) = ways(1) = 1.' }, starter: 'from functools import lru_cache\n\ndef ways(n):\n    pass\n',
       test: c`for v, w in [(1, 1), (2, 2), (3, 3), (5, 8), (45, 1836311903)]:
     assert ways(v) == w`, solution: 'from functools import lru_cache\n\n@lru_cache(maxsize=None)\ndef ways(n):\n    if n <= 1:\n        return 1\n    return ways(n - 1) + ways(n - 2)' } },
     { exercise: { task: { en: 'Write a recursive `binary_search(nums, target, lo, hi)` on a sorted list that returns the index of target or -1. Call it with `lo=0, hi=len(nums)-1`.', hi: 'Sorted list par recursive `binary_search(nums, target, lo, hi)` likho jo target ka index ya -1 return kare. `lo=0, hi=len(nums)-1` ke saath call karo.' }, starter: 'def binary_search(nums, target, lo, hi):\n    pass\n',
@@ -244,13 +244,13 @@ for v in [0, 1, 10, 80]:
 for t in a + [1, 50, 100]:
     want = a.index(t) if t in a else -1
     assert binary_search(a, t, 0, len(a) - 1) == want, f"Search for {t}"`, solution: 'def binary_search(nums, target, lo, hi):\n    if lo > hi:\n        return -1\n    mid = (lo + hi) // 2\n    if nums[mid] == target:\n        return mid\n    if nums[mid] < target:\n        return binary_search(nums, target, mid + 1, hi)\n    return binary_search(nums, target, lo, mid - 1)' } },
-    { exercise: { task: { en: '[LeetCode 78](https://leetcode.com/problems/subsets/) Subsets: write a recursive `subsets(items)` returning all subsets (any order). Each subset keeps the items\' original order.', hi: '[LeetCode 78](https://leetcode.com/problems/subsets/) Subsets: recursive `subsets(items)` likho jo saare subsets return kare (koi bhi kram). Har subset items ka original kram rakhe.' }, starter: 'def subsets(items):\n    pass\n',
+    { exercise: { task: { en: 'Write a recursive `subsets(items)` returning all subsets (any order). Each subset keeps the items\' original order.', hi: 'Recursive `subsets(items)` likho jo saare subsets return kare (koi bhi kram). Har subset items ka original kram rakhe.' }, starter: 'def subsets(items):\n    pass\n',
       test: c`from itertools import combinations
 for v in [[1, 2, 3], [], ["a"], [1, 2, 3, 4]]:
     got = sorted(map(tuple, subsets(v)))
     want = sorted(c for k in range(len(v) + 1) for c in combinations(v, k))
     assert got == want, f"Check subsets({v})"`, solution: 'def subsets(items):\n    if not items:\n        return [[]]\n    rest = subsets(items[1:])\n    return rest + [[items[0]] + s for s in rest]' } },
-    { exercise: { task: { en: '[LeetCode 46](https://leetcode.com/problems/permutations/) Permutations: write a recursive `permutations(items)` returning every ordering of the (distinct) items.', hi: '[LeetCode 46](https://leetcode.com/problems/permutations/) Permutations: recursive `permutations(items)` likho jo (alag) items ka har kram return kare.' }, starter: 'def permutations(items):\n    pass\n',
+    { exercise: { task: { en: 'Write a recursive `permutations(items)` returning every ordering of the (distinct) items.', hi: 'Recursive `permutations(items)` likho jo (alag) items ka har kram return kare.' }, starter: 'def permutations(items):\n    pass\n',
       test: c`import itertools
 for v in [[1, 2, 3], [1], ["a", "b"]]:
     assert sorted(map(tuple, permutations(v))) == sorted(itertools.permutations(v)), f"Check {v}"`, solution: 'def permutations(items):\n    if len(items) <= 1:\n        return [items[:]]\n    result = []\n    for i in range(len(items)):\n        rest = items[:i] + items[i + 1:]\n        for p in permutations(rest):\n            result.append([items[i]] + p)\n    return result' } },
@@ -266,7 +266,7 @@ for v in [[1, 2, 3], [1], ["a", "b"]]:
     assert pegs["C"] == list(range(n, 0, -1))
 for n in [1, 2, 3, 5]:
     check(n)`, solution: 'def hanoi(n, src, dst, via):\n    if n == 0:\n        return []\n    return hanoi(n - 1, src, via, dst) + [(src, dst)] + hanoi(n - 1, via, dst, src)' } },
-    { exercise: { task: { en: '[LeetCode 22](https://leetcode.com/problems/generate-parentheses/) Generate Parentheses (backtracking): return every valid string of `n` pairs of brackets. Add "(" while opens < n, add ")" while closes < opens.', hi: '[LeetCode 22](https://leetcode.com/problems/generate-parentheses/) Generate Parentheses (backtracking): `n` jodi brackets ki har valid string return karo. opens < n ho tab "(" jodo, closes < opens ho tab ")".' }, starter: 'def generate(n):\n    pass\n',
+    { exercise: { task: { en: 'Return every valid string of `n` pairs of brackets. Add "(" while opens < n, add ")" while closes < opens.', hi: '`n` jodi brackets ki har valid string return karo. opens < n ho tab "(" jodo, closes < opens ho tab ")".' }, starter: 'def generate(n):\n    pass\n',
       test: c`assert sorted(generate(3)) == ["((()))", "(()())", "(())()", "()(())", "()()()"]
 assert generate(1) == ["()"]
 assert len(generate(4)) == 14`, solution: 'def generate(n):\n    result = []\n    def build(s, opens, closes):\n        if len(s) == 2 * n:\n            result.append(s)\n            return\n        if opens < n:\n            build(s + "(", opens + 1, closes)\n        if closes < opens:\n            build(s + ")", opens, closes + 1)\n    build("", 0, 0)\n    return result' } },

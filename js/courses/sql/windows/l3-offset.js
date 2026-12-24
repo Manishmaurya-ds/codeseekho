@@ -58,8 +58,8 @@ SELECT city, record_date, prev, temperature
 FROM t
 WHERE temperature > prev
 ORDER BY city, record_date;`, 7,
-    `- PARTITION BY city keeps Delhi and Mumbai separate. The same 7 rows as the self-join version (LeetCode 197). Note this compares with the previous **row**; if a date were missing, a self join on "date − 1 day" would be stricter.`,
-    `- PARTITION BY city Delhi aur Mumbai ko alag rakhta hai. Self-join version jaisi hi 7 rows (LeetCode 197). Dhyan do ye pichhli **row** se milata hai; agar koi date missing hoti, to "date − 1 day" wala self join zyada sakht hota.`),
+    `- PARTITION BY city keeps Delhi and Mumbai separate. The same 7 rows as the self-join version. Note this compares with the previous **row**; if a date were missing, a self join on "date − 1 day" would be stricter.`,
+    `- PARTITION BY city Delhi aur Mumbai ko alag rakhta hai. Self-join version jaisi hi 7 rows. Dhyan do ye pichhli **row** se milata hai; agar koi date missing hoti, to "date − 1 day" wala self join zyada sakht hota.`),
   ex('Days between a customer\'s orders', 'Customer ke orders ke beech din', c`SELECT customer_id, id, order_date,
        LAG(order_date) OVER (PARTITION BY customer_id ORDER BY order_date, id) AS previous_order,
        julianday(order_date)

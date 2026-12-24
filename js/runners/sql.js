@@ -3,6 +3,9 @@ import { CONFIG } from '../config.js';
 import { loadScript } from '../ui.js';
 import { SEED } from './sql-seed.js';
 import { addSqlFunctions } from './sql-extras.js';
+import { t } from '../i18n.js';
+
+const MAX_ROWS = 20000; // a recursive query without an end would fill the memory and freeze the page
 
 let SQL = null;
 let loading = null;
@@ -26,7 +29,10 @@ function execAll(db, code) {
     try {
       const columns = st.getColumnNames();
       const values = [];
-      while (st.step()) values.push(st.get());
+      while (st.step()) {
+        values.push(st.get());
+        if (values.length > MAX_ROWS) throw new Error(t('tooManyRows'));
+      }
       if (columns.length) out.push({ columns, values });
     } finally { st.free(); }
   }
@@ -45,9 +51,11 @@ export async function runSql(code, { expect = null } = {}) {
   const S = await engine();
   const db = freshDb(S);
   const out = { results: [], changed: 0, error: null, testOk: undefined };
+  const changes = () => db.exec('SELECT total_changes()')[0].values[0][0];
+  const before = changes(); // the practice data itself was inserted too
   try {
     out.results = execAll(db, code);
-    out.changed = db.getRowsModified();
+    out.changed = changes() - before;
   } catch (e) {
     out.error = String(e.message || e);
   }

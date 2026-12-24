@@ -1,15 +1,23 @@
 """Browser test: clicks through the site on a phone-sized screen and a laptop, runs code, saves screenshots.
 Usage: python3 tests/ui_check.py [base_url] [shots_dir]"""
+import subprocess
 import sys
 from pathlib import Path
 from playwright.sync_api import sync_playwright
 
 BASE = sys.argv[1] if len(sys.argv) > 1 else 'http://127.0.0.1:8123'
 OUT = Path(sys.argv[2] if len(sys.argv) > 2 else '/tmp/cs-shots'); OUT.mkdir(parents=True, exist_ok=True)
+ROOT = Path(__file__).parent.parent
 CONFIG = (Path(__file__).parent.parent / 'js/config.js').read_text().replace(
     "https://cdn.jsdelivr.net/pyodide/v0.26.4/full/", BASE + "/tests/fakes/").replace(
     "https://cdnjs.cloudflare.com/ajax/libs/sql.js/1.12.0/", BASE + "/tests/fakes/")
 errors = []
+
+def first_solution(key):
+    """The answer of the first exercise of a lesson, read from the course files."""
+    js = ("import('./js/courses/full.js').then((m) => { const l = m.COURSES.flatMap((c) => c.lessons).find((x) => x.key === process.argv[1]);"
+          " process.stdout.write(l.blocks.find((b) => b.exercise).exercise.solution); })")
+    return subprocess.check_output(['node', '-e', js, key], cwd=ROOT, text=True)
 
 def setup(ctx):
     ctx.route('**/js/config.js', lambda r: r.fulfill(body=CONFIG, content_type='text/javascript'))
@@ -35,15 +43,15 @@ with sync_playwright() as p:
     page.goto(BASE + '/#/c/python/variables'); page.wait_for_selector('.lesson .ed'); page.wait_for_timeout(600)
     page.screenshot(path=str(OUT / 'm4-lesson.png'))
     # exercise: type solution, check
-    ex = page.locator('.exercise .ed-ta')
-    ex.fill('item = "Notebook"\nprice = 60\nprint(item, "costs", price, "rupees")')
-    page.click('.exercise .btn.check'); page.wait_for_selector('.exercise .verdict', timeout=15000)
-    print('verdict:', page.inner_text('.exercise .verdict'))
+    ex = page.locator('.exercise').first
+    ex.locator('.ed-ta').fill(first_solution('python/variables'))
+    ex.locator('.btn.check').click(); ex.locator('.verdict').wait_for(timeout=15000)
+    print('verdict:', ex.locator('.verdict').inner_text())
     page.wait_for_timeout(300)
-    page.locator('.exercise').screenshot(path=str(OUT / 'm5-exercise.png'))
+    ex.screenshot(path=str(OUT / 'm5-exercise.png'))
     page.click('.done-btn'); page.wait_for_timeout(900)
     print('after done ->', page.url.split('#')[1])
-    page.goto(BASE + '/#/c/python/turtle-patterns'); page.wait_for_selector('.lesson .ed')
+    page.goto(BASE + '/#/c/python/turtle-graphics'); page.wait_for_selector('.lesson .ed')
     page.locator('.lesson .btn.run').nth(1).click(); page.wait_for_selector('.turtle-stage', timeout=15000); page.wait_for_timeout(2800)
     page.locator('.lesson .ed').nth(1).screenshot(path=str(OUT / 'm6-turtle.png'))
     page.goto(BASE + '/#/practice/sql'); page.wait_for_selector('.ed')

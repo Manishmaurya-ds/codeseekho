@@ -196,11 +196,11 @@ for v in [5, 1, 3]:
       test: c`for a, b in [([60, 72, 85, 90], [58, 79, 85, 95]), ([1, 2], [3, 4]), ([5], [1])]:
     lines = [f"Student {i}: +{y - x}" for i, (x, y) in enumerate(zip(a, b), 1) if y > x]
     assert rerun(test1=a, test2=b) == "\n".join(lines)`, solution: 'test1 = [60, 72, 85, 90]\ntest2 = [58, 79, 85, 95]\nfor i, (a, b) in enumerate(zip(test1, test2), start=1):\n    if b > a:\n        print(f"Student {i}: +{b - a}")' } },
-    { exercise: { task: { en: 'Combine two words letter by letter, alternating (`abc` + `pqrst` → `apbqcrst`). Any extra letters of the longer word go at the end. ([LeetCode 1768](https://leetcode.com/problems/merge-strings-alternately/))', hi: 'Do shabdon ko letter-by-letter baari-baari jodo (`abc` + `pqrst` → `apbqcrst`). Lambe shabd ke bache letters end mein. ([LeetCode 1768](https://leetcode.com/problems/merge-strings-alternately/))' }, starter: 'word1 = "abc"\nword2 = "pqrst"\n',
+    { exercise: { task: { en: 'Combine two words letter by letter, alternating (`abc` + `pqrst` → `apbqcrst`). Any extra letters of the longer word go at the end.', hi: 'Do shabdon ko letter-by-letter baari-baari jodo (`abc` + `pqrst` → `apbqcrst`). Lambe shabd ke bache letters end mein.' }, starter: 'word1 = "abc"\nword2 = "pqrst"\n',
       test: c`for a, b in [("abc", "pqrst"), ("ab", "pqrs"), ("abcd", "pq"), ("a", "b")]:
     out = "".join(x + y for x, y in zip(a, b)) + a[len(b):] + b[len(a):]
     assert rerun(word1=a, word2=b) == out`, solution: 'word1 = "abc"\nword2 = "pqrst"\nresult = ""\nfor x, y in zip(word1, word2):\n    result += x + y\nn = min(len(word1), len(word2))\nresult += word1[n:] + word2[n:]\nprint(result)' } },
-    { exercise: { task: { en: 'Print the running sum of `nums` as a list ([LeetCode 1480](https://leetcode.com/problems/running-sum-of-1d-array/)): `[1, 2, 3, 4]` → `[1, 3, 6, 10]`.', hi: '`nums` ka running sum list ki tarah print karo ([LeetCode 1480](https://leetcode.com/problems/running-sum-of-1d-array/)): `[1, 2, 3, 4]` → `[1, 3, 6, 10]`.' }, starter: 'nums = [1, 2, 3, 4]\n',
+    { exercise: { task: { en: 'Print the running sum of `nums` as a list: `[1, 2, 3, 4]` → `[1, 3, 6, 10]`.', hi: '`nums` ka running sum list ki tarah print karo: `[1, 2, 3, 4]` → `[1, 3, 6, 10]`.' }, starter: 'nums = [1, 2, 3, 4]\n',
       test: c`import itertools
 for v in [[1, 2, 3, 4], [1, 1, 1, 1, 1], [3, 1, 2, 10, 1]]:
     assert rerun(nums=v) == str(list(itertools.accumulate(v)))`, solution: 'nums = [1, 2, 3, 4]\nresult = []\ntotal = 0\nfor n in nums:\n    total += n\n    result.append(total)\nprint(result)' } },

@@ -114,12 +114,12 @@ print(" ".join(sentence.split()[::-1]))` },
 - **Line 4** no separator → Python. **Line 5** a string is joined letter by letter → a-b-c.
 - **Line 6** a path from parts → home/asha/notes.txt.
 - **Line 9** the famous cleaning trick: split() removes all extra whitespace, join puts back single spaces → [too many spaces].
-- **Line 12** reverse the **order of words**: split, reverse the list, join → "easy is Python". This is [LeetCode 151](https://leetcode.com/problems/reverse-words-in-a-string/).`,
+- **Line 12** reverse the **order of words**: split, reverse the list, join → "easy is Python". A classic interview question.`,
       hi: `- **Line 2–3** ek hi list do separators ke saath: "apple, mango, kiwi" aur "apple | mango | kiwi".
 - **Line 4** bina separator → Python. **Line 5** string letter-by-letter judti hai → a-b-c.
 - **Line 6** hisson se path → home/asha/notes.txt.
 - **Line 9** mashhoor cleaning trick: split() saara extra whitespace hatata hai, join single spaces wapas lagata hai → [too many spaces].
-- **Line 12** **shabdon ka kram** ulta: split, list ulti, join → "easy is Python". Ye [LeetCode 151](https://leetcode.com/problems/reverse-words-in-a-string/) hai.` } },
+- **Line 12** **shabdon ka kram** ulta: split, list ulti, join → "easy is Python". Ye classic interview question hai.` } },
     { run: false, title: { en: 'Error: joining numbers', hi: 'Error: numbers jodna' },
       code: c`print(",".join([1, 2, 3]))
 # TypeError: sequence item 0: expected str instance, int found` },
@@ -191,7 +191,7 @@ print(text.split("\n"))` },
     { exercise: { task: { en: 'Print the number of words in `text` (words may be separated by several spaces).', hi: '`text` mein shabdon ki ginti print karo (shabdon ke beech kai spaces ho sakte hain).' }, starter: 'text = "  Python   makes  coding fun "\n',
       test: c`for v in ["  Python   makes  coding fun ", "one", "a\tb\nc", "   "]:
     assert rerun(text=v) == str(len(v.split()))`, solution: 'text = "  Python   makes  coding fun "\nprint(len(text.split()))' } },
-    { exercise: { task: { en: '[LeetCode 58](https://leetcode.com/problems/length-of-last-word/) (Length of Last Word): print the length of the last word in `s`. There may be spaces at the end.', hi: '[LeetCode 58](https://leetcode.com/problems/length-of-last-word/) (Length of Last Word): `s` ke aakhri shabd ki length print karo. End mein spaces ho sakte hain.' }, starter: 's = "fly me   to   the moon  "\n',
+    { exercise: { task: { en: '(Length of Last Word): print the length of the last word in `s`. There may be spaces at the end.', hi: '(Length of Last Word): `s` ke aakhri shabd ki length print karo. End mein spaces ho sakte hain.' }, starter: 's = "fly me   to   the moon  "\n',
       test: c`for v in ["fly me   to   the moon  ", "Hello World", "luffy is still joyboy", "a"]:
     assert rerun(s=v) == str(len(v.split()[-1]))`, solution: 's = "fly me   to   the moon  "\nprint(len(s.split()[-1]))' } },
     { exercise: { task: { en: 'Split the CSV row into `name`, `marks` and `city`, then print `NAME from CITY scored MARKS+5` style output: e.g. `Asha from Delhi scored 96`.', hi: 'CSV row ko `name`, `marks` aur `city` mein todo, phir aisa output print karo: jaise `Asha from Delhi scored 96` (marks + 5).' }, starter: 'row = "Asha,91,Delhi"\n',
@@ -208,12 +208,12 @@ print(text.split("\n"))` },
     { exercise: { task: { en: 'Squeeze every run of spaces in `messy` into a single space and remove the spaces at the ends. Print the result between `[` `]`.', hi: '`messy` mein spaces ke har silsile ko ek space bana do aur ends ke spaces hatao. Result `[` `]` ke beech print karo.' }, starter: 'messy = "  too    many   spaces  "\n',
       test: c`for v in ["  too    many   spaces  ", "ok", "  a  "]:
     assert rerun(messy=v) == "[" + " ".join(v.split()) + "]"`, solution: 'messy = "  too    many   spaces  "\nprint("[" + " ".join(messy.split()) + "]")' } },
-    { exercise: { task: { en: '[LeetCode 151](https://leetcode.com/problems/reverse-words-in-a-string/) (Reverse Words in a String): print the words of `s` in reverse order, separated by single spaces.', hi: '[LeetCode 151](https://leetcode.com/problems/reverse-words-in-a-string/) (Reverse Words in a String): `s` ke shabd ulte kram mein, single spaces ke saath print karo.' }, starter: 's = "  the sky   is blue "\n',
+    { exercise: { task: { en: '(Reverse Words in a String): print the words of `s` in reverse order, separated by single spaces.', hi: '(Reverse Words in a String): `s` ke shabd ulte kram mein, single spaces ke saath print karo.' }, starter: 's = "  the sky   is blue "\n',
       test: c`for v in ["  the sky   is blue ", "hello world", "a good   example"]:
     assert rerun(s=v) == " ".join(v.split()[::-1])`, solution: 's = "  the sky   is blue "\nprint(" ".join(s.split()[::-1]))' } },
-    { exercise: { task: { en: '[LeetCode 557](https://leetcode.com/problems/reverse-words-in-a-string-iii/): reverse the letters of **each word** but keep the word order (`Let\'s take` → `s\'teL ekat`). Hint: reverse the whole string, split, reverse the list of words, join.', hi: '[LeetCode 557](https://leetcode.com/problems/reverse-words-in-a-string-iii/): **har shabd** ke letters ulte karo par shabdon ka kram wahi rakho (`Let\'s take` → `s\'teL ekat`). Hint: poori string ulti karo, split, shabdon ki list ulti, join.' }, starter: 's = "Let\'s take LeetCode contest"\n',
-      test: c`for v in ["Let's take LeetCode contest", "Mr Ding", "abc"]:
-    assert rerun(s=v) == " ".join(w[::-1] for w in v.split())`, solution: 's = "Let\'s take LeetCode contest"\nprint(" ".join(s[::-1].split()[::-1]))' } },
+    { exercise: { task: { en: 'Reverse the letters of **each word** but keep the word order (`Let\'s take` → `s\'teL ekat`). Hint: reverse the whole string, split, reverse the list of words, join.', hi: '**har shabd** ke letters ulte karo par shabdon ka kram wahi rakho (`Let\'s take` → `s\'teL ekat`). Hint: poori string ulti karo, split, shabdon ki list ulti, join.' }, starter: 's = "Let\'s take the morning train"\n',
+      test: c`for v in ["Let's take the morning train", "Mr Ding", "abc"]:
+    assert rerun(s=v) == " ".join(w[::-1] for w in v.split())`, solution: 's = "Let\'s take the morning train"\nprint(" ".join(s[::-1].split()[::-1]))' } },
     { exercise: { task: { en: 'Print the items of the shopping list `items` (one string with `;` between items) as a nicely joined line with `, ` (`milk;bread;eggs` → `milk, bread, eggs`).', hi: 'Shopping list `items` (ek string, items ke beech `;`) ko `, ` se jodi line ki tarah print karo (`milk;bread;eggs` → `milk, bread, eggs`).' }, starter: 'items = "milk;bread;eggs"\n',
       test: c`for v in ["milk;bread;eggs", "tea", "a;b"]:
     assert rerun(items=v) == ", ".join(v.split(";"))`, solution: 'items = "milk;bread;eggs"\nprint(", ".join(items.split(";")))' } },
@@ -238,10 +238,10 @@ for v in ["theme=dark=blue", "a=1", "url=x=y=z"]:
       test: c`for v in ["first line\nsecond line\nthird line\n", "only", "a\r\nb"]:
     ls = v.splitlines()
     assert rerun(text=v) == f"{len(ls)}\n{ls[-1]}"`, solution: 'text = "first line\\nsecond line\\nthird line\\n"\nlines = text.splitlines()\nprint(len(lines))\nprint(lines[-1])' } },
-    { exercise: { task: { en: '[LeetCode 1662](https://leetcode.com/problems/check-if-two-string-arrays-are-equivalent/): `word1` and `word2` are lists of strings. Print `True` if joining each list gives the same string.', hi: '[LeetCode 1662](https://leetcode.com/problems/check-if-two-string-arrays-are-equivalent/): `word1` aur `word2` strings ki lists hain. Har list ko jodne par same string bane to `True` print karo.' }, starter: 'word1 = ["ab", "c"]\nword2 = ["a", "bc"]\n',
+    { exercise: { task: { en: '`word1` and `word2` are lists of strings. Print `True` if joining each list gives the same string.', hi: '`word1` aur `word2` strings ki lists hain. Har list ko jodne par same string bane to `True` print karo.' }, starter: 'word1 = ["ab", "c"]\nword2 = ["a", "bc"]\n',
       test: c`for a, b in [(["ab", "c"], ["a", "bc"]), (["a", "cb"], ["ab", "c"]), (["abc", "d", "defg"], ["abcddefg"])]:
     assert rerun(word1=a, word2=b) == str("".join(a) == "".join(b))`, solution: 'word1 = ["ab", "c"]\nword2 = ["a", "bc"]\nprint("".join(word1) == "".join(word2))' } },
-    { exercise: { task: { en: '[LeetCode 2011](https://leetcode.com/problems/final-value-of-variable-after-performing-operations/): `X` starts at 0. Each item in `operations` is `++X`, `X++`, `--X` or `X--`. Print the final value of X without a loop. Hint: join the list and count `++` and `--`.', hi: '[LeetCode 2011](https://leetcode.com/problems/final-value-of-variable-after-performing-operations/): `X` 0 se shuru. `operations` ka har item `++X`, `X++`, `--X` ya `X--` hai. Bina loop X ki final value print karo. Hint: list jodo aur `++` aur `--` gino.' }, starter: 'operations = ["--X", "X++", "X++"]\n',
+    { exercise: { task: { en: '`X` starts at 0. Each item in `operations` is `++X`, `X++`, `--X` or `X--`. Print the final value of X without a loop. Hint: join the list and count `++` and `--`.', hi: '`X` 0 se shuru. `operations` ka har item `++X`, `X++`, `--X` ya `X--` hai. Bina loop X ki final value print karo. Hint: list jodo aur `++` aur `--` gino.' }, starter: 'operations = ["--X", "X++", "X++"]\n',
       test: c`for ops in [["--X", "X++", "X++"], ["++X", "++X", "X++"], ["X++", "++X", "--X", "X--"]]:
     s = "".join(ops)
     assert rerun(operations=ops) == str(s.count("++") - s.count("--"))`, solution: 'operations = ["--X", "X++", "X++"]\nall_ops = "".join(operations)\nprint(all_ops.count("++") - all_ops.count("--"))' } },

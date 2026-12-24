@@ -18,7 +18,7 @@ Why functions matter:
 - **Don't repeat yourself.** Write the logic once, call it many times.
 - **Break big problems into small named steps**: \`clean_data()\`, \`train_model()\`, \`evaluate()\`. Real programs (and every ML pipeline) are built this way.
 - **Test and fix in one place.** A bug fixed inside the function is fixed everywhere it's used.
-- **LeetCode and interviews** always ask you to complete a function that **returns** the answer.
+- **Coding tests and interviews** always ask you to complete a function that **returns** the answer.
 
 Vocabulary: the names in the \`def\` line are **parameters**; the values you pass when calling are **arguments**. \`return\` sends a value back to the caller and **ends** the function immediately.`,
       hi: `**Function** naam wala, dobara use hone wala code block hai. Aap shuru se functions **use** kar rahe ho: \`print()\`, \`len()\`, \`max()\`, \`round()\`. Ab apne khud ke **likhoge**.
@@ -34,7 +34,7 @@ Functions kyun zaroori hain:
 - **Khud ko mat dohraao.** Logic ek baar likho, kai baar call karo.
 - **Bade problems ko chhote naam wale kadmon mein todo**: \`clean_data()\`, \`train_model()\`, \`evaluate()\`. Asli programs (aur har ML pipeline) aise hi bante hain.
 - **Ek jagah test aur theek karo.** Function ke andar theek kiya bug har jagah theek ho jaata hai.
-- **LeetCode aur interviews** hamesha aisa function poora karne ko kehte hain jo answer **return** kare.
+- **Coding tests aur interviews** hamesha aisa function poora karne ko kehte hain jo answer **return** kare.
 
 Shabdavali: \`def\` line ke naam **parameters** hain; call karte waqt jo values dete ho wo **arguments** hain. \`return\` value caller ko wapas bhejta hai aur function ko turant **khatam** kar deta hai.` },
 
@@ -207,7 +207,7 @@ assert primes_between(24, 28) == []`, solution: 'def is_prime(n):\n    if n < 2:
       test: c`import math
 for v in [0, 1, 5, 10]:
     assert factorial(v) == math.factorial(v), f"Check factorial({v})"`, solution: 'def factorial(n):\n    result = 1\n    for i in range(2, n + 1):\n        result *= i\n    return result' } },
-    { exercise: { task: { en: 'Write `fizzbuzz(n)` that **returns** a list of strings for 1..n ("Fizz", "Buzz", "FizzBuzz" or the number as text) — the LeetCode 412 style.', hi: '`fizzbuzz(n)` likho jo 1..n ke liye strings ki list **return** kare ("Fizz", "Buzz", "FizzBuzz" ya number text mein) — LeetCode 412 style.' }, starter: 'def fizzbuzz(n):\n    pass\n',
+    { exercise: { task: { en: 'Write `fizzbuzz(n)` that **returns** a list of strings for 1..n ("Fizz", "Buzz", "FizzBuzz" or the number as text).', hi: '`fizzbuzz(n)` likho jo 1..n ke liye strings ki list **return** kare ("Fizz", "Buzz", "FizzBuzz" ya number text mein).' }, starter: 'def fizzbuzz(n):\n    pass\n',
       test: c`def ref(n):
     return ["FizzBuzz" if i % 15 == 0 else "Fizz" if i % 3 == 0 else "Buzz" if i % 5 == 0 else str(i) for i in range(1, n + 1)]
 for v in [15, 1, 3, 31]:

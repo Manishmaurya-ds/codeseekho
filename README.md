@@ -2,28 +2,32 @@
 
 **Live:** https://manishmaurya-ds.github.io/codeseekho/
 
-CodeSeekho is a free, open-source website for learning **Python, SQL, HTML, CSS and JavaScript** in
+CodeSeekho is a free, open-source website for learning **Python, DSA, SQL, HTML, CSS and JavaScript** in
 **English or Hinglish**. Every example has a **Run** button, and the code runs right inside your browser, so it
 works on phones too. No sign-up, no fees.
 
 ## What's inside
 
-- **290 lessons and 3,089 self-checking exercises** across 6 courses, from the first line of code to professional
+- **459 lessons and 7,103 self-checking exercises** across 6 courses, from the first line of code to professional
   level:
   - **Python (108 lessons, 1,734 exercises):** basics to decorators, OOP in depth, testing and logging, files, JSON/CSV/SQLite, asyncio,
     networking, packaging, security, plus a full **data track**: a common toolkit (NumPy, pandas, visualisation,
     statistics) and separate sections for **data analysis**, **machine learning** (scikit-learn) and
     **AI and deep learning** (neural networks, NLP, LLM APIs)
-  - **DSA in Python (14)**
+  - **DSA in Python (183 lessons, 4,028 coding problems, 935 quiz questions):** from "what is an algorithm?" to interview
+    level. It opens with **Chapter 0**, the Python you need for DSA from the very first `print` (23 parts, 381 problems).
+    Then Big-O and recursion, arrays, hashing, strings, searching, sorting, linked lists, stacks, queues, trees,
+    balanced search trees, heaps, tries, graphs, range queries, greedy, backtracking, dynamic programming, memory and
+    B-trees, network flow, NP-completeness, plus OPPE-style exam papers, interview practice sets, contest and mock-interview sets, and a chapter on DSA behind AI and ML
   - **SQL and MySQL (61 lessons, 1,234 exercises):** SELECT to window functions, every join, subqueries and
     recursive CTEs, ROLLUP-style subtotals, INSERT/UPDATE/DELETE and upserts, table design and normalisation,
     views, indexes and EXPLAIN, transactions, triggers, JSON, regular expressions, security, administration,
-    LeetCode-style problem sets, interview questions and analytics/ML case studies
+    interview-style problem sets, interview questions and analytics/ML case studies
   - **HTML (26):** semantic HTML, forms, tables, media, SVG and canvas, ARIA, SEO, PWAs
   - **CSS (36):** the cascade, Flexbox and Grid in depth, animations, transforms, architecture, interview questions
   - **JavaScript (45):** the language in depth, async code, the DOM, browser APIs, modules, patterns, performance
-- **DSA problems that check themselves:** Two Sum, longest substring, balanced brackets, reverse a linked list,
-  binary search, merge sort, k-th largest, connected groups, subsets, coin change and more
+- **Coding problems that check themselves:** every answer is tested on worked examples, edge cases and random inputs,
+  and many also on a big input, so a slow method is noticed
 - **Python turtle graphics in the browser:** draw shapes, spirals and rangoli, even on a phone
 - **Exercises that check themselves**, with hints and answers
 - **XP, levels, daily streaks and badges** to keep you going (saved in your browser)
@@ -78,7 +82,8 @@ index.html            the page shell
 css/app.css           all styles
 js/app.js             pages and routing
 js/editor.js          the code editor with Run, Check and output
-js/courses/*.js       lesson content (English + Hinglish)
+js/courses/           lesson content (English + Hinglish); a lesson is loaded only when it is opened
+js/courses/outline.js course list with all titles, made by scripts/build_outline.mjs (run it after changing a lesson)
 js/runners/           Python, SQL and web runners, turtle.py
 fonts/                Inter, Inter Display, Anonymous Pro (SIL Open Font License)
 ```
@@ -87,7 +92,8 @@ fonts/                Inter, Inter Display, Anonymous Pro (SIL Open Font License
 
 Developed with ❤️ by **Manish Kumar Maurya**. Made in India 🇮🇳
 
-All lesson text, examples and exercises are original.
+Lessons, explanations and problem texts are written in our own words. Many practice problems are classic interview and
+contest problems, retold.
 
 Icons: [Tabler Icons](https://tabler.io/icons) (MIT). Fonts: Inter and Anonymous Pro (SIL OFL 1.1).
 

@@ -6,14 +6,14 @@ export default lesson('window-patterns', 'Window function patterns: dedupe, stre
 
 1. **Keep one row per key** (de-duplicate) with \`ROW_NUMBER() … = 1\`.
 2. **Gaps and islands**: find streaks of consecutive days ("login streaks", "hot-weather runs").
-3. **Consecutive conditions** with LAG / LEAD ("three rising sales in a row", LeetCode 180 / 601 style).
+3. **Consecutive conditions** with LAG / LEAD ("three rising sales in a row").
 4. **Median** and other percentiles with ROW_NUMBER and COUNT.
 5. **First event and cohorts**: each customer's first purchase month, and cohort sizes.`,
     `Ranking, aggregate aur offset windows se aap wo problems hal kar sakte ho jo analytics jobs aur SQL interviews mein baar-baar aati hain. Ye lesson mashhoor **patterns** ikattha karta hai, har ek aapke jaane hue tukdon se bana:
 
 1. \`ROW_NUMBER() … = 1\` se **har key ki ek row rakho** (de-duplicate).
 2. **Gaps and islands**: lagaatar dinon ki streaks dhoondho ("login streaks", "garam mausam ke runs").
-3. LAG / LEAD se **lagaatar conditions** ("lagaatar teen badhti sales", LeetCode 180 / 601 jaisa).
+3. LAG / LEAD se **lagaatar conditions** ("lagaatar teen badhti sales").
 4. ROW_NUMBER aur COUNT se **median** aur doosre percentiles.
 5. **Pehla event aur cohorts**: har customer ka pehli kharidaari ka mahina, aur cohort sizes.`),
 
@@ -115,9 +115,9 @@ FROM t
 WHERE amount > prev1 AND prev1 > prev2
 ORDER BY id;`, 4,
     `- A row qualifies when it beats the previous sale, which beat the one before. Sales 4, 10, 11 and 17 end such a run → **4 rows**.
-- LeetCode 180 "Consecutive Numbers" (a value appearing 3 times in a row) uses the same LAG idea with \`=\` instead of \`>\`.`,
+- A value that appears 3 times in a row uses the same LAG idea with \`=\` instead of \`>\`.`,
     `- Row tab chuni jaati hai jab wo pichhli sale se badi ho, aur pichhli usse pehle wali se. Sales 4, 10, 11 aur 17 aisa run khatam karti hain → **4 rows**.
-- LeetCode 180 "Consecutive Numbers" (ek value lagaatar 3 baar) yahi LAG idea \`>\` ki jagah \`=\` se use karta hai.`),
+- Ek value lagaatar 3 baar: ye yahi LAG idea \`>\` ki jagah \`=\` se use karta hai.`),
 
   h('4. Median with window functions', '4. Window functions se median'),
   p(`Portable median (works in any database with windows): number the sorted values with \`ROW_NUMBER()\`, count them with \`COUNT(*) OVER ()\`, and average the middle one (odd count) or the middle two (even count): rows \`(n + 1) / 2\` and \`(n + 2) / 2\` in whole-number division.`,

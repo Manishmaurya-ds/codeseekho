@@ -684,16 +684,18 @@ details.how .prose { font-size: 1rem; }
 .quiz { padding: 22px 18px 18px; border-radius: 26px; background: var(--surface); box-shadow: var(--shadow-1); }
 .quiz h3 { display: flex; align-items: center; gap: 8px; margin: 0 0 6px; font-size: 1.15rem; }
 .quiz h3 .ico { color: var(--c); }
-.q-list { list-style: none; margin: 0; padding: 0; counter-reset: q; display: grid; }
-.q { counter-increment: q; padding: 18px 0; border-top: 1px solid var(--line); display: grid; gap: 10px; }
+.q-list { list-style: none; margin: 0; padding: 0; counter-reset: q; display: grid; grid-template-columns: minmax(0, 1fr); }
+.q { counter-increment: q; padding: 18px 0; border-top: 1px solid var(--line); display: grid; grid-template-columns: minmax(0, 1fr); gap: 10px; }
 .q:first-child { border-top: 0; }
 .q-text { position: relative; padding-left: 34px; }
 .q-text::before { content: counter(q); position: absolute; left: 0; top: 1px; width: 24px; height: 24px; border-radius: 8px; display: grid; place-items: center; font-size: .78rem; font-weight: 700; color: var(--muted); background: color-mix(in srgb, var(--text) 7%, transparent); }
 .q.right .q-text::before, .q.was-solved .q-text::before { color: #fff; background: var(--ok); }
 .q-code { margin: 0; padding: 12px 14px; border-radius: 12px; background: var(--code-bg); color: var(--code-text); font: 400 .92rem/1.55 var(--mono); overflow-x: auto; white-space: pre; }
 .q-note { margin: 0; font-size: .85rem; color: var(--muted); }
-.q-opts { display: grid; gap: 8px; }
-.q-opt { display: flex; align-items: center; gap: 12px; width: 100%; padding: 11px 14px; border: 0; border-radius: 14px; background: color-mix(in srgb, var(--text) 4%, transparent); box-shadow: inset 0 0 0 1.5px transparent; color: var(--text); font: inherit; text-align: left; cursor: pointer; transition: background .15s ease, box-shadow .15s ease; }
+.q-opts { display: grid; grid-template-columns: minmax(0, 1fr); gap: 8px; }
+.q-opt { display: flex; align-items: center; gap: 12px; width: 100%; padding: 11px 14px; border: 0; border-radius: 14px; background: color-mix(in srgb, var(--text) 4%, transparent); box-shadow: inset 0 0 0 1.5px transparent; color: var(--text); font: inherit; text-align: left; overflow-wrap: anywhere; cursor: pointer; transition: background .15s ease, box-shadow .15s ease; }
+.q-otext { min-width: 0; }
+.q-otext code { white-space: pre-wrap; overflow-wrap: anywhere; }
 .q-opt:hover { background: color-mix(in srgb, var(--text) 7%, transparent); }
 .q-letter { flex: none; width: 26px; height: 26px; border-radius: 8px; display: grid; place-items: center; font-size: .8rem; font-weight: 700; background: var(--surface); box-shadow: var(--shadow-1); }
 .q-otext code { font: 400 .93em var(--mono); }
@@ -720,4 +722,14 @@ details.how .prose { font-size: 1rem; }
 .ed-tables-list b { color: #fff; font-weight: 600; }
 .ed-tables-rows { display: grid; gap: 12px; padding: 0 14px 14px; }
 .verdict-note { flex-basis: 100%; font-weight: 500; font-size: .9rem; opacity: .9; }
-.q-otext code { white-space: pre; }
+/* while the text of a lesson is on its way */
+.lesson-wait { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; min-height: 40vh; align-content: flex-start; padding-top: 24px; color: var(--muted, #6E6E73); }
+.lesson-wait p { margin: 0; flex-basis: 100%; }
+.spin { width: 20px; height: 20px; border-radius: 50%; border: 2.5px solid currentColor; border-right-color: transparent; animation: turn .8s linear infinite; }
+@keyframes turn { to { transform: rotate(1turn); } }
+@media (prefers-reduced-motion: reduce) { .spin { animation-duration: 3s; } }
+/* long words and long code inside a sentence wrap instead of making the page wider than the phone */
+.prose, .callout { overflow-wrap: break-word; }
+.callout > div { min-width: 0; }
+.prose code, .callout code, .bubble code { overflow-wrap: anywhere; }
+.prose .md-code code, .md-table code { overflow-wrap: normal; }

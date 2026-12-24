@@ -12,6 +12,15 @@ window.initSqlJs = async () => ({
       this.changed = r.changed;
       return r.results;
     }
+    create_function() {}                       // the test server has no extra functions
+    create_aggregate() {}
+    /** One statement object per result, like sql.js: getColumnNames, step, get, free. */
+    iterateStatements(sql) {
+      return this.exec(sql).map((r) => {
+        let i = -1;
+        return { getColumnNames: () => r.columns, step: () => { i += 1; return i < r.values.length; }, get: () => r.values[i], free() {} };
+      });
+    }
     getRowsModified() { return this.changed; }
     close() {}
   },

@@ -4,10 +4,10 @@ import { c, p, h, tip, warn, ex, other, quiz, mcq, rowsq, valq, task, lesson } f
 export default lesson('self-join', 'Self joins: a table joined to itself', 'Self joins: table ko khud se jodna',
   p(`Sometimes the "other table" is **the same table**. An employee's manager is also an employee, so the manager's name is in \`employees\` too. Yesterday's temperature is in the same \`weather\` table as today's. Two students from the same city are two rows of \`students\`. A **self join** joins a table to itself, using **two different aliases** so SQL can tell the two copies apart (\`e\` for the employee, \`m\` for the manager).
 
-Self joins answer classic interview questions: employees with their managers, employees who earn more than their manager (LeetCode 181), days warmer than the day before (LeetCode 197), pairs of rows that share something, and consecutive events.`,
+Self joins answer classic interview questions: employees with their managers, employees who earn more than their manager, days warmer than the day before, pairs of rows that share something, and consecutive events.`,
     `Kabhi "doosri table" **wahi table** hoti hai. Employee ka manager bhi employee hai, isliye manager ka naam bhi \`employees\` mein hai. Kal ka temperature aaj wale ki tarah \`weather\` table mein hi hai. Ek city ke do students \`students\` ki do rows hain. **Self join** table ko khud se jodta hai, **do alag aliases** ke saath taaki SQL dono copies ko alag pehchaan sake (employee ke liye \`e\`, manager ke liye \`m\`).
 
-Self joins mashhoor interview sawaal hal karte hain: employees unke managers ke saath, apne manager se zyada kamane wale employees (LeetCode 181), pichhle din se garam din (LeetCode 197), kuch common rakhne wali rows ki jodiyan, aur lagaatar events.`),
+Self joins mashhoor interview sawaal hal karte hain: employees unke managers ke saath, apne manager se zyada kamane wale employees, pichhle din se garam din, kuch common rakhne wali rows ki jodiyan, aur lagaatar events.`),
 
   h('Employees and their managers', 'Employees aur unke managers'),
   ex('Who reports to whom', 'Kaun kise report karta hai', c`SELECT e.name AS employee, m.name AS manager
@@ -38,8 +38,8 @@ ORDER BY team_size DESC, manager;`, 4,
 FROM employees e
 JOIN employees m ON m.id = e.manager_id
 ORDER BY pct_of_manager DESC;`, 7,
-    `- Tanvi earns 71.4% of Neha's salary, Pooja 68.9% of Vikram's, Harsh 69.3% of Farah's, … Here **nobody** earns more than their manager, so LeetCode 181's query (\`WHERE e.salary > m.salary\`) would return no rows on this data.`,
-    `- Tanvi, Neha ki salary ka 71.4%, Pooja, Vikram ki ka 68.9%, Harsh, Farah ki ka 69.3%, … Yahan **koi bhi** apne manager se zyada nahi kamata, isliye LeetCode 181 ki query (\`WHERE e.salary > m.salary\`) is data par koi row nahi degi.`),
+    `- Tanvi earns 71.4% of Neha's salary, Pooja 68.9% of Vikram's, Harsh 69.3% of Farah's, … Here **nobody** earns more than their manager, so the interview query (\`WHERE e.salary > m.salary\`) would return no rows on this data.`,
+    `- Tanvi, Neha ki salary ka 71.4%, Pooja, Vikram ki ka 68.9%, Harsh, Farah ki ka 69.3%, … Yahan **koi bhi** apne manager se zyada nahi kamata, isliye interview wali query (\`WHERE e.salary > m.salary\`) is data par koi row nahi degi.`),
   ex('Working in a different city from the manager', 'Manager se alag city mein kaam', c`SELECT e.name, e.city, m.name AS manager, m.city AS manager_city
 FROM employees e
 JOIN employees m ON m.id = e.manager_id
@@ -50,7 +50,7 @@ WHERE e.city <> m.city;`, 5,
   h('Comparing a row with the previous day', 'Row ko pichhle din se milana'),
   p(`Join the table to itself on "same city **and** the date one day earlier": \`w2.record_date = date(w1.record_date, '+1 day')\`. Each \`w2\` row is "today", \`w1\` is "yesterday". (Window functions such as \`LAG()\` do this more simply; you'll learn them soon, but interviewers often ask for the self-join version.)`,
     `Table ko khud se "same city **aur** ek din pehle ki date" par jodo: \`w2.record_date = date(w1.record_date, '+1 day')\`. Har \`w2\` row "aaj" hai, \`w1\` "kal". (\`LAG()\` jaise window functions ise aasaan karte hain; jaldi seekhoge, lekin interviewers aksar self-join version poochhte hain.)`),
-  ex('Days warmer than the day before (LeetCode 197 style)', 'Pichhle din se garam din (LeetCode 197 jaisa)', c`SELECT today.city, today.record_date, yesterday.temperature AS yesterday, today.temperature AS today
+  ex('Days warmer than the day before', 'Pichhle din se garam din', c`SELECT today.city, today.record_date, yesterday.temperature AS yesterday, today.temperature AS today
 FROM weather today
 JOIN weather yesterday
   ON yesterday.city = today.city
@@ -58,9 +58,9 @@ JOIN weather yesterday
 WHERE today.temperature > yesterday.temperature
 ORDER BY today.city, today.record_date;`, 7,
     `- Delhi rose on 2, 4, 5 and 7 March; Mumbai on 2, 5 and 6 March → **7 rows**. 1 March has no "yesterday" row, so it can't appear.
-- LeetCode 197 "Rising Temperature" asks exactly this (for one city).`,
+- A well-known interview question asks exactly this (for one city).`,
     `- Delhi 2, 4, 5 aur 7 March ko badha; Mumbai 2, 5 aur 6 March ko → **7 rows**. 1 March ka "kal" nahi, isliye wo nahi aa sakta.
-- LeetCode 197 "Rising Temperature" bilkul yahi poochhta hai (ek city ke liye).`),
+- Ek mashhoor interview question bilkul yahi poochhta hai (ek city ke liye).`),
   ex('Logins on two days in a row', 'Lagaatar do din login', c`SELECT DISTINCT a.user_id, a.login_date AS day1, b.login_date AS day2
 FROM logins a
 JOIN logins b
@@ -102,7 +102,7 @@ ORDER BY a.department, a.id, b.id;`, 11,
     valq('What does this return?', 'Ye kya lautata hai?', "SELECT COUNT(*) FROM employees e JOIN employees m ON m.id = e.manager_id WHERE m.name = 'Neha Kapoor';", 3, 'Rahul, Sneha and Tanvi.', 'Rahul, Sneha aur Tanvi.'),
     mcq('Why do self joins need two aliases?', 'Self joins ko do aliases kyun chahiye?', [['To tell the two copies of the table apart', 'Table ki do copies ko alag pehchaanne ke liye'], ['Aliases make it faster', 'Aliases tez banate hain'], ['They are optional', 'Optional hain']], 0, 'Without aliases, "employees.name" would be ambiguous.', 'Aliases ke bina "employees.name" ambiguous hota.'),
     mcq('What does `a.id < b.id` do when listing pairs?', 'Jodiyan list karte waqt `a.id < b.id` kya karta hai?', [['Keeps each pair once and removes self-pairs', 'Har jodi ek baar aur khud-se jodiyan hata deta hai'], ['Sorts the result', 'Result sort karta hai'], ['Keeps only the smallest ids', 'Sirf sabse chhoti ids rakhta hai']], 0, 'A–B is kept, B–A and A–A are not.', 'A–B rehta hai, B–A aur A–A nahi.'),
-    mcq('LeetCode 181 asks for employees who…', 'LeetCode 181 kin employees ko poochhta hai?', [['earn more than their manager', 'apne manager se zyada kamate hain'], ['have no manager', 'jinka manager nahi'], ['earn the second highest salary', 'doosri sabse zyada salary']], 0, 'A self join on manager_id plus WHERE e.salary > m.salary.', 'manager_id par self join plus WHERE e.salary > m.salary.'),
+    mcq('A famous self-join interview question asks for employees who…', 'Self join ka mashhoor interview question kin employees ko poochhta hai?', [['earn more than their manager', 'apne manager se zyada kamate hain'], ['have no manager', 'jinka manager nahi'], ['earn the second highest salary', 'doosri sabse zyada salary']], 0, 'A self join on manager_id plus WHERE e.salary > m.salary.', 'manager_id par self join plus WHERE e.salary > m.salary.'),
   ),
 
   h('Practice: write the query', 'Practice: query likho'),
@@ -114,7 +114,7 @@ JOIN employees m ON `),
   task('Show each manager `name` and the **number of direct reports** `reports`.', 'Har manager ka `name` aur **direct reports ki ginti** `reports`.', c`SELECT m.name, COUNT(*) AS reports FROM employees e JOIN employees m ON m.id = e.manager_id GROUP BY m.name;`),
   task('Show each manager `name` and the **total salary of their team** `team_salary`.', 'Har manager ka `name` aur unki **team ki kul salary** `team_salary`.', c`SELECT m.name, SUM(e.salary) AS team_salary FROM employees e JOIN employees m ON m.id = e.manager_id GROUP BY m.name;`),
   task('Show employee `name`, `salary` and manager\'s salary `manager_salary` for people earning **more than 65% of their manager**.', 'Jo **apne manager ke 65% se zyada** kamate hain unka `name`, `salary` aur manager ki salary `manager_salary`.', c`SELECT e.name, e.salary, m.salary AS manager_salary FROM employees e JOIN employees m ON m.id = e.manager_id WHERE e.salary > 0.65 * m.salary;`),
-  task('Pooja Mishra gets a raise to **95000** (write the UPDATE first). Then show the `name` of employees who **earn more than their manager** (LeetCode 181).', 'Pooja Mishra ki salary **95000** ho gayi (pehle UPDATE likho). Phir jo **apne manager se zyada kamate** hain un employees ke `name` (LeetCode 181).', c`UPDATE employees SET salary = 95000 WHERE name = 'Pooja Mishra'; SELECT e.name FROM employees e JOIN employees m ON m.id = e.manager_id WHERE e.salary > m.salary;`, '', ['Compare `e.salary` with `m.salary` in WHERE.', 'WHERE mein `e.salary` ko `m.salary` se compare karo.']),
+  task('Pooja Mishra gets a raise to **95000** (write the UPDATE first). Then show the `name` of employees who **earn more than their manager**.', 'Pooja Mishra ki salary **95000** ho gayi (pehle UPDATE likho). Phir jo **apne manager se zyada kamate** hain un employees ke `name`.', c`UPDATE employees SET salary = 95000 WHERE name = 'Pooja Mishra'; SELECT e.name FROM employees e JOIN employees m ON m.id = e.manager_id WHERE e.salary > m.salary;`, '', ['Compare `e.salary` with `m.salary` in WHERE.', 'WHERE mein `e.salary` ko `m.salary` se compare karo.']),
   task('Amit Chauhan\'s joining date was wrong: set it to **2018-01-01** (UPDATE). Then show employee `name`, `joined_on` and manager `name` for people who **joined before their manager**.', 'Amit Chauhan ki joining date galat thi: use **2018-01-01** karo (UPDATE). Phir jo **apne manager se pehle jude** unka `name`, `joined_on` aur manager ka `name`.', c`UPDATE employees SET joined_on = '2018-01-01' WHERE name = 'Amit Chauhan'; SELECT e.name, e.joined_on, m.name FROM employees e JOIN employees m ON m.id = e.manager_id WHERE e.joined_on < m.joined_on;`),
   task('Siddharth Jain moves to **Support** but keeps his manager (UPDATE his department). Then show the employee `name` and the manager\'s `department` for employees whose manager is in a **different department**.', 'Siddharth Jain **Support** mein chala gaya lekin manager wahi (uska department UPDATE karo). Phir jinka manager **alag department** mein hai un employees ka `name` aur manager ka `department`.', c`UPDATE employees SET department = 'Support' WHERE name = 'Siddharth Jain'; SELECT e.name, m.department FROM employees e JOIN employees m ON m.id = e.manager_id WHERE e.department <> m.department;`),
   task('Show `record_date` and `temperature` of **Delhi** days that were **hotter than the previous day**.', '**Delhi** ke wo din jo **pichhle din se garam** the, unka `record_date` aur `temperature`.', c`SELECT t.record_date, t.temperature FROM weather t JOIN weather y ON y.city = t.city AND t.record_date = date(y.record_date, '+1 day') WHERE t.city = 'Delhi' AND t.temperature > y.temperature;`),

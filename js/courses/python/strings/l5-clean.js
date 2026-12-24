@@ -136,9 +136,9 @@ print(s.replace("-", "#").replace("_", "-").replace("#", "_"))
 ip = "192.168.1.1"
 print(ip.replace(".", "[.]"))` },
     { how: { en: `- **Line 2** to swap "-" and "_" you can't just replace one after the other (the second step would undo the first). Use a temporary symbol: "-" → "#", "_" → "-", "#" → "_" → a_b-c_d.
-- **Line 5** [LeetCode 1108](https://leetcode.com/problems/defanging-an-ip-address/) "Defanging an IP Address" in one line → 192[.]168[.]1[.]1.`,
+- **Line 5** making an IP address "unclickable" in one line → 192[.]168[.]1[.]1.`,
       hi: `- **Line 2** "-" aur "_" adla-badli ke liye ek ke baad ek replace nahi chalega (doosra step pehle ko ulta kar dega). Temporary symbol lo: "-" → "#", "_" → "-", "#" → "_" → a_b-c_d.
-- **Line 5** [LeetCode 1108](https://leetcode.com/problems/defanging-an-ip-address/) "Defanging an IP Address" ek line mein → 192[.]168[.]1[.]1.` } },
+- **Line 5** IP address ko "unclickable" banana ek line mein → 192[.]168[.]1[.]1.` } },
     { tip: { en: `For "squeeze many spaces into one", the neat trick is \`" ".join(s.split())\`; you'll learn \`split\` and \`join\` in the next lesson. For pattern-based cleaning ("remove every digit"), use \`re.sub\` from the \`re\` module, or a loop.`,
       hi: `"Kai spaces ko ek mein dabaana" ke liye saaf trick \`" ".join(s.split())\` hai; \`split\` aur \`join\` agle lesson mein. Pattern se cleaning ("har digit hatao") ke liye \`re\` module ka \`re.sub\` ya loop use karo.` } },
 
@@ -170,7 +170,7 @@ print(ip.replace(".", "[.]"))` },
     { exercise: { task: { en: 'Remove the leading zeros of `code` and print it (`000452` → `452`).', hi: '`code` ke shuru ke zeros hatao aur print karo (`000452` → `452`).' }, starter: 'code = "000452"\n',
       test: c`for v in ["000452", "452", "0100"]:
     assert rerun(code=v) == v.lstrip("0")`, solution: 'code = "000452"\nprint(code.lstrip("0"))' } },
-    { exercise: { task: { en: '[LeetCode 2710](https://leetcode.com/problems/remove-trailing-zeros-from-a-string/): `num` is a positive number as a string. Print it without its trailing zeros (`51230100` → `512301`).', hi: '[LeetCode 2710](https://leetcode.com/problems/remove-trailing-zeros-from-a-string/): `num` string mein ek positive number hai. Aakhri zeros ke bina print karo (`51230100` → `512301`).' }, starter: 'num = "51230100"\n',
+    { exercise: { task: { en: '`num` is a positive number as a string. Print it without its trailing zeros (`51230100` → `512301`).', hi: '`num` string mein ek positive number hai. Aakhri zeros ke bina print karo (`51230100` → `512301`).' }, starter: 'num = "51230100"\n',
       test: c`for v in ["51230100", "123", "1000"]:
     assert rerun(num=v) == v.rstrip("0")`, solution: 'num = "51230100"\nprint(num.rstrip("0"))' } },
     { exercise: { task: { en: 'Print the website without `https://` at the start (use `removeprefix`).', hi: 'Shuru ke `https://` ke bina website print karo (`removeprefix` use karo).' }, starter: 'url = "https://codeseekho.in"\n',
@@ -195,10 +195,10 @@ for v in ["sales_2025.csv", "notes.txt", "a.csv.csv"]:
     { exercise: { task: { en: 'Convert the price text into a number and print **double** the amount (`₹1,25,000` → `250000`).', hi: 'Price text ko number mein badlo aur **dugni** raqam print karo (`₹1,25,000` → `250000`).' }, starter: 'price = "₹1,25,000"\n',
       test: c`for v in ["₹1,25,000", "₹99", "₹1,000"]:
     assert rerun(price=v) == str(int(v.replace("₹", "").replace(",", "")) * 2)`, solution: 'price = "₹1,25,000"\namount = int(price.replace("₹", "").replace(",", ""))\nprint(amount * 2)' } },
-    { exercise: { task: { en: '[LeetCode 1108](https://leetcode.com/problems/defanging-an-ip-address/): print the IP address with every `.` replaced by `[.]`.', hi: '[LeetCode 1108](https://leetcode.com/problems/defanging-an-ip-address/): IP address mein har `.` ko `[.]` se badal kar print karo.' }, starter: 'address = "1.1.1.1"\n',
+    { exercise: { task: { en: 'Print the IP address with every `.` replaced by `[.]`.', hi: 'IP address mein har `.` ko `[.]` se badal kar print karo.' }, starter: 'address = "1.1.1.1"\n',
       test: c`for v in ["1.1.1.1", "255.100.50.0"]:
     assert rerun(address=v) == v.replace(".", "[.]")`, solution: 'address = "1.1.1.1"\nprint(address.replace(".", "[.]"))' } },
-    { exercise: { task: { en: '[LeetCode 1678](https://leetcode.com/problems/goal-parser-interpretation/) (Goal Parser): in `command`, `G` stays `G`, `()` means `o` and `(al)` means `al`. Print the interpreted string (`G()(al)` → `Goal`).', hi: '[LeetCode 1678](https://leetcode.com/problems/goal-parser-interpretation/) (Goal Parser): `command` mein `G`, `G` hi rehta hai, `()` matlab `o` aur `(al)` matlab `al`. Matlab wali string print karo (`G()(al)` → `Goal`).' }, starter: 'command = "G()(al)"\n',
+    { exercise: { task: { en: '(Goal Parser): in `command`, `G` stays `G`, `()` means `o` and `(al)` means `al`. Print the interpreted string (`G()(al)` → `Goal`).', hi: '(Goal Parser): `command` mein `G`, `G` hi rehta hai, `()` matlab `o` aur `(al)` matlab `al`. Matlab wali string print karo (`G()(al)` → `Goal`).' }, starter: 'command = "G()(al)"\n',
       test: c`for v in ["G()(al)", "G()()()()(al)", "(al)G(al)()()G"]:
     assert rerun(command=v) == v.replace("()", "o").replace("(al)", "al")`, solution: 'command = "G()(al)"\nprint(command.replace("()", "o").replace("(al)", "al"))' } },
     { exercise: { task: { en: 'Swap every `-` and `_` in `s` with each other (`a-b_c` → `a_b-c`). Use a temporary character.', hi: '`s` mein har `-` aur `_` ko aapas mein badlo (`a-b_c` → `a_b-c`). Temporary character use karo.' }, starter: 's = "a-b_c-d"\n',

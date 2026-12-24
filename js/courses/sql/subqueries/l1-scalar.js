@@ -41,13 +41,13 @@ FROM employees
 WHERE salary = (SELECT MAX(salary) FROM employees);`, 1,
     `- Neha Kapoor (185000). Unlike \`ORDER BY salary DESC LIMIT 1\`, this returns **all** people tied for the top salary, if there are several.`,
     `- Neha Kapoor (185000). \`ORDER BY salary DESC LIMIT 1\` ke ulat, ye top salary par barabar **saare** logon ko lautata hai, agar kai hon.`),
-  ex('Second highest salary (LeetCode 176)', 'Doosri sabse zyada salary (LeetCode 176)', c`SELECT MAX(salary) AS second_highest
+  ex('Second highest salary', 'Doosri sabse zyada salary', c`SELECT MAX(salary) AS second_highest
 FROM employees
 WHERE salary < (SELECT MAX(salary) FROM employees);`, 1,
     `- The inner query finds the top salary (185000); the outer finds the biggest salary **below** it: **132000**.
-- This is the classic answer to LeetCode 176: it ignores duplicates of the top salary and returns **NULL** (not "no rows") when there is no second salary, exactly as the problem asks.`,
+- This is the classic answer to the interview question "second highest salary": it ignores duplicates of the top salary and returns **NULL** (not "no rows") when there is no second salary, exactly as the problem asks.`,
     `- Andar ki query top salary (185000) dhoondhti hai; bahar ki usse **neeche** ki sabse badi salary: **132000**.
-- Ye LeetCode 176 ka mashhoor jawab hai: top salary ke duplicates ignore karta hai aur doosri salary na ho to **NULL** lautata hai ("no rows" nahi), bilkul jaise problem maangti hai.`),
+- Ye interview question "doosri sabse zyada salary" ka mashhoor jawab hai: top salary ke duplicates ignore karta hai aur doosri salary na ho to **NULL** lautata hai ("no rows" nahi), bilkul jaise problem maangti hai.`),
   ex('The earliest joiner', 'Sabse pehle juda', c`SELECT name, joined_on
 FROM employees
 WHERE joined_on = (SELECT MIN(joined_on) FROM employees);`, 1,
@@ -102,7 +102,7 @@ HAVING AVG(salary) > (SELECT AVG(salary) FROM employees);`, 1,
     rowsq('How many rows does this return?', 'Ye kitni rows lautayega?', 'SELECT name FROM employees WHERE salary < (SELECT AVG(salary) FROM employees);', 7, '12 employees, 5 above the average.', '12 employees, 5 average se upar.'),
     mcq('A scalar subquery returns…', 'Scalar subquery kya lautati hai?', [['exactly one value', 'bilkul ek value'], ['a list of values', 'values ki list'], ['a whole table', 'poori table']], 0, 'One row, one column.', 'Ek row, ek column.'),
     mcq('What does a scalar subquery give when it finds no rows?', 'Scalar subquery ko koi row na mile to kya milta hai?', ['0', 'NULL', ['An error', 'Error']], 1, 'No rows means an unknown value: NULL.', 'Koi row nahi matlab anjaan value: NULL.'),
-    mcq('Why does `MAX(salary) … WHERE salary < (SELECT MAX(salary) …)` suit LeetCode 176?', '`MAX(salary) … WHERE salary < (SELECT MAX(salary) …)` LeetCode 176 ke liye kyun sahi hai?', [['It skips duplicates of the top salary and returns NULL when there is no second one', 'Top salary ke duplicates chhodta hai aur doosri na ho to NULL deta hai'], ['It is shorter than LIMIT', 'LIMIT se chhota hai'], ['It sorts the salaries', 'Salaries sort karta hai']], 0, 'LIMIT 1 OFFSET 1 returns no rows (not NULL) and counts duplicates.', 'LIMIT 1 OFFSET 1 koi row nahi deta (NULL nahi) aur duplicates ginta hai.'),
+    mcq('Why does `MAX(salary) … WHERE salary < (SELECT MAX(salary) …)` suit the "second highest salary" question?', '`MAX(salary) … WHERE salary < (SELECT MAX(salary) …)` "doosri sabse zyada salary" wale sawaal ke liye kyun sahi hai?', [['It skips duplicates of the top salary and returns NULL when there is no second one', 'Top salary ke duplicates chhodta hai aur doosri na ho to NULL deta hai'], ['It is shorter than LIMIT', 'LIMIT se chhota hai'], ['It sorts the salaries', 'Salaries sort karta hai']], 0, 'LIMIT 1 OFFSET 1 returns no rows (not NULL) and counts duplicates.', 'LIMIT 1 OFFSET 1 koi row nahi deta (NULL nahi) aur duplicates ginta hai.'),
   ),
 
   h('Practice: write the query', 'Practice: query likho'),
@@ -111,7 +111,7 @@ FROM students
 WHERE marks > (`),
   task('Show `name` and `salary` of employees earning **below the average salary**.', '**Average salary se kam** kamane wale employees ka `name` aur `salary`.', c`SELECT name, salary FROM employees WHERE salary < (SELECT AVG(salary) FROM employees);`),
   task('Show the `name` and `price` of the **cheapest** product using a subquery with MIN.', 'MIN wali subquery se **sabse saste** product ka `name` aur `price`.', c`SELECT name, price FROM products WHERE price = (SELECT MIN(price) FROM products);`),
-  task('Show the **second highest** product price named `second_price` (LeetCode 176 style).', '**Doosra sabse bada** product price, naam `second_price` (LeetCode 176 jaisa).', c`SELECT MAX(price) AS second_price FROM products WHERE price < (SELECT MAX(price) FROM products);`),
+  task('Show the **second highest** product price named `second_price`.', '**Doosra sabse bada** product price, naam `second_price`.', c`SELECT MAX(price) AS second_price FROM products WHERE price < (SELECT MAX(price) FROM products);`),
   task('Show the `name` of the employee(s) who joined **most recently**.', '**Sabse haal mein** jude employee ka `name`.', c`SELECT name FROM employees WHERE joined_on = (SELECT MAX(joined_on) FROM employees);`),
   task('Show `id`, `amount` of sales **bigger than the average sale**.', '**Average sale se badi** sales ka `id`, `amount`.', c`SELECT id, amount FROM sales WHERE amount > (SELECT AVG(amount) FROM sales);`),
   task('Show `id` and `amount` of **Laptop** sales below the **average Laptop sale**.', '**Laptop** ki un sales ka `id` aur `amount` jo **average Laptop sale** se kam hain.', c`SELECT id, amount FROM sales WHERE product = 'Laptop' AND amount < (SELECT AVG(amount) FROM sales WHERE product = 'Laptop');`),

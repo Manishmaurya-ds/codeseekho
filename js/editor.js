@@ -185,7 +185,7 @@ export function createEditor(opts) {
       if (lang === 'python') {
         if (!pyStarted()) status.textContent = t('loadingPython');
         const res = await runPython(code, { stdin: stdinTa?.value || '', test: check.test || null }, out);
-        if (res.error) out.write(res.error, 'err');
+        if (res.error) out.write(res.too_much ? t('tooMuchOutput') : res.error, 'err');
         (res.images || []).forEach((b64) => outBox.append(h(`<img class="plot" alt="Chart made by your program" src="data:image/png;base64,${b64}">`)));
         if (res.turtle) {
           const fresh = store.countRun('turtle');

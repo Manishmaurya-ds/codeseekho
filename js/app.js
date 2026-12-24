@@ -1,4 +1,4 @@
-import { COURSES, getCourse, findLesson } from './courses/index.js';
+import { COURSES, getCourse, findLesson, loadLesson } from './courses/index.js';
 import { createEditor, celebrate } from './editor.js';
 import { icon } from './icons.js';
 import { getLang, setLang, onLang, t, tr } from './i18n.js';
@@ -187,7 +187,7 @@ function viewCourse(c) {
       <h2>${esc(tr(sec.title))}</h2>
       <ol class="lesson-list">${sec.lessons.map((l) => `<li><a href="#/c/${c.id}/${l.id}" class="${s.done[l.key] ? 'done' : ''}">
         <span class="lnum">${s.done[l.key] ? icon('check') : l.index + 1}</span><span class="ltitle">${esc(tr(l.title))}${lessonMeta(l)}</span>
-        ${l.blocks.some((b) => b.exercise) ? `<span class="lex ${s.ex[l.key] ? 'solved' : ''}" title="Has an exercise">${icon('target')}</span>` : ''}</a></li>`).join('')}</ol>
+        ${l.x ? `<span class="lex ${s.ex[l.key] ? 'solved' : ''}" title="Has an exercise">${icon('target')}</span>` : ''}</a></li>`).join('')}</ol>
     </section>`).join('')}
   </div>`);
   return { el, title: `${c.name} · ${CONFIG.siteName}`, tab: 'learn' };
@@ -195,10 +195,8 @@ function viewCourse(c) {
 
 /** "18 examples · 40 questions" under the title of a lesson written in the detailed format. */
 function lessonMeta(l) {
-  if (!l.blocks.some((b) => b.h)) return '';
-  const ex = l.blocks.filter((b) => b.code !== undefined).length;
-  const qs = l.blocks.reduce((n, b) => n + (b.exercise ? 1 : 0) + (b.quiz ? b.quiz.length : 0), 0);
-  return `<small class="lmeta">${ex} ${t('examples')} · ${qs} ${t('questions')}</small>`;
+  if (!l.n) return '';
+  return `<small class="lmeta">${l.n[0]} ${t('examples')} · ${l.n[1]} ${t('questions')}</small>`;
 }
 
 function renderBlock(b, lesson, ctx = { ex: 0, example: 0, q: 0, subs: [] }) {
@@ -256,6 +254,21 @@ function renderBlock(b, lesson, ctx = { ex: 0, example: 0, q: 0, subs: [] }) {
   return h('<div></div>');
 }
 
+/** Puts the blocks of a loaded lesson on the page, with a list of its parts on top. */
+function fillLesson(blocks, l, el) {
+  const ctx = { ex: 0, example: 0, q: 0, subs: [] };
+  l.blocks.forEach((b) => blocks.append(renderBlock(b, l, ctx)));
+  if (ctx.subs.length >= 2) {
+    const nav = h(`<nav class="in-lesson" aria-label="${t('inThisLesson')}"><p>${t('inThisLesson')}</p>
+      <ol>${ctx.subs.map((x) => `<li><button type="button" data-to="${x.id}">${esc(x.title)}</button></li>`).join('')}</ol></nav>`);
+    nav.addEventListener('click', (e) => {
+      const to = e.target.closest('button')?.dataset.to;
+      if (to) $(`#${to}`, el)?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    });
+    blocks.prepend(nav);
+  }
+}
+
 function viewLesson(c, l) {
   const s = store.get();
   const prev = c.lessons[l.index - 1];
@@ -283,17 +296,31 @@ function viewLesson(c, l) {
     </article>
   </div>`);
   const blocks = $('.blocks', el);
-  const ctx = { ex: 0, example: 0, q: 0, subs: [] };
-  l.blocks.forEach((b) => blocks.append(renderBlock(b, l, ctx)));
-  if (ctx.subs.length >= 2) {
-    const nav = h(`<nav class="in-lesson" aria-label="${t('inThisLesson')}"><p>${t('inThisLesson')}</p>
-      <ol>${ctx.subs.map((x) => `<li><button type="button" data-to="${x.id}">${esc(x.title)}</button></li>`).join('')}</ol></nav>`);
-    nav.addEventListener('click', (e) => {
-      const to = e.target.closest('button')?.dataset.to;
-      if (to) $(`#${to}`, el)?.scrollIntoView({ behavior: 'smooth', block: 'start' });
-    });
-    blocks.prepend(nav);
+  // The next lesson is small: get it ready while this one is being read.
+  const fetchNext = () => { if (next?.src) setTimeout(() => loadLesson(next).catch(() => {}), 1500); };
+  if (l.blocks) {
+    fillLesson(blocks, l, el);
+    fetchNext();
+  } else {
+    // The text of a lesson is fetched when it is opened for the first time.
+    const end = $('.lesson-end', el);
+    const load = () => {
+      end.hidden = true;
+      blocks.innerHTML = `<p class="lesson-wait" role="status"><span class="spin" aria-hidden="true"></span>${getLang() === 'hi' ? 'Lesson khul raha hai…' : 'Opening the lesson…'}</p>`;
+      loadLesson(l).then(() => {
+        blocks.replaceChildren();
+        fillLesson(blocks, l, el);
+        end.hidden = false;
+        fetchNext();
+      }).catch(() => {
+        blocks.innerHTML = `<div class="lesson-wait"><p>${getLang() === 'hi' ? 'Lesson nahi khula. Internet check karo aur dobara koshish karo.' : 'The lesson didn’t open. Check your internet connection and try again.'}</p>
+          <button type="button" class="btn primary">${getLang() === 'hi' ? 'Dobara koshish karo' : 'Try again'}</button></div>`;
+        $('button', blocks).addEventListener('click', () => location.reload());
+      });
+    };
+    load();
   }
+
   const btn = $('.done-btn', el);
   const paintBtn = () => {
     const done = !!store.get().done[l.key];
@@ -414,6 +441,7 @@ function viewMissing() {
 // ---------- router
 function route() {
   const parts = location.hash.replace(/^#\/?/, '').split('/').filter(Boolean);
+  if (parts[0] === 'c' && parts[2]) parts[2] = store.newKey(`${parts[1]}/${parts[2]}`).split('/')[1];
   let v;
   setChatContext({});
   if (!parts.length) v = viewHome();

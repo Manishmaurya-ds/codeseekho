@@ -64,9 +64,9 @@ FROM employees
 ORDER BY salary DESC
 LIMIT 1 OFFSET 1;`, 1,
     `- Sorted: Neha 185000, **Tanvi 132000**, Rahul 120000, … OFFSET 1 skips Neha, LIMIT 1 takes Tanvi.
-- This is LeetCode problem 176 ("Second Highest Salary"). The full LeetCode version also returns NULL when there is no second salary and handles duplicate salaries; you'll solve that with subqueries and \`DISTINCT\`.`,
+- This is the famous interview question "second highest salary". The full version also returns NULL when there is no second salary and handles duplicate salaries; you'll solve that with subqueries and \`DISTINCT\`.`,
     `- Sorted: Neha 185000, **Tanvi 132000**, Rahul 120000, … OFFSET 1 Neha ko chhodta hai, LIMIT 1 Tanvi ko leta hai.
-- Ye LeetCode problem 176 ("Second Highest Salary") hai. Poora LeetCode version doosri salary na ho to NULL bhi lautata hai aur duplicate salaries sambhalta hai; wo aap subqueries aur \`DISTINCT\` se hal karoge.`),
+- Ye mashhoor interview question "doosri sabse zyada salary" hai. Poora version doosri salary na ho to NULL bhi lautata hai aur duplicate salaries sambhalta hai; wo aap subqueries aur \`DISTINCT\` se hal karoge.`),
   ex('Page 2 of products, 4 per page', 'Products ka page 2, har page par 4', c`SELECT id, name, price
 FROM products
 ORDER BY price

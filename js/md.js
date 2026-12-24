@@ -3,12 +3,15 @@
 import { esc } from './ui.js';
 
 function inline(s) {
+  // Code comes out first, so that a * or [ inside `code` is never read as formatting.
+  const code = [];
   return esc(s)
-    .replace(/`([^`]+)`/g, '<code>$1</code>')
-    .replace(/\*\*([^*]+)\*\*/g, '<strong>$1</strong>')
+    .replace(/`([^`]+)`/g, (m, x) => `\u0001${code.push(x) - 1}\u0001`)
+    .replace(/\*\*((?:[^*]|\*(?!\*))+)\*\*/g, '<strong>$1</strong>')
     .replace(/(^|[^*\w])\*([^*\n]+)\*/g, '$1<em>$2</em>')
     .replace(/\[([^\]]+)\]\((https?:\/\/[^)\s]+|#[^)\s]*)\)/g, (m, text, url) =>
-      `<a href="${url}"${url.startsWith('#') ? '' : ' target="_blank" rel="noopener"'}>${text}</a>`);
+      `<a href="${url}"${url.startsWith('#') ? '' : ' target="_blank" rel="noopener"'}>${text}</a>`)
+    .replace(/\u0001(\d+)\u0001/g, (m, k) => `<code>${code[k]}</code>`);
 }
 
 export function md(src) {
@@ -52,7 +55,9 @@ export function md(src) {
       out.push(`<div class="md-table"><table><thead><tr>${head.map((c) => `<th>${inline(c)}</th>`).join('')}</tr></thead><tbody>${
         body.map((r) => `<tr>${r.map((c) => `<td>${inline(c)}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`);
     } else {
-      const para = [];
+      // The first line is always taken: a line like "|x| is a size" is no table and must not stop us.
+      const para = [line];
+      i += 1;
       while (i < lines.length && lines[i].trim() && !/^(#{2,4}\s|\s*[-*]\s+|\s*\d+[.)]\s+|>|\||```)/.test(lines[i])) { para.push(lines[i]); i += 1; }
       out.push(`<p>${inline(para.join(' '))}</p>`);
     }

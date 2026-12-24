@@ -113,7 +113,7 @@ print("Sum:", total, "Digits:", count, "Reversed:", rev)` },
 - **Line 9** \`rev * 10 + d\` ulte number ko left khiskaata hai aur naya digit jodta hai.
 - n 0 hone par condition fail → Sum: 17 Digits: 4 Reversed: 1709.
 - Dhyaan do: n = 0 ke liye loop kabhi nahi chalta, isliye "digits ki ginti" 0 aati. Zaroori ho to 0 alag sambhalo.` } },
-    { title: { en: 'Palindrome number (LeetCode 9)', hi: 'Palindrome number (LeetCode 9)' },
+    { title: { en: 'Palindrome number', hi: 'Palindrome number' },
       code: c`x = 12321
 original = x
 rev = 0
@@ -121,8 +121,8 @@ while x > 0:
     rev = rev * 10 + x % 10
     x //= 10
 print(original, "palindrome?", original == rev)` },
-    { how: { en: `[LeetCode 9](https://leetcode.com/problems/palindrome-number/) asks you to solve it **without converting to a string**. Reverse the number with the digit method, keeping a copy of the original (the loop destroys \`x\`), then compare → 12321 palindrome? True. Negative numbers are never palindromes (the "-" is only at the front), which this code handles because the loop doesn't run and rev stays 0.`,
-      hi: `[LeetCode 9](https://leetcode.com/problems/palindrome-number/) ise **string mein badle bina** hal karne ko kehta hai. Digit tareeke se number ulta karo, original ki copy rakh kar (loop \`x\` ko mita deta hai), phir compare → 12321 palindrome? True. Negative numbers kabhi palindrome nahi hote ("-" sirf aage hai), ye code use sambhal leta hai kyunki loop nahi chalta aur rev 0 rehta hai.` } },
+    { how: { en: `Interviewers often ask you to solve it **without converting to a string**. Reverse the number with the digit method, keeping a copy of the original (the loop destroys \`x\`), then compare → 12321 palindrome? True. Negative numbers are never palindromes (the "-" is only at the front), which this code handles because the loop doesn't run and rev stays 0.`,
+      hi: `Interviewers aksar ise **string mein badle bina** hal karne ko kehte hain. Digit tareeke se number ulta karo, original ki copy rakh kar (loop \`x\` ko mita deta hai), phir compare → 12321 palindrome? True. Negative numbers kabhi palindrome nahi hote ("-" sirf aage hai), ye code use sambhal leta hai kyunki loop nahi chalta aur rev 0 rehta hai.` } },
 
     { h: { en: 'Repeat until a target', hi: 'Target tak repeat' } },
     { title: { en: 'Doubling money and halving numbers', hi: 'Paisa double aur numbers aadhe karna' },
@@ -210,20 +210,20 @@ for v in [98765, 0, 7, 1000000]:
 assert "str(" not in "".join(linecache.getlines("main.py")), "Use % 10 and // 10, not str()"
 for v in [1234, 1230, 7, 1001]:
     assert rerun(n=v) == str(int(str(v)[::-1]))`, solution: 'n = 1234\nrev = 0\nwhile n > 0:\n    rev = rev * 10 + n % 10\n    n //= 10\nprint(rev)' } },
-    { exercise: { task: { en: '[LeetCode 9](https://leetcode.com/problems/palindrome-number/) Palindrome Number: print `True` if the integer `x` reads the same backwards, without converting it to a string.', hi: '[LeetCode 9](https://leetcode.com/problems/palindrome-number/) Palindrome Number: agar integer `x` ulta padhne par same hai to `True` print karo, string mein badle bina.' }, starter: 'x = 121\n',
+    { exercise: { task: { en: 'Print `True` if the integer `x` reads the same backwards, without converting it to a string.', hi: 'Agar integer `x` ulta padhne par same hai to `True` print karo, string mein badle bina.' }, starter: 'x = 121\n',
       test: c`import linecache
 assert "str(" not in "".join(linecache.getlines("main.py")), "Don't convert to a string"
 for v in [121, -121, 10, 0, 12321, 123]:
     want = str(v >= 0 and str(v) == str(v)[::-1])
     assert rerun(x=v) == want, f"For {v} print {want}"`, solution: 'x = 121\noriginal = x\nrev = 0\nwhile x > 0:\n    rev = rev * 10 + x % 10\n    x //= 10\nprint(original >= 0 and original == rev)' } },
-    { exercise: { task: { en: '[LeetCode 1342](https://leetcode.com/problems/number-of-steps-to-reduce-a-number-to-zero/): if `num` is even divide it by 2, otherwise subtract 1. Print how many steps it takes to reach 0.', hi: '[LeetCode 1342](https://leetcode.com/problems/number-of-steps-to-reduce-a-number-to-zero/): agar `num` even hai to 2 se bhaag do, warna 1 ghatao. 0 tak pahunchne mein kitne steps lage print karo.' }, starter: 'num = 14\n',
+    { exercise: { task: { en: 'If `num` is even divide it by 2, otherwise subtract 1. Print how many steps it takes to reach 0.', hi: 'Agar `num` even hai to 2 se bhaag do, warna 1 ghatao. 0 tak pahunchne mein kitne steps lage print karo.' }, starter: 'num = 14\n',
       test: c`for v in [14, 8, 123, 0]:
     steps, n = 0, v
     while n:
         n = n // 2 if n % 2 == 0 else n - 1
         steps += 1
     assert rerun(num=v) == str(steps)`, solution: 'num = 14\nsteps = 0\nwhile num > 0:\n    if num % 2 == 0:\n        num //= 2\n    else:\n        num -= 1\n    steps += 1\nprint(steps)' } },
-    { exercise: { task: { en: '[LeetCode 258](https://leetcode.com/problems/add-digits/) Add Digits: keep replacing `num` with the sum of its digits until it has one digit, then print it.', hi: '[LeetCode 258](https://leetcode.com/problems/add-digits/) Add Digits: `num` ko uske digits ke jod se badalte raho jab tak ek digit na bache, phir print karo.' }, starter: 'num = 38\n',
+    { exercise: { task: { en: 'Keep replacing `num` with the sum of its digits until it has one digit, then print it.', hi: '`num` ko uske digits ke jod se badalte raho jab tak ek digit na bache, phir print karo.' }, starter: 'num = 38\n',
       test: c`for v in [38, 0, 9, 999999]:
     want = 0 if v == 0 else 1 + (v - 1) % 9
     assert rerun(num=v) == str(want)`, solution: 'num = 38\nwhile num >= 10:\n    total = 0\n    while num > 0:\n        total += num % 10\n        num //= 10\n    num = total\nprint(num)' } },
@@ -258,11 +258,11 @@ for v in [13, 1, 0, 255, 1024]:
     { exercise: { task: { en: 'Read numbers with `input()` until the user types `0`. Then print how many numbers were entered (not counting the 0) and their total.', hi: '`input()` se numbers tab tak padho jab tak user `0` type na kare. Phir print karo kitne numbers aaye (0 ko chhod kar) aur unka total.' }, starter: '', stdin: '5\n10\n-3\n0',
       test: c`for vals in [[5, 10, -3], [], [7]]:
     assert rerun(_input=[str(v) for v in vals] + ["0"]) == f"{len(vals)} {sum(vals)}"`, solution: 'count = 0\ntotal = 0\nn = int(input())\nwhile n != 0:\n    count += 1\n    total += n\n    n = int(input())\nprint(count, total)' } },
-    { exercise: { task: { en: '[LeetCode 231](https://leetcode.com/problems/power-of-two/) Power of Two: print `True` if `n` is a power of 2 (1, 2, 4, 8, ...). Keep dividing by 2 while it\'s even.', hi: '[LeetCode 231](https://leetcode.com/problems/power-of-two/) Power of Two: agar `n` 2 ki power hai (1, 2, 4, 8, ...) to `True` print karo. Even rehne tak 2 se bhaag dete raho.' }, starter: 'n = 16\n',
+    { exercise: { task: { en: 'Print `True` if `n` is a power of 2 (1, 2, 4, 8, ...). Keep dividing by 2 while it\'s even.', hi: 'Agar `n` 2 ki power hai (1, 2, 4, 8, ...) to `True` print karo. Even rehne tak 2 se bhaag dete raho.' }, starter: 'n = 16\n',
       test: c`for v in [16, 1, 3, 0, 1024, 6, -8]:
     want = str(v > 0 and v & (v - 1) == 0)
     assert rerun(n=v) == want, f"For {v} print {want}"`, solution: 'n = 16\nif n <= 0:\n    print(False)\nelse:\n    while n % 2 == 0:\n        n //= 2\n    print(n == 1)' } },
-    { exercise: { task: { en: '[LeetCode 1281](https://leetcode.com/problems/subtract-the-product-and-sum-of-digits-of-an-integer/): print (product of the digits of `n`) − (sum of the digits).', hi: '[LeetCode 1281](https://leetcode.com/problems/subtract-the-product-and-sum-of-digits-of-an-integer/): (`n` ke digits ka guna) − (digits ka jod) print karo.' }, starter: 'n = 234\n',
+    { exercise: { task: { en: 'Print (product of the digits of `n`) − (sum of the digits).', hi: '(`n` ke digits ka guna) − (digits ka jod) print karo.' }, starter: 'n = 234\n',
       test: c`import math
 for v in [234, 4421, 5, 101]:
     ds = [int(d) for d in str(v)]

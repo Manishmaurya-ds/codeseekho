@@ -106,13 +106,13 @@ for w in ["eat", "tea", "tan", "ate", "nat", "bat"]:
 print(list(anagrams.values()))` },
     { how: { en: `- **Lines 4–8** no setup needed: \`total[city] += amount\` works even the first time (starts at 0), and \`orders[city].append\` gets a fresh list. This is a "group by city, sum amount" (like SQL GROUP BY or pandas groupby).
 - **Line 9** {'Pune': 460, 'Delhi': 1000, 'Goa': 560}.
-- **Lines 12–15** [LeetCode 49](https://leetcode.com/problems/group-anagrams/) Group Anagrams: anagrams have the same sorted letters, so use the sorted word as the key → [['eat', 'tea', 'ate'], ['tan', 'nat'], ['bat']].`,
+- **Lines 12–15** **grouping anagrams**: anagrams have the same sorted letters, so use the sorted word as the key → [['eat', 'tea', 'ate'], ['tan', 'nat'], ['bat']].`,
       hi: `- **Line 4–8** koi setup nahi: \`total[city] += amount\` pehli baar bhi chalta hai (0 se shuru), aur \`orders[city].append\` ko nayi list milti hai. Ye "shehar se group karo, amount jodo" hai (SQL GROUP BY ya pandas groupby jaisa).
 - **Line 9** {'Pune': 460, 'Delhi': 1000, 'Goa': 560}.
-- **Line 12–15** [LeetCode 49](https://leetcode.com/problems/group-anagrams/) Group Anagrams: anagrams ke sorted letters same hote hain, isliye sorted shabd ko key banao → [['eat', 'tea', 'ate'], ['tan', 'nat'], ['bat']].` } },
+- **Line 12–15** **grouping anagrams**: anagrams ke sorted letters same hote hain, isliye sorted shabd ko key banao → [['eat', 'tea', 'ate'], ['tan', 'nat'], ['bat']].` } },
 
     { h: { en: 'The hash-map pattern', hi: 'Hash-map pattern' } },
-    { title: { en: 'Two Sum in one pass (LeetCode 1)', hi: 'Ek pass mein Two Sum (LeetCode 1)' },
+    { title: { en: 'Two Sum in one pass', hi: 'Ek pass mein Two Sum' },
       code: c`nums = [2, 7, 11, 15]
 target = 9
 seen = {}
@@ -122,11 +122,11 @@ for i, x in enumerate(nums):
         print("Indices:", seen[need], i)
         break
     seen[x] = i` },
-    { how: { en: `[LeetCode 1](https://leetcode.com/problems/two-sum/). Remember each number's index in a dict as you go. For each new x, the partner you need is target − x; a dict lookup tells you instantly whether you've seen it.
+    { how: { en: `Remember each number's index in a dict as you go. For each new x, the partner you need is target − x; a dict lookup tells you instantly whether you've seen it.
 - i = 0, x = 2: need 7, not seen; store {2: 0}.
 - i = 1, x = 7: need 2, **seen at 0** → Indices: 0 1.
 One pass, O(n), instead of checking every pair (O(n²)). "Store what you've seen in a dict, look up what you need" solves a huge number of problems.`,
-      hi: `[LeetCode 1](https://leetcode.com/problems/two-sum/). Chalte-chalte har number ka index dict mein yaad rakho. Har naye x ke liye chahiye wala partner target − x hai; dict lookup turant batata hai ki wo dekha hai ya nahi.
+      hi: `Chalte-chalte har number ka index dict mein yaad rakho. Har naye x ke liye chahiye wala partner target − x hai; dict lookup turant batata hai ki wo dekha hai ya nahi.
 - i = 0, x = 2: 7 chahiye, nahi dekha; {2: 0} rakho.
 - i = 1, x = 7: 2 chahiye, **0 par dekha** → Indices: 0 1.
 Ek pass, O(n), har jodi check karne (O(n²)) ki jagah. "Jo dekha dict mein rakho, jo chahiye dhoondho" bahut saare problems hal karta hai.` } },
@@ -166,18 +166,18 @@ for v in ["The cat and the dog and THE bird and the fish", "a b a c b a"]:
 for v in [["Asha", "Ravi", "Asha", "Meera", "Ravi", "Asha"], ["X"], ["B", "A", "A", "B"]]:
     name, n = Counter(v).most_common(1)[0]
     assert rerun(votes=v) == f"{name} {n}"`, solution: 'votes = ["Asha", "Ravi", "Asha", "Meera", "Ravi", "Asha"]\ncount = {}\nfor v in votes:\n    count[v] = count.get(v, 0) + 1\nwinner = max(count, key=count.get)\nprint(winner, count[winner])' } },
-    { exercise: { task: { en: '[LeetCode 242](https://leetcode.com/problems/valid-anagram/) Valid Anagram with counting: print `True` if `t` is an anagram of `s`.', hi: 'Counting se [LeetCode 242](https://leetcode.com/problems/valid-anagram/) Valid Anagram: agar `t`, `s` ka anagram hai to `True` print karo.' }, starter: 's = "anagram"\nt = "nagaram"\n',
+    { exercise: { task: { en: 'Print `True` if `t` is an anagram of `s`.', hi: 'Counting se: agar `t`, `s` ka anagram hai to `True` print karo.' }, starter: 's = "anagram"\nt = "nagaram"\n',
       test: c`for s, t in [("anagram", "nagaram"), ("rat", "car"), ("aacc", "ccac")]:
     assert rerun(s=s, t=t) == str(sorted(s) == sorted(t))`, solution: 'from collections import Counter\ns = "anagram"\nt = "nagaram"\nprint(Counter(s) == Counter(t))' } },
-    { exercise: { task: { en: '[LeetCode 387](https://leetcode.com/problems/first-unique-character-in-a-string/): print the index of the first character in `s` that appears only once, or `-1`.', hi: '[LeetCode 387](https://leetcode.com/problems/first-unique-character-in-a-string/): `s` ke pehle aise character ka index print karo jo sirf ek baar aata hai, warna `-1`.' }, starter: 's = "loveleetcode"\n',
-      test: c`for v in ["loveleetcode", "leetcode", "aabb", "z"]:
+    { exercise: { task: { en: 'Print the index of the first character in `s` that appears only once, or `-1`.', hi: '`s` ke pehle aise character ka index print karo jo sirf ek baar aata hai, warna `-1`.' }, starter: 's = "statistics"\n',
+      test: c`for v in ["statistics", "notebook", "aabb", "z"]:
     ans = next((i for i, ch in enumerate(v) if v.count(ch) == 1), -1)
-    assert rerun(s=v) == str(ans)`, solution: 'from collections import Counter\ns = "loveleetcode"\ncount = Counter(s)\nfor i, ch in enumerate(s):\n    if count[ch] == 1:\n        print(i)\n        break\nelse:\n    print(-1)' } },
-    { exercise: { task: { en: '[LeetCode 383](https://leetcode.com/problems/ransom-note/) Ransom Note: print `True` if every letter needed for `note` is available in `magazine` (each letter can be used once).', hi: '[LeetCode 383](https://leetcode.com/problems/ransom-note/) Ransom Note: agar `note` ke liye chahiye har letter `magazine` mein milta hai (har letter ek baar use) to `True` print karo.' }, starter: 'note = "aa"\nmagazine = "aab"\n',
+    assert rerun(s=v) == str(ans)`, solution: 'from collections import Counter\ns = "statistics"\ncount = Counter(s)\nfor i, ch in enumerate(s):\n    if count[ch] == 1:\n        print(i)\n        break\nelse:\n    print(-1)' } },
+    { exercise: { task: { en: 'Print `True` if every letter needed for `note` is available in `magazine` (each letter can be used once).', hi: 'Agar `note` ke liye chahiye har letter `magazine` mein milta hai (har letter ek baar use) to `True` print karo.' }, starter: 'note = "aa"\nmagazine = "aab"\n',
       test: c`from collections import Counter
 for n, m in [("aa", "aab"), ("aa", "ab"), ("a", "b"), ("", "x")]:
     assert rerun(note=n, magazine=m) == str(not (Counter(n) - Counter(m)))`, solution: 'from collections import Counter\nnote = "aa"\nmagazine = "aab"\nneed = Counter(note)\nhave = Counter(magazine)\nprint(all(have[ch] >= n for ch, n in need.items()))' } },
-    { exercise: { task: { en: '[LeetCode 1](https://leetcode.com/problems/two-sum/) Two Sum: print the two indices whose numbers add up to `target`, using a dictionary of seen numbers (one pass).', hi: '[LeetCode 1](https://leetcode.com/problems/two-sum/) Two Sum: dekhe hue numbers ki dictionary (ek pass) se wo do indices print karo jinke numbers ka jod `target` ho.' }, starter: 'nums = [2, 7, 11, 15]\ntarget = 9\n',
+    { exercise: { task: { en: 'Print the two indices whose numbers add up to `target`, using a dictionary of seen numbers (one pass).', hi: 'Dekhe hue numbers ki dictionary (ek pass) se wo do indices print karo jinke numbers ka jod `target` ho.' }, starter: 'nums = [2, 7, 11, 15]\ntarget = 9\n',
       test: c`for nums, t in [([2, 7, 11, 15], 9), ([3, 2, 4], 6), ([3, 3], 6)]:
     seen = {}
     for i, x in enumerate(nums):
@@ -192,13 +192,13 @@ for n, m in [("aa", "aab"), ("aa", "ab"), ("a", "b"), ("", "x")]:
     for cty, a in v:
         d[cty] = d.get(cty, 0) + a
     assert rerun(sales=v) == str(d)`, solution: 'from collections import defaultdict\nsales = [("Pune", 340), ("Delhi", 910), ("Pune", 120), ("Goa", 560), ("Delhi", 90)]\ntotal = defaultdict(int)\nfor city, amount in sales:\n    total[city] += amount\nprint(dict(total))' } },
-    { exercise: { task: { en: '[LeetCode 49](https://leetcode.com/problems/group-anagrams/) Group Anagrams: group the words that are anagrams of each other (key = sorted letters) and print the list of groups in order of first appearance.', hi: '[LeetCode 49](https://leetcode.com/problems/group-anagrams/) Group Anagrams: ek doosre ke anagram shabdon ko group karo (key = sorted letters) aur groups ki list pehli baar aane ke kram mein print karo.' }, starter: 'words = ["eat", "tea", "tan", "ate", "nat", "bat"]\n',
+    { exercise: { task: { en: 'Group the words that are anagrams of each other (key = sorted letters) and print the list of groups in order of first appearance.', hi: 'Ek doosre ke anagram shabdon ko group karo (key = sorted letters) aur groups ki list pehli baar aane ke kram mein print karo.' }, starter: 'words = ["eat", "tea", "tan", "ate", "nat", "bat"]\n',
       test: c`for v in [["eat", "tea", "tan", "ate", "nat", "bat"], ["a"], ["ab", "ba", "c"]]:
     g = {}
     for w in v:
         g.setdefault("".join(sorted(w)), []).append(w)
     assert rerun(words=v) == str(list(g.values()))`, solution: 'from collections import defaultdict\nwords = ["eat", "tea", "tan", "ate", "nat", "bat"]\ngroups = defaultdict(list)\nfor w in words:\n    groups["".join(sorted(w))].append(w)\nprint(list(groups.values()))' } },
-    { exercise: { task: { en: '[LeetCode 1207](https://leetcode.com/problems/unique-number-of-occurrences/): print `True` if no two different values in `arr` occur the same number of times.', hi: '[LeetCode 1207](https://leetcode.com/problems/unique-number-of-occurrences/): agar `arr` ki koi do alag values same baar nahi aatin to `True` print karo.' }, starter: 'arr = [1, 2, 2, 1, 1, 3]\n',
+    { exercise: { task: { en: 'Print `True` if no two different values in `arr` occur the same number of times.', hi: 'Agar `arr` ki koi do alag values same baar nahi aatin to `True` print karo.' }, starter: 'arr = [1, 2, 2, 1, 1, 3]\n',
       test: c`from collections import Counter
 for v in [[1, 2, 2, 1, 1, 3], [1, 2], [-3, 0, 1, -3, 1, 1, 1, -3, 10, 0]]:
     cnt = Counter(v).values()
@@ -212,15 +212,15 @@ for v in ["banana", "aab", "z"]:
       test: c`from collections import Counter
 for a, b in [({"tea": 30, "coffee": 12}, {"tea": 25, "juice": 8}), ({"x": 1}, {"x": 2})]:
     assert rerun(week1=a, week2=b) == str(dict(Counter(a) + Counter(b)))`, solution: 'from collections import Counter\nweek1 = {"tea": 30, "coffee": 12}\nweek2 = {"tea": 25, "juice": 8}\nprint(dict(Counter(week1) + Counter(week2)))' } },
-    { exercise: { task: { en: '[LeetCode 205](https://leetcode.com/problems/isomorphic-strings/) Isomorphic Strings: print `True` if each character of `s` can be replaced by one character to get `t`, consistently in both directions (use two dictionaries).', hi: '[LeetCode 205](https://leetcode.com/problems/isomorphic-strings/) Isomorphic Strings: agar `s` ke har character ko ek character se badal kar `t` milta hai, dono taraf ek jaisa (do dictionaries use karo), to `True` print karo.' }, starter: 's = "egg"\nt = "add"\n',
+    { exercise: { task: { en: 'Print `True` if each character of `s` can be replaced by one character to get `t`, consistently in both directions (use two dictionaries).', hi: 'Agar `s` ke har character ko ek character se badal kar `t` milta hai, dono taraf ek jaisa (do dictionaries use karo), to `True` print karo.' }, starter: 's = "egg"\nt = "add"\n',
       test: c`for s, t in [("egg", "add"), ("foo", "bar"), ("paper", "title"), ("badc", "baba")]:
     assert rerun(s=s, t=t) == str(len(set(s)) == len(set(t)) == len(set(zip(s, t))))`, solution: 's = "egg"\nt = "add"\nst = {}\nts = {}\nok = True\nfor a, b in zip(s, t):\n    if st.get(a, b) != b or ts.get(b, a) != a:\n        ok = False\n        break\n    st[a] = b\n    ts[b] = a\nprint(ok)' } },
-    { exercise: { task: { en: '[LeetCode 290](https://leetcode.com/problems/word-pattern/) Word Pattern: print `True` if the words of `s` follow `pattern` (each letter maps to exactly one word and vice versa).', hi: '[LeetCode 290](https://leetcode.com/problems/word-pattern/) Word Pattern: agar `s` ke shabd `pattern` ko follow karte hain (har letter bilkul ek shabd se aur ulta) to `True` print karo.' }, starter: 'pattern = "abba"\ns = "dog cat cat dog"\n',
+    { exercise: { task: { en: 'Print `True` if the words of `s` follow `pattern` (each letter maps to exactly one word and vice versa).', hi: 'Agar `s` ke shabd `pattern` ko follow karte hain (har letter bilkul ek shabd se aur ulta) to `True` print karo.' }, starter: 'pattern = "abba"\ns = "dog cat cat dog"\n',
       test: c`for p, s in [("abba", "dog cat cat dog"), ("abba", "dog cat cat fish"), ("aaaa", "dog cat cat dog"), ("aaa", "dog dog dog dog")]:
     w = s.split()
     ok = len(w) == len(p) and len(set(p)) == len(set(w)) == len(set(zip(p, w)))
     assert rerun(pattern=p, s=s) == str(ok)`, solution: 'pattern = "abba"\ns = "dog cat cat dog"\nwords = s.split()\nok = len(words) == len(pattern)\np2w = {}\nw2p = {}\nif ok:\n    for ch, w in zip(pattern, words):\n        if p2w.get(ch, w) != w or w2p.get(w, ch) != ch:\n            ok = False\n            break\n        p2w[ch] = w\n        w2p[w] = ch\nprint(ok)' } },
-    { exercise: { task: { en: '[LeetCode 347](https://leetcode.com/problems/top-k-frequent-elements/) Top K Frequent Elements: print the `k` most frequent numbers (most frequent first) as a list.', hi: '[LeetCode 347](https://leetcode.com/problems/top-k-frequent-elements/) Top K Frequent Elements: `k` sabse zyada aane wale numbers (sabse zyada pehle) list ki tarah print karo.' }, starter: 'nums = [1, 1, 1, 2, 2, 3]\nk = 2\n',
+    { exercise: { task: { en: 'Print the `k` most frequent numbers (most frequent first) as a list.', hi: '`k` sabse zyada aane wale numbers (sabse zyada pehle) list ki tarah print karo.' }, starter: 'nums = [1, 1, 1, 2, 2, 3]\nk = 2\n',
       test: c`from collections import Counter
 for v, k in [([1, 1, 1, 2, 2, 3], 2), ([1], 1), ([4, 4, 5, 5, 5, 6], 1)]:
     assert rerun(nums=v, k=k) == str([x for x, _ in Counter(v).most_common(k)])`, solution: 'from collections import Counter\nnums = [1, 1, 1, 2, 2, 3]\nk = 2\nprint([x for x, n in Counter(nums).most_common(k)])' } },

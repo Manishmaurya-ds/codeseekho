@@ -181,7 +181,7 @@ for v in ["Programming is fun", "AEIOU x", "xyz"]:
             continue
         t += x
     assert rerun(values=v) == str(t), f"For {v}"`, solution: 'values = [5, -2, 8, -1, 0, 100]\ntotal = 0\nfor x in values:\n    if x == 0:\n        break\n    if x < 0:\n        continue\n    total += x\nprint(total)' } },
-    { exercise: { task: { en: 'Print the letter of `s` whose **second** appearance comes first ([LeetCode 2351](https://leetcode.com/problems/first-letter-to-appear-twice/)). Build up a string of seen characters and `break` when you see one again.', hi: '`s` ka wo character print karo jiski **doosri** occurrence sabse pehle aati hai ([LeetCode 2351](https://leetcode.com/problems/first-letter-to-appear-twice/)). Dekhe hue characters ki string banao aur dobara milte hi `break` karo.' }, starter: 's = "abccbaacz"\n',
+    { exercise: { task: { en: 'Print the letter of `s` whose **second** appearance comes first. Build up a string of seen characters and `break` when you see one again.', hi: '`s` ka wo character print karo jiski **doosri** occurrence sabse pehle aati hai. Dekhe hue characters ki string banao aur dobara milte hi `break` karo.' }, starter: 's = "abccbaacz"\n',
       test: c`for v in ["abccbaacz", "abcdd", "aa"]:
     seen = ""
     for ch in v:
@@ -196,11 +196,11 @@ for v in ["Programming is fun", "AEIOU x", "xyz"]:
     { exercise: { task: { en: 'A user has 3 attempts to enter the password `python123`. Read attempts with `input()`; print `Access granted` and stop on success, or `Wrong` after a failure; after 3 failures print `Account locked`. Use `for` + `break` + `else`.', hi: 'User ke paas password `python123` daalne ke 3 mauke hain. `input()` se koshishein padho; sahi hone par `Access granted` print karke ruko, galat par `Wrong`; 3 galat ke baad `Account locked`. `for` + `break` + `else` use karo.' }, starter: '', stdin: 'abc\npython123',
       test: c`for tries, want in [(["abc", "python123"], "Wrong\nAccess granted"), (["python123"], "Access granted"), (["a", "b", "c"], "Wrong\nWrong\nWrong\nAccount locked")]:
     assert rerun(_input=tries) == want`, solution: 'for attempt in range(3):\n    if input() == "python123":\n        print("Access granted")\n        break\n    print("Wrong")\nelse:\n    print("Account locked")' } },
-    { exercise: { task: { en: '[LeetCode 1550](https://leetcode.com/problems/three-consecutive-odds/): print `True` if `arr` has three odd numbers in a row, otherwise `False`. Stop as soon as you find them.', hi: '[LeetCode 1550](https://leetcode.com/problems/three-consecutive-odds/): agar `arr` mein lagaatar teen odd numbers hain to `True`, warna `False`. Milte hi ruko.' }, starter: 'arr = [1, 2, 34, 3, 4, 5, 7, 23, 12]\n',
+    { exercise: { task: { en: 'Print `True` if `arr` has three odd numbers in a row, otherwise `False`. Stop as soon as you find them.', hi: 'Agar `arr` mein lagaatar teen odd numbers hain to `True`, warna `False`. Milte hi ruko.' }, starter: 'arr = [1, 2, 34, 3, 4, 5, 7, 23, 12]\n',
       test: c`for v in [[1, 2, 34, 3, 4, 5, 7, 23, 12], [2, 6, 4, 1], [1, 3, 5], [1, 1]]:
     want = str(any(v[i] % 2 and v[i + 1] % 2 and v[i + 2] % 2 for i in range(len(v) - 2)))
     assert rerun(arr=v) == want, f"For {v}"`, solution: 'arr = [1, 2, 34, 3, 4, 5, 7, 23, 12]\nrun = 0\nfor x in arr:\n    if x % 2 == 1:\n        run += 1\n        if run == 3:\n            print(True)\n            break\n    else:\n        run = 0\nelse:\n    print(False)' } },
-    { exercise: { task: { en: '[LeetCode 2108](https://leetcode.com/problems/find-first-palindromic-string-in-the-array/): print the first word in `words` that is a palindrome, or an empty line if there is none.', hi: '[LeetCode 2108](https://leetcode.com/problems/find-first-palindromic-string-in-the-array/): `words` mein pehla palindrome shabd print karo, na ho to khaali line.' }, starter: 'words = ["abc", "car", "ada", "racecar", "cool"]\n',
+    { exercise: { task: { en: 'Print the first word in `words` that is a palindrome, or an empty line if there is none.', hi: '`words` mein pehla palindrome shabd print karo, na ho to khaali line.' }, starter: 'words = ["abc", "car", "ada", "racecar", "cool"]\n',
       test: c`for v in [["abc", "car", "ada", "racecar", "cool"], ["notapalindrome", "racecar"], ["def", "ghi"]]:
     ans = next((w for w in v if w == w[::-1]), "")
     assert rerun(words=v) == ans`, solution: 'words = ["abc", "car", "ada", "racecar", "cool"]\nfor w in words:\n    if w == w[::-1]:\n        print(w)\n        break\nelse:\n    print("")' } },

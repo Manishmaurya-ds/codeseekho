@@ -132,8 +132,8 @@ for i in range(1, len(s)):
         print("Buzz")
     else:
         print(n)` },
-    { how: { en: `The classic **FizzBuzz** ([LeetCode 412](https://leetcode.com/problems/fizz-buzz/)): for each number, check divisibility by 15 **first** (otherwise 15 would print just "Fizz"), then 3, then 5. The \`if\` is indented inside the \`for\`, and its own body is indented once more.`,
-      hi: `Classic **FizzBuzz** ([LeetCode 412](https://leetcode.com/problems/fizz-buzz/)): har number ke liye **pehle** 15 se divisibility check karo (warna 15 sirf "Fizz" print karta), phir 3, phir 5. \`if\` \`for\` ke andar indent hai, aur uski apni body ek baar aur indent.` } },
+    { how: { en: `The classic **FizzBuzz**: for each number, check divisibility by 15 **first** (otherwise 15 would print just "Fizz"), then 3, then 5. The \`if\` is indented inside the \`for\`, and its own body is indented once more.`,
+      hi: `Classic **FizzBuzz**: har number ke liye **pehle** 15 se divisibility check karo (warna 15 sirf "Fizz" print karta), phir 3, phir 5. \`if\` \`for\` ke andar indent hai, aur uski apni body ek baar aur indent.` } },
     { warn: { en: `Changing the loop variable inside the body does **not** change the next round: \`for i in range(5): i = 10\` still runs with 0, 1, 2, 3, 4. The \`for\` takes the next value from the sequence each time.`,
       hi: `Body ke andar loop variable badalne se agla round **nahi** badalta: \`for i in range(5): i = 10\` phir bhi 0, 1, 2, 3, 4 ke saath chalta hai. \`for\` har baar sequence se agli value leta hai.` } },
     { run: false, title: { en: 'Error: forgetting the colon or the indent', hi: 'Error: colon ya indent bhoolna' },

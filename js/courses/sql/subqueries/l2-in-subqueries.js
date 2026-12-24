@@ -74,9 +74,9 @@ WHERE (department, salary) IN (SELECT department, MAX(salary)
                                GROUP BY department)
 ORDER BY department;`, 5,
     `- The subquery returns one (department, max salary) pair per department; the outer query keeps employees whose pair matches: Neha, Kavya, Farah, Vikram, Manoj.
-- This is a classic way to get "the top row per group" (LeetCode 184 "Department Highest Salary"), and it returns everyone tied for the top.`,
+- This is a classic way to get "the top row per group", and it returns everyone tied for the top.`,
     `- Subquery har department ki ek (department, max salary) jodi lautati hai; bahar ki query wo employees rakhti hai jinki jodi match kare: Neha, Kavya, Farah, Vikram, Manoj.
-- "Har group ki top row" nikaalne ka ye mashhoor tareeka hai (LeetCode 184 "Department Highest Salary"), aur top par barabar sabko lautata hai.`),
+- "Har group ki top row" nikaalne ka ye mashhoor tareeka hai, aur top par barabar sabko lautata hai.`),
 
   h('ANY and ALL', 'ANY aur ALL'),
   p(`MySQL, PostgreSQL and SQL Server have two more list operators (SQLite does not):

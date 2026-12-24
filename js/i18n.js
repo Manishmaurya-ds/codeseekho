@@ -28,6 +28,8 @@ const UI = {
   copy: ['Copy code', 'Code copy karo'],
   copied: ['Copied', 'Copy ho gaya'],
   output: ['Output', 'Output'],
+  tooManyRows: ['Stopped: more than 20,000 rows. Does the recursive query have a WHERE that ends it?', 'Ruka: 20,000 se zyada rows. Kya recursive query mein use rokne wala WHERE hai?'],
+  tooMuchOutput: ['Stopped: your program printed more than 10,000 lines. Is there an endless loop? Check what makes the loop end.', 'Ruka: program ne 10,000 se zyada lines print ki. Kya loop kabhi khatam nahi hota? Dekho loop kis cheez se rukega.'],
   input: ['Input for input()', 'input() ke liye input'],
   inputHint: ['One answer per line', 'Har line mein ek jawab'],
   check: ['Check my answer', 'Mera jawab check karo'],

@@ -7,6 +7,13 @@ const XP_QUIZ = 5;
 const blank = () => ({ xp: 0, done: {}, ex: {}, quiz: {}, days: [], badges: {}, runs: 0, name: '', last: null });
 let state = blank();
 try { state = { ...blank(), ...JSON.parse(localStorage.getItem(KEY) || '{}') }; } catch { /* ignore */ }
+
+/** Three SQL lessons got new addresses: this gives the new one, so old progress and old links keep working. */
+export const newKey = (k) => String(k).replace(/^sql\/(?!interview-)\w+-sql-(\d)/, 'sql/interview-sql-$1');
+for (const part of ['done', 'ex', 'quiz']) {
+  state[part] = Object.fromEntries(Object.entries(state[part] || {}).map(([k, v]) => [newKey(k), v]));
+}
+if (state.last) state.last = newKey(state.last);
 const listeners = new Set();
 
 function save() {

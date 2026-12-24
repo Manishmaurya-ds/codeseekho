@@ -448,8 +448,8 @@ assert other(5) == 5.0, "Each RunningAverage keeps its own numbers"`, solution: 
 assert list(e) == [0, 2, 4, 6, 8] and len(e) == 5
 assert 4 in e and 5 not in e and 10 not in e and -2 not in e
 assert len(EvenNumbers(11)) == 6 and len(EvenNumbers(0)) == 0
-big = EvenNumbers(10 ** 15)
-assert len(big) == 5 * 10 ** 14 and (10 ** 15 - 2) in big`, solution: 'class EvenNumbers:\n    def __init__(self, limit):\n        self.limit = limit\n\n    def __len__(self):\n        return (self.limit + 1) // 2\n\n    def __contains__(self, n):\n        return n % 2 == 0 and 0 <= n < self.limit\n\n    def __iter__(self):\n        return iter(range(0, self.limit, 2))' } },
+big = EvenNumbers(10 ** 9)
+assert len(big) == 5 * 10 ** 8 and (10 ** 9 - 2) in big`, solution: 'class EvenNumbers:\n    def __init__(self, limit):\n        self.limit = limit\n\n    def __len__(self):\n        return (self.limit + 1) // 2\n\n    def __contains__(self, n):\n        return n % 2 == 0 and 0 <= n < self.limit\n\n    def __iter__(self):\n        return iter(range(0, self.limit, 2))' } },
     { exercise: { task: { en: 'Write `Sentence(text)` where `len()` is the number of words, `s[i]` is word i, loops go over words, `in` checks a word case-insensitively, and `str()` returns the text.', hi: '`Sentence(text)` likho jahan `len()` shabdon ki ginti ho, `s[i]` shabd i ho, loops shabdon par chalein, `in` shabd ko case ignore karke check kare, aur `str()` text lautaye.' }, starter: 'class Sentence:\n    pass\n',
       test: c`s = Sentence("Practice makes a coder Perfect")
 assert len(s) == 5 and s[0] == "Practice" and s[-1] == "Perfect"

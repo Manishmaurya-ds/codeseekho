@@ -198,7 +198,7 @@ print("BA =", BA)` },
 - **Line 10–11** AB = [[2, 1], [4, 3]] (columns adle-badle) par BA = [[3, 4], [1, 2]] (rows adli-badli): kram maayne rakhta hai.` } },
 
     { h: { en: 'Rotate and spiral', hi: 'Rotate aur spiral' } },
-    { title: { en: 'Rotate 90° clockwise (LeetCode 48)', hi: '90° clockwise rotate (LeetCode 48)' },
+    { title: { en: 'Rotate 90° clockwise', hi: '90° clockwise rotate' },
       code: c`m = [[1, 2, 3],
      [4, 5, 6],
      [7, 8, 9]]
@@ -210,13 +210,13 @@ for row in m:
     row.reverse()
 for row in m:
     print(row)` },
-    { how: { en: `[LeetCode 48](https://leetcode.com/problems/rotate-image/) asks to rotate an image **in place**. Trick: **transpose** (swap across the main diagonal; \`j\` starts at \`i + 1\` so each pair is swapped once), then **reverse each row**.
+    { how: { en: `An image often has to be rotated **in place**. Trick: **transpose** (swap across the main diagonal; \`j\` starts at \`i + 1\` so each pair is swapped once), then **reverse each row**.
 - After transpose: [1, 4, 7], [2, 5, 8], [3, 6, 9].
 - After reversing rows: [7, 4, 1], [8, 5, 2], [9, 6, 3], the image turned 90° clockwise.`,
-      hi: `[LeetCode 48](https://leetcode.com/problems/rotate-image/) image ko **jagah par** rotate karne ko kehta hai. Trick: **transpose** (main diagonal ke paar adla-badli; \`j\` \`i + 1\` se taaki har jodi ek baar), phir **har row ulti**.
+      hi: `Image ko aksar **jagah par** hi rotate karna hota hai. Trick: **transpose** (main diagonal ke paar adla-badli; \`j\` \`i + 1\` se taaki har jodi ek baar), phir **har row ulti**.
 - Transpose ke baad: [1, 4, 7], [2, 5, 8], [3, 6, 9].
 - Rows ulti karne ke baad: [7, 4, 1], [8, 5, 2], [9, 6, 3], image 90° clockwise ghoomi.` } },
-    { title: { en: 'Spiral order (LeetCode 54)', hi: 'Spiral order (LeetCode 54)' },
+    { title: { en: 'Spiral order', hi: 'Spiral order' },
       code: c`m = [[1, 2, 3, 4],
      [5, 6, 7, 8],
      [9, 10, 11, 12]]
@@ -239,9 +239,9 @@ while top <= bottom and left <= right:
             out.append(m[r][left])
         left += 1
 print(out)` },
-    { how: { en: `[LeetCode 54](https://leetcode.com/problems/spiral-matrix/): read the matrix in a clockwise spiral. Keep four **boundaries** (top, bottom, left, right). Each lap: go right along the top row, down the right column, left along the bottom row, up the left column, shrinking the boundary after each side. The two \`if\`s stop a single leftover row or column being read twice.
+    { how: { en: `Read the matrix in a clockwise spiral. Keep four **boundaries** (top, bottom, left, right). Each lap: go right along the top row, down the right column, left along the bottom row, up the left column, shrinking the boundary after each side. The two \`if\`s stop a single leftover row or column being read twice.
 → [1, 2, 3, 4, 8, 12, 11, 10, 9, 5, 6, 7]`,
-      hi: `[LeetCode 54](https://leetcode.com/problems/spiral-matrix/): matrix ko clockwise spiral mein padho. Chaar **seemaayein** rakho (top, bottom, left, right). Har chakkar: upar ki row par right, right column par neeche, neeche ki row par left, left column par upar, har side ke baad seema chhoti karte hue. Do \`if\` ek bachi row ya column ko do baar padhne se rokte hain.
+      hi: `Matrix ko clockwise spiral mein padho. Chaar **seemaayein** rakho (top, bottom, left, right). Har chakkar: upar ki row par right, right column par neeche, neeche ki row par left, left column par upar, har side ke baad seema chhoti karte hue. Do \`if\` ek bachi row ya column ko do baar padhne se rokte hain.
 → [1, 2, 3, 4, 8, 12, 11, 10, 9, 5, 6, 7]` } },
     { tip: { en: `Grid problems share a few tools: loop over \`(r, col)\`, check boundaries with \`0 <= r < rows and 0 <= col < cols\`, and look at the 4 neighbours \`(r-1, col)\`, \`(r+1, col)\`, \`(r, col-1)\`, \`(r, col+1)\`. Those same tools power flood fill, maze solvers and the "number of islands" problem in the DSA course.`,
       hi: `Grid problems kuch tools share karte hain: \`(r, col)\` par loop, \`0 <= r < rows and 0 <= col < cols\` se seema check, aur 4 padosi \`(r-1, col)\`, \`(r+1, col)\`, \`(r, col-1)\`, \`(r, col+1)\` dekhna. Yahi tools DSA course mein flood fill, maze solvers aur "number of islands" problem chalaate hain.` } },
@@ -269,7 +269,7 @@ print(out)` },
     { exercise: { task: { en: 'Print the sum of **each column** of `m` as a list.', hi: '`m` ke **har column** ka jod list ki tarah print karo.' }, starter: 'm = [[1, 2, 3], [4, 5, 6], [7, 8, 9]]\n',
       test: c`for m in [[[1, 2, 3], [4, 5, 6], [7, 8, 9]], [[5, 1]], [[1], [2], [3]]]:
     assert rerun(m=m) == str([sum(r[j] for r in m) for j in range(len(m[0]))])`, solution: 'm = [[1, 2, 3], [4, 5, 6], [7, 8, 9]]\nsums = []\nfor col in range(len(m[0])):\n    total = 0\n    for r in range(len(m)):\n        total += m[r][col]\n    sums.append(total)\nprint(sums)' } },
-    { exercise: { task: { en: '[LeetCode 1572](https://leetcode.com/problems/matrix-diagonal-sum/) Matrix Diagonal Sum: print the sum of both diagonals of the square matrix `mat`, counting the centre only once when n is odd.', hi: '[LeetCode 1572](https://leetcode.com/problems/matrix-diagonal-sum/) Matrix Diagonal Sum: square matrix `mat` ke dono diagonals ka jod print karo, n odd ho to centre ek hi baar gino.' }, starter: 'mat = [[1, 2, 3], [4, 5, 6], [7, 8, 9]]\n',
+    { exercise: { task: { en: 'Print the sum of both diagonals of the square matrix `mat`, counting the centre only once when n is odd.', hi: 'Square matrix `mat` ke dono diagonals ka jod print karo, n odd ho to centre ek hi baar gino.' }, starter: 'mat = [[1, 2, 3], [4, 5, 6], [7, 8, 9]]\n',
       test: c`for m in [[[1, 2, 3], [4, 5, 6], [7, 8, 9]], [[1, 1, 1, 1]] * 4, [[5]]]:
     n = len(m)
     s = sum(m[i][i] + m[i][n - 1 - i] for i in range(n)) - (m[n // 2][n // 2] if n % 2 else 0)
@@ -280,7 +280,7 @@ print(out)` },
     { exercise: { task: { en: 'Multiply every item of `m` by `k` (scalar multiplication) and print the new matrix.', hi: '`m` ke har item ko `k` se guna karo (scalar multiplication) aur naya matrix print karo.' }, starter: 'm = [[1, 2], [3, 4]]\nk = 3\n',
       test: c`for m, k in [([[1, 2], [3, 4]], 3), ([[5, -1, 0]], 2), ([[1]], 0)]:
     assert rerun(m=m, k=k) == str([[x * k for x in row] for row in m])`, solution: 'm = [[1, 2], [3, 4]]\nk = 3\nresult = []\nfor row in m:\n    new_row = []\n    for x in row:\n        new_row.append(x * k)\n    result.append(new_row)\nprint(result)' } },
-    { exercise: { task: { en: '[LeetCode 867](https://leetcode.com/problems/transpose-matrix/) Transpose Matrix: print the transpose of `m` (it may be rectangular) using nested loops.', hi: '[LeetCode 867](https://leetcode.com/problems/transpose-matrix/) Transpose Matrix: nested loops se `m` ka transpose print karo (rectangular ho sakta hai).' }, starter: 'm = [[1, 2, 3], [4, 5, 6]]\n',
+    { exercise: { task: { en: 'Print the transpose of `m` (it may be rectangular) using nested loops.', hi: 'Nested loops se `m` ka transpose print karo (rectangular ho sakta hai).' }, starter: 'm = [[1, 2, 3], [4, 5, 6]]\n',
       test: c`for m in [[[1, 2, 3], [4, 5, 6]], [[1, 2], [3, 4]], [[7, 8, 9]]]:
     assert rerun(m=m) == str([list(r) for r in zip(*m)])`, solution: 'm = [[1, 2, 3], [4, 5, 6]]\nrows, cols = len(m), len(m[0])\nt = [[0] * rows for _ in range(cols)]\nfor i in range(rows):\n    for j in range(cols):\n        t[j][i] = m[i][j]\nprint(t)' } },
     { exercise: { task: { en: '**Matrix multiplication:** multiply `A` (r × k) by `B` (k × c) with three nested loops and print the result `C` (r × c) as a list of lists. If the sizes don\'t match, print `Not possible`.', hi: '**Matrix multiplication:** teen nested loops se `A` (r × k) ko `B` (k × c) se guna karo aur result `C` (r × c) lists ki list ki tarah print karo. Size match na ho to `Not possible` print karo.' }, starter: 'A = [[1, 2, 3], [4, 5, 6]]\nB = [[7, 8], [9, 10], [11, 12]]\n',
@@ -300,10 +300,10 @@ for A, B in [([[1, 2, 3], [4, 5, 6]], [[7, 8], [9, 10], [11, 12]]), ([[1, 2], [3
     { exercise: { task: { en: 'Print `True` if the square matrix `m` is **symmetric** (equal to its own transpose: m[i][j] == m[j][i] for all i, j).', hi: 'Agar square matrix `m` **symmetric** hai (apne transpose ke barabar: har i, j ke liye m[i][j] == m[j][i]) to `True` print karo.' }, starter: 'm = [[1, 7, 3], [7, 4, 5], [3, 5, 6]]\n',
       test: c`for m in [[[1, 7, 3], [7, 4, 5], [3, 5, 6]], [[1, 2], [3, 4]], [[9]]]:
     assert rerun(m=m) == str(all(m[i][j] == m[j][i] for i in range(len(m)) for j in range(len(m))))`, solution: 'm = [[1, 7, 3], [7, 4, 5], [3, 5, 6]]\nn = len(m)\nsym = True\nfor i in range(n):\n    for j in range(n):\n        if m[i][j] != m[j][i]:\n            sym = False\nprint(sym)' } },
-    { exercise: { task: { en: '[LeetCode 48](https://leetcode.com/problems/rotate-image/) Rotate Image: rotate the square matrix `m` 90° clockwise **in place** (transpose, then reverse each row), then print it.', hi: '[LeetCode 48](https://leetcode.com/problems/rotate-image/) Rotate Image: square matrix `m` ko **jagah par** 90° clockwise ghumao (transpose, phir har row ulti), phir print karo.' }, starter: 'm = [[1, 2, 3], [4, 5, 6], [7, 8, 9]]\n',
+    { exercise: { task: { en: 'Rotate the square matrix `m` 90° clockwise **in place** (transpose, then reverse each row), then print it.', hi: 'Square matrix `m` ko **jagah par** 90° clockwise ghumao (transpose, phir har row ulti), phir print karo.' }, starter: 'm = [[1, 2, 3], [4, 5, 6], [7, 8, 9]]\n',
       test: c`for m in [[[1, 2, 3], [4, 5, 6], [7, 8, 9]], [[5, 1, 9, 11], [2, 4, 8, 10], [13, 3, 6, 7], [15, 14, 12, 16]], [[1]]]:
     assert rerun(m=m) == str([list(r) for r in zip(*m[::-1])])`, solution: 'm = [[1, 2, 3], [4, 5, 6], [7, 8, 9]]\nn = len(m)\nfor i in range(n):\n    for j in range(i + 1, n):\n        m[i][j], m[j][i] = m[j][i], m[i][j]\nfor row in m:\n    row.reverse()\nprint(m)' } },
-    { exercise: { task: { en: '[LeetCode 54](https://leetcode.com/problems/spiral-matrix/) Spiral Matrix: print the items of `m` in clockwise spiral order as a list.', hi: '[LeetCode 54](https://leetcode.com/problems/spiral-matrix/) Spiral Matrix: `m` ke items clockwise spiral kram mein list ki tarah print karo.' }, starter: 'm = [[1, 2, 3], [4, 5, 6], [7, 8, 9]]\n',
+    { exercise: { task: { en: 'Print the items of `m` in clockwise spiral order as a list.', hi: '`m` ke items clockwise spiral kram mein list ki tarah print karo.' }, starter: 'm = [[1, 2, 3], [4, 5, 6], [7, 8, 9]]\n',
       test: c`def spiral(m):
     m = [row[:] for row in m]
     out = []
@@ -313,7 +313,7 @@ for A, B in [([[1, 2, 3], [4, 5, 6]], [[7, 8], [9, 10], [11, 12]]), ([[1, 2], [3
     return out
 for m in [[[1, 2, 3], [4, 5, 6], [7, 8, 9]], [[1, 2, 3, 4], [5, 6, 7, 8], [9, 10, 11, 12]], [[1], [2], [3]], [[7]]]:
     assert rerun(m=m) == str(spiral(m)), f"Check {m}"`, solution: 'm = [[1, 2, 3], [4, 5, 6], [7, 8, 9]]\ntop, bottom = 0, len(m) - 1\nleft, right = 0, len(m[0]) - 1\nout = []\nwhile top <= bottom and left <= right:\n    for c in range(left, right + 1):\n        out.append(m[top][c])\n    top += 1\n    for r in range(top, bottom + 1):\n        out.append(m[r][right])\n    right -= 1\n    if top <= bottom:\n        for c in range(right, left - 1, -1):\n            out.append(m[bottom][c])\n        bottom -= 1\n    if left <= right:\n        for r in range(bottom, top - 1, -1):\n            out.append(m[r][left])\n        left += 1\nprint(out)' } },
-    { exercise: { task: { en: '[LeetCode 59](https://leetcode.com/problems/spiral-matrix-ii/) Spiral Matrix II: build an `n` × `n` matrix filled with 1 to n² in clockwise spiral order and print it row by row (rows as lists).', hi: '[LeetCode 59](https://leetcode.com/problems/spiral-matrix-ii/) Spiral Matrix II: 1 se n² tak clockwise spiral kram mein bhara `n` × `n` matrix banao aur row-by-row print karo (rows lists ki tarah).' }, starter: 'n = 3\n',
+    { exercise: { task: { en: 'Build an `n` × `n` matrix filled with 1 to n² in clockwise spiral order and print it row by row (rows as lists).', hi: '1 se n² tak clockwise spiral kram mein bhara `n` × `n` matrix banao aur row-by-row print karo (rows lists ki tarah).' }, starter: 'n = 3\n',
       test: c`def gen(n):
     g = [[0] * n for _ in range(n)]
     r = c = 0
@@ -328,19 +328,19 @@ for m in [[[1, 2, 3], [4, 5, 6], [7, 8, 9]], [[1, 2, 3, 4], [5, 6, 7, 8], [9, 10
     return g
 for n in [3, 1, 4]:
     assert rerun(n=n) == "\n".join(str(row) for row in gen(n))`, solution: 'n = 3\ngrid = [[0] * n for _ in range(n)]\ntop, bottom, left, right = 0, n - 1, 0, n - 1\nk = 1\nwhile top <= bottom and left <= right:\n    for c in range(left, right + 1):\n        grid[top][c] = k\n        k += 1\n    top += 1\n    for r in range(top, bottom + 1):\n        grid[r][right] = k\n        k += 1\n    right -= 1\n    for c in range(right, left - 1, -1):\n        grid[bottom][c] = k\n        k += 1\n    bottom -= 1\n    for r in range(bottom, top - 1, -1):\n        grid[r][left] = k\n        k += 1\n    left += 1\nfor row in grid:\n    print(row)' } },
-    { exercise: { task: { en: '[LeetCode 832](https://leetcode.com/problems/flipping-an-image/) Flipping an Image: reverse each row of the 0/1 matrix `image`, then invert it (0 → 1, 1 → 0). Print the result.', hi: '[LeetCode 832](https://leetcode.com/problems/flipping-an-image/) Flipping an Image: 0/1 matrix `image` ki har row ulti karo, phir invert karo (0 → 1, 1 → 0). Result print karo.' }, starter: 'image = [[1, 1, 0], [1, 0, 1], [0, 0, 0]]\n',
+    { exercise: { task: { en: 'Reverse each row of the 0/1 matrix `image`, then invert it (0 → 1, 1 → 0). Print the result.', hi: '0/1 matrix `image` ki har row ulti karo, phir invert karo (0 → 1, 1 → 0). Result print karo.' }, starter: 'image = [[1, 1, 0], [1, 0, 1], [0, 0, 0]]\n',
       test: c`for m in [[[1, 1, 0], [1, 0, 1], [0, 0, 0]], [[1, 1, 0, 0], [1, 0, 0, 1], [0, 1, 1, 1], [1, 0, 1, 0]]]:
     assert rerun(image=m) == str([[1 - x for x in row[::-1]] for row in m])`, solution: 'image = [[1, 1, 0], [1, 0, 1], [0, 0, 0]]\nresult = []\nfor row in image:\n    new_row = []\n    for x in reversed(row):\n        new_row.append(1 - x)\n    result.append(new_row)\nprint(result)' } },
-    { exercise: { task: { en: '[LeetCode 566](https://leetcode.com/problems/reshape-the-matrix/) Reshape the Matrix: reshape `mat` into `r` rows and `c` columns, reading items row by row. If r × c differs from the number of items, print the original matrix.', hi: '[LeetCode 566](https://leetcode.com/problems/reshape-the-matrix/) Reshape the Matrix: `mat` ko `r` rows aur `c` columns mein badlo, items row-by-row padh kar. Agar r × c items ki ginti se alag ho to original matrix print karo.' }, starter: 'mat = [[1, 2], [3, 4]]\nr = 1\nc = 4\n',
+    { exercise: { task: { en: 'Reshape `mat` into `r` rows and `c` columns, reading items row by row. If r × c differs from the number of items, print the original matrix.', hi: '`mat` ko `r` rows aur `c` columns mein badlo, items row-by-row padh kar. Agar r × c items ki ginti se alag ho to original matrix print karo.' }, starter: 'mat = [[1, 2], [3, 4]]\nr = 1\nc = 4\n',
       test: c`for m, r, cc in [([[1, 2], [3, 4]], 1, 4), ([[1, 2], [3, 4]], 2, 4), ([[1, 2, 3, 4, 5, 6]], 3, 2)]:
     flat = [x for row in m for x in row]
     want = m if r * cc != len(flat) else [flat[i * cc:(i + 1) * cc] for i in range(r)]
     assert rerun(mat=m, r=r, c=cc) == str(want)`, solution: 'mat = [[1, 2], [3, 4]]\nr = 1\nc = 4\nflat = []\nfor row in mat:\n    flat.extend(row)\nif r * c != len(flat):\n    print(mat)\nelse:\n    result = []\n    for i in range(r):\n        result.append(flat[i * c:(i + 1) * c])\n    print(result)' } },
-    { exercise: { task: { en: '[LeetCode 766](https://leetcode.com/problems/toeplitz-matrix/) Toeplitz Matrix: print `True` if every top-left to bottom-right diagonal has equal items (m[r][c] == m[r-1][c-1] everywhere).', hi: '[LeetCode 766](https://leetcode.com/problems/toeplitz-matrix/) Toeplitz Matrix: agar har upar-left se neeche-right diagonal ke items barabar hain (har jagah m[r][c] == m[r-1][c-1]) to `True` print karo.' }, starter: 'm = [[1, 2, 3, 4], [5, 1, 2, 3], [9, 5, 1, 2]]\n',
+    { exercise: { task: { en: 'Print `True` if every top-left to bottom-right diagonal has equal items (m[r][c] == m[r-1][c-1] everywhere).', hi: 'Agar har upar-left se neeche-right diagonal ke items barabar hain (har jagah m[r][c] == m[r-1][c-1]) to `True` print karo.' }, starter: 'm = [[1, 2, 3, 4], [5, 1, 2, 3], [9, 5, 1, 2]]\n',
       test: c`for m in [[[1, 2, 3, 4], [5, 1, 2, 3], [9, 5, 1, 2]], [[1, 2], [2, 2]], [[7]]]:
     ok = all(m[r][c] == m[r - 1][c - 1] for r in range(1, len(m)) for c in range(1, len(m[0])))
     assert rerun(m=m) == str(ok)`, solution: 'm = [[1, 2, 3, 4], [5, 1, 2, 3], [9, 5, 1, 2]]\nok = True\nfor r in range(1, len(m)):\n    for c in range(1, len(m[0])):\n        if m[r][c] != m[r - 1][c - 1]:\n            ok = False\nprint(ok)' } },
-    { exercise: { task: { en: '[LeetCode 1380](https://leetcode.com/problems/lucky-numbers-in-a-matrix/) Lucky Numbers: a lucky number is the smallest in its row **and** the largest in its column. Print the list of lucky numbers (all items are distinct).', hi: '[LeetCode 1380](https://leetcode.com/problems/lucky-numbers-in-a-matrix/) Lucky Numbers: lucky number apni row mein sabse chhota **aur** apne column mein sabse bada hota hai. Lucky numbers ki list print karo (saare items alag).' }, starter: 'm = [[3, 7, 8], [9, 11, 13], [15, 16, 17]]\n',
+    { exercise: { task: { en: 'A lucky number is the smallest in its row **and** the largest in its column. Print the list of lucky numbers (all items are distinct).', hi: 'Lucky number apni row mein sabse chhota **aur** apne column mein sabse bada hota hai. Lucky numbers ki list print karo (saare items alag).' }, starter: 'm = [[3, 7, 8], [9, 11, 13], [15, 16, 17]]\n',
       test: c`for m in [[[3, 7, 8], [9, 11, 13], [15, 16, 17]], [[1, 10, 4, 2], [9, 3, 8, 7], [15, 16, 17, 12]], [[7, 8], [1, 2]]]:
     cols = [max(col) for col in zip(*m)]
     want = [x for row in m for j, x in enumerate(row) if x == min(row) and x == cols[j]]
@@ -354,7 +354,7 @@ def d3(t):
             + t[0][2] * (t[1][0] * t[2][1] - t[1][1] * t[2][0]))
 for m, t in [([[3, 8], [4, 6]], [[6, 1, 1], [4, -2, 5], [2, 8, 7]]), ([[1, 0], [0, 1]], [[1, 0, 0], [0, 1, 0], [0, 0, 1]])]:
     assert rerun(m=m, t=t) == f"{d2(m)}\n{d3(t)}"`, solution: 'm = [[3, 8], [4, 6]]\nt = [[6, 1, 1], [4, -2, 5], [2, 8, 7]]\nprint(m[0][0] * m[1][1] - m[0][1] * m[1][0])\ndet = (t[0][0] * (t[1][1] * t[2][2] - t[1][2] * t[2][1])\n       - t[0][1] * (t[1][0] * t[2][2] - t[1][2] * t[2][0])\n       + t[0][2] * (t[1][0] * t[2][1] - t[1][1] * t[2][0]))\nprint(det)' } },
-    { exercise: { task: { en: '[LeetCode 73](https://leetcode.com/problems/set-matrix-zeroes/) Set Matrix Zeroes: wherever `m` has a 0, set that entire row and column to 0. First record which rows and columns contain a 0, then update. Print the matrix.', hi: '[LeetCode 73](https://leetcode.com/problems/set-matrix-zeroes/) Set Matrix Zeroes: jahan bhi `m` mein 0 hai, wo poori row aur column 0 karo. Pehle note karo kin rows aur columns mein 0 hai, phir update karo. Matrix print karo.' }, starter: 'm = [[1, 1, 1], [1, 0, 1], [1, 1, 1]]\n',
+    { exercise: { task: { en: 'Wherever `m` has a 0, set that entire row and column to 0. First record which rows and columns contain a 0, then update. Print the matrix.', hi: 'Jahan bhi `m` mein 0 hai, wo poori row aur column 0 karo. Pehle note karo kin rows aur columns mein 0 hai, phir update karo. Matrix print karo.' }, starter: 'm = [[1, 1, 1], [1, 0, 1], [1, 1, 1]]\n',
       test: c`for m in [[[1, 1, 1], [1, 0, 1], [1, 1, 1]], [[0, 1, 2, 0], [3, 4, 5, 2], [1, 3, 1, 5]], [[5]]]:
     zr = {r for r in range(len(m)) for c in range(len(m[0])) if m[r][c] == 0}
     zc = {c for r in range(len(m)) for c in range(len(m[0])) if m[r][c] == 0}

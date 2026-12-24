@@ -1,11 +1,9 @@
-import python from './python.js';
-import dsa from './dsa.js';
-import html from './html.js';
-import css from './css.js';
-import js from './js.js';
-import sql from './sql.js';
+// The list of courses. Lesson texts are big, so only titles are loaded here (outline.js);
+// loadLesson() fetches the text of one lesson when it is opened.
+import OUTLINE from './outline.js';
+import { lessonsIn } from './find.js';
 
-export const COURSES = [python, dsa, sql, html, css, js];
+export const COURSES = OUTLINE;
 
 for (const c of COURSES) {
   let n = 0;
@@ -24,3 +22,15 @@ for (const c of COURSES) {
 
 export const getCourse = (id) => COURSES.find((c) => c.id === id);
 export const findLesson = (cid, lid) => getCourse(cid)?.lessons.find((l) => l.id === lid);
+
+/** Fills lesson.blocks. The file with the lesson may hold more lessons of the same course: keep them all. */
+export async function loadLesson(l) {
+  if (l.blocks) return l;
+  const found = lessonsIn(await import(l.src || l.course.src));
+  for (const x of found) {
+    const mine = l.course.lessons.find((y) => y.id === x.id);
+    if (mine && !mine.blocks && (mine.src || mine.course.src) === (l.src || l.course.src)) mine.blocks = x.blocks;
+  }
+  if (!l.blocks) throw new Error(`${l.key} not found`);
+  return l;
+}

@@ -235,8 +235,8 @@ for v in ["Holiday.JPG", "a.png", "b.jpeg", "c.Gif", "notes.txt", "jpg"]:
     { exercise: { task: { en: 'Print the GC content of the DNA string: (number of G + number of C) divided by the length, rounded to 2 decimals.', hi: 'DNA string ka GC content print karo: (G ki ginti + C ki ginti) / length, 2 decimal tak round.' }, starter: 'dna = "AGCTTAGCTAGG"\n',
       test: c`for v in ["AGCTTAGCTAGG", "GGGG", "ATAT"]:
     assert rerun(dna=v) == str(round((v.count("G") + v.count("C")) / len(v), 2))`, solution: 'dna = "AGCTTAGCTAGG"\nprint(round((dna.count("G") + dna.count("C")) / len(dna), 2))' } },
-    { exercise: { task: { en: '[LeetCode 28](https://leetcode.com/problems/find-the-index-of-the-first-occurrence-in-a-string/) idea: print the index where `needle` first appears in `haystack`, or `-1` if it doesn\'t.', hi: '[LeetCode 28](https://leetcode.com/problems/find-the-index-of-the-first-occurrence-in-a-string/) ka idea: `haystack` mein `needle` pehli baar jahan aata hai wo index print karo, ya na ho to `-1`.' }, starter: 'haystack = "sadbutsad"\nneedle = "sad"\n',
-      test: c`for h, n in [("sadbutsad", "sad"), ("leetcode", "leeto"), ("hello", "ll"), ("a", "a")]:
+    { exercise: { task: { en: 'Print the index where `needle` first appears in `haystack`, or `-1` if it doesn\'t.', hi: 'Ka idea: `haystack` mein `needle` pehli baar jahan aata hai wo index print karo, ya na ho to `-1`.' }, starter: 'haystack = "sadbutsad"\nneedle = "sad"\n',
+      test: c`for h, n in [("sadbutsad", "sad"), ("notebook", "notes"), ("hello", "ll"), ("a", "a")]:
     assert rerun(haystack=h, needle=n) == str(h.find(n))`, solution: 'haystack = "sadbutsad"\nneedle = "sad"\nprint(haystack.find(needle))' } },
     { exercise: { task: { en: 'Print `True` if `word` appears in `text` **at least twice**, otherwise `False`.', hi: 'Agar `word`, `text` mein **kam se kam do baar** aata hai to `True`, warna `False`.' }, starter: 'text = "to be or not to be"\nword = "be"\n',
       test: c`for t, w in [("to be or not to be", "be"), ("to be or not to be", "or"), ("aaa", "a")]:

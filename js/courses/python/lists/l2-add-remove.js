@@ -201,7 +201,7 @@ for a, b in [(["milk"], ["eggs", "rice", "dal"]), ([], ["x"])]:
     { exercise: { task: { en: 'Serve the queue: repeatedly `pop(0)` from `queue` and print `Serving NAME` until the queue is empty.', hi: 'Queue serve karo: `queue` se baar-baar `pop(0)` karo aur khaali hone tak `Serving NAME` print karo.' }, starter: 'queue = ["Asha", "Ravi", "Meera"]\n',
       test: c`for v in [["Asha", "Ravi", "Meera"], ["X"], []]:
     assert rerun(queue=v) == "\n".join(f"Serving {n}" for n in v)`, solution: 'queue = ["Asha", "Ravi", "Meera"]\nwhile queue:\n    print("Serving", queue.pop(0))' } },
-    { exercise: { task: { en: 'Valid brackets with a stack ([LeetCode 20](https://leetcode.com/problems/valid-parentheses/)): print `True` if every bracket in `s` (only `()[]{}`) is closed in the right order.', hi: 'Stack se valid brackets ([LeetCode 20](https://leetcode.com/problems/valid-parentheses/)): agar `s` (sirf `()[]{}`) ka har bracket sahi kram mein band hota hai to `True` print karo.' }, starter: 's = "([]{})"\n',
+    { exercise: { task: { en: 'Valid brackets with a stack: print `True` if every bracket in `s` (only `()[]{}`) is closed in the right order.', hi: 'Stack se valid brackets: agar `s` (sirf `()[]{}`) ka har bracket sahi kram mein band hota hai to `True` print karo.' }, starter: 's = "([]{})"\n',
       test: c`def ok(s):
     st = []
     pairs = {")": "(", "]": "[", "}": "{"}
@@ -223,7 +223,7 @@ for v in ["([]{})", "(]", "([)]", "{[]}", "((", ")", ""]:
         else:
             t.append(cmd[5:])
     assert rerun(commands=cmds) == " ".join(t)`, solution: 'commands = ["type hello", "type wrold", "undo", "type world", "type !"]\ntext = []\nfor cmd in commands:\n    if cmd == "undo":\n        if text:\n            text.pop()\n    else:\n        text.append(cmd[5:])\nprint(" ".join(text))' } },
-    { exercise: { task: { en: '[LeetCode 1929](https://leetcode.com/problems/concatenation-of-array/) Concatenation of Array: print a list that is `nums` followed by `nums` again, built with `extend` on a copy.', hi: '[LeetCode 1929](https://leetcode.com/problems/concatenation-of-array/) Concatenation of Array: aisi list print karo jo `nums` ke baad phir `nums` ho, copy par `extend` se bani.' }, starter: 'nums = [1, 2, 1]\n',
+    { exercise: { task: { en: 'Print a list that is `nums` followed by `nums` again, built with `extend` on a copy.', hi: 'Aisi list print karo jo `nums` ke baad phir `nums` ho, copy par `extend` se bani.' }, starter: 'nums = [1, 2, 1]\n',
       test: c`for v in [[1, 2, 1], [1, 3, 2, 1], [5]]:
     assert rerun(nums=v) == str(v + v)`, solution: 'nums = [1, 2, 1]\nans = nums.copy()\nans.extend(nums)\nprint(ans)' } },
     { exercise: { task: { en: 'Remove the items at positions 1 to 3 (inclusive) of `nums` with **one** `del` statement and print the list.', hi: '**Ek** `del` statement se `nums` ki position 1 se 3 (3 samet) ke items hatao aur list print karo.' }, starter: 'nums = [10, 20, 30, 40, 50, 60]\n',
@@ -234,7 +234,7 @@ for v in [[10, 20, 30, 40, 50, 60], [1, 2, 3, 4]]:
     { exercise: { task: { en: 'Read words with `input()` until the user types `end`, adding each to a list. Then print the list and how many words were entered.', hi: '`input()` se shabd tab tak padho jab tak user `end` type na kare, har ek list mein jodte hue. Phir list aur kitne shabd aaye print karo.' }, starter: '', stdin: 'apple\nmango\nkiwi\nend',
       test: c`for ws in [["apple", "mango", "kiwi"], [], ["x"]]:
     assert rerun(_input=ws + ["end"]) == f"{ws}\n{len(ws)}"`, solution: 'words = []\nwhile True:\n    w = input()\n    if w == "end":\n        break\n    words.append(w)\nprint(words)\nprint(len(words))' } },
-    { exercise: { task: { en: 'Move every `0` in `nums` to the end while keeping the order of the other numbers ([LeetCode 283](https://leetcode.com/problems/move-zeroes/) idea): build the result with `append`, count the zeros, then `extend` with that many zeros.', hi: '`nums` ke har `0` ko end mein le jao, baaki numbers ka kram rakhte hue ([LeetCode 283](https://leetcode.com/problems/move-zeroes/) idea): `append` se result banao, zeros gino, phir utne zeros se `extend` karo.' }, starter: 'nums = [0, 1, 0, 3, 12]\n',
+    { exercise: { task: { en: 'Move every `0` in `nums` to the end while keeping the order of the other numbers: build the result with `append`, count the zeros, then `extend` with that many zeros.', hi: '`nums` ke har `0` ko end mein le jao, baaki numbers ka kram rakhte hue: `append` se result banao, zeros gino, phir utne zeros se `extend` karo.' }, starter: 'nums = [0, 1, 0, 3, 12]\n',
       test: c`for v in [[0, 1, 0, 3, 12], [0], [1, 2], [0, 0, 1]]:
     assert rerun(nums=v) == str([x for x in v if x] + [0] * v.count(0))`, solution: 'nums = [0, 1, 0, 3, 12]\nresult = []\nzeros = 0\nfor n in nums:\n    if n == 0:\n        zeros += 1\n    else:\n        result.append(n)\nresult.extend([0] * zeros)\nprint(result)' } },
   ],

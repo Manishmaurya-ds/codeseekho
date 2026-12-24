@@ -1,4 +1,6 @@
 // Runs HTML, CSS and JavaScript in a sandboxed iframe and brings console output back to the page.
+import { guardLoops } from './loop-guard.js';
+
 let seq = 0;
 
 const BRIDGE = (id) => `<script>(function(){
@@ -14,7 +16,7 @@ if(v instanceof Set)return 'Set('+v.size+') {'+Array.from(v).map(function(x){ret
 if(v instanceof Date)return v.toString();
 var ks=Object.keys(v);return '{ '+ks.map(function(k){return k+': '+fmt(v[k],d+1)}).join(', ')+' }';}catch(e){return String(v)}}
 var ind=0,cnt={},tm={};
-function send(level,args){var t=Array.prototype.map.call(args,function(a){return fmt(a)}).join(' ');if(ind)t=t.replace(/^/gm,new Array(ind+1).join('  '));parent.postMessage({__cs:ID,level:level,text:t},'*')}
+var sent=0;function send(level,args){if(++sent>5000){if(sent===5001)parent.postMessage({__cs:ID,level:'error',text:'Stopped: more than 5,000 lines. Is there an endless loop?'},'*');throw new Error('Too many lines')}var t=Array.prototype.map.call(args,function(a){return fmt(a)}).join(' ');if(ind)t=t.replace(/^/gm,new Array(ind+1).join('  '));parent.postMessage({__cs:ID,level:level,text:t},'*')}
 ['log','info','warn','error','debug'].forEach(function(l){var o=console[l];console[l]=function(){send(l,arguments);try{o.apply(console,arguments)}catch(e){}}});
 console.table=function(d){send('log',[d])};
 function lab(l){return l===undefined?'default':String(l)}
@@ -34,7 +36,9 @@ function mem(){var d=Object.create(null);return{getItem:function(k){k=String(k);
 ['localStorage','sessionStorage'].forEach(function(n){try{window[n].length}catch(e){try{Object.defineProperty(window,n,{value:mem(),configurable:true})}catch(e2){}}});
 try{document.cookie}catch(e){var jar={};try{Object.defineProperty(document,'cookie',{configurable:true,get:function(){return Object.keys(jar).map(function(k){return k+'='+jar[k]}).join('; ')},set:function(v){var ps=String(v).split(';'),kv=ps[0].split('='),k=kv.shift().trim(),val=kv.join('=').trim();var dead=ps.slice(1).some(function(p){p=p.trim().toLowerCase();return p==='max-age=0'||p.indexOf('max-age=-')===0||(p.indexOf('expires=')===0&&new Date(p.slice(8))<new Date())});if(dead)delete jar[k];else if(k)jar[k]=val}})}catch(e2){}}
 ['pushState','replaceState'].forEach(function(m){var o=history[m];history[m]=function(s,t,u){try{return o.call(history,s,t,u)}catch(e){return o.call(history,s,t)}}});
-window.onerror=function(msg,src,line,col,err){send('error',[(err&&err.name?err.name+': '+err.message:msg)+(line?' (line '+line+')':'')]);return true};
+var from=0,turns=0;window.__csLoop=function(n){if(!from){from=Date.now();turns=0;Promise.resolve().then(function(){from=0})}
+if((++turns&255)===0&&Date.now()-from>3000)throw new Error('Stopped: the loop in line '+n+' ran for 3 seconds without an end. What makes it stop?')};
+window.onerror=function(msg,src,line,col,err){if(sent>5000)return true;send('error',[(err&&err.name?err.name+': '+err.message:msg)+(line?' (line '+line+')':'')]);return true};
 window.addEventListener('unhandledrejection',function(e){send('error',['Uncaught (in promise) '+fmt(e.reason)])});
 function size(){parent.postMessage({__cs:ID,height:Math.max(document.documentElement.scrollHeight,document.body?document.body.scrollHeight:0)},'*')}
 window.addEventListener('load',function(){size();if(window.ResizeObserver&&document.body)new ResizeObserver(size).observe(document.body);setTimeout(function(){parent.postMessage({__cs:ID,loaded:true},'*')},60)});
@@ -49,9 +53,11 @@ export function buildDoc(lang, code, html = '') {
     // Top-level `await` needs a module script; everything else runs as a classic script so onclick="fn()" works.
     const mod = /^(?:(?:const|let|var)\s+[^\n=]+=\s*)?await\b|^for\s+await\b/m.test(code);
     const pre = `${BASE_STYLE}${html}\n<script${mod ? ' type="module"' : ''}>\n`;
-    return { doc: `${pre}${code}\n<\/script>`, offset: pre.split('\n').length - 1 };
+    return { doc: `${pre}${guardLoops(code)}\n<\/script>`, offset: pre.split('\n').length - 1 };
   }
-  return { doc: /<html|<head|<body/i.test(code) ? code : `${BASE_STYLE}${code}`, offset: 0 };
+  const safe = code.replace(/(<script\b(?![^>]*\bsrc\s*=)(?![^>]*\btype\s*=\s*["']?(?!module|text\/javascript))[^>]*>)([\s\S]*?)(?=<\/script>)/gi,
+    (all, tag, js, at) => tag + guardLoops(js, code.slice(0, at + tag.length).split('\n').length - 1));
+  return { doc: /<html|<head|<body/i.test(code) ? safe : `${BASE_STYLE}${safe}`, offset: 0 };
 }
 
 /**
@@ -60,7 +66,8 @@ export function buildDoc(lang, code, html = '') {
  */
 export function runWeb({ lang, code, html = '', test = null, showFrame = true, host, onLog, onClear, settle = 0 }) {
   const id = ++seq;
-  const { doc, offset } = buildDoc(lang, code, html);
+  const { doc, offset: above } = buildDoc(lang, code, html);
+  const offset = above + BRIDGE(id).split('\n').length - 1; // lines before the learner's first line
   const testScript = test
     ? `<script>window.addEventListener('load',function(){setTimeout(function(){var ok=false,err=null;try{ok=!!(function(){${test}\n})()}catch(e){err=String(e)}parent.postMessage({__cs:${id},test:ok,err:err},'*')},120)});<\/script>`
     : '';

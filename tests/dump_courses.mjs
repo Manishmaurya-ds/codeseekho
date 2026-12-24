@@ -1,5 +1,5 @@
 // Writes every runnable block and exercise of every course to JSON, for the language-specific checkers.
-import { COURSES } from '../js/courses/index.js';
+import { COURSES } from '../js/courses/full.js';
 const out = [];
 for (const c of COURSES) for (const l of c.lessons) l.blocks.forEach((b, i) => {
   if (b.code !== undefined && b.run !== false) out.push({ course: c.id, lesson: l.id, i, kind: 'example', lang: b.lang || c.runner, code: b.code, stdin: b.stdin || '', html: b.html || '', rows: b.rows ?? null, noresult: !!b.noresult });

@@ -172,7 +172,7 @@ for mask in range(1 << n):                      # 0 .. 7
     print(f"{mask:03b}", subset)
 print(len(subsets))
 
-# LeetCode 136: every number appears twice except one
+# every number appears twice except one
 nums = [4, 1, 2, 1, 2]
 single = 0
 for x in nums:
@@ -180,12 +180,12 @@ for x in nums:
 print(single)` },
     { how: { en: `- **Line 4** \`1 << n\` = 2ⁿ = 8 masks. Each mask is a yes/no answer for every item.
 - **Line 5** \`mask >> i & 1\` reads bit i (shift binds tighter than \`&\`): if it's 1, item i is in the subset.
-- Output → 000 [] / 001 ['a'] / 010 ['b'] / 011 ['a', 'b'] / 100 ['c'] / 101 ['a', 'c'] / 110 ['b', 'c'] / 111 ['a', 'b', 'c'], then 8. This is [LeetCode 78 Subsets](https://leetcode.com/problems/subsets/) and the basis of "bitmask DP".
-- **Lines 11–15** [LeetCode 136 Single Number](https://leetcode.com/problems/single-number/): pairs cancel because \`x ^ x == 0\` and order doesn't matter → 4, in O(n) time and O(1) memory.`,
+- Output → 000 [] / 001 ['a'] / 010 ['b'] / 011 ['a', 'b'] / 100 ['c'] / 101 ['a', 'c'] / 110 ['b', 'c'] / 111 ['a', 'b', 'c'], then 8. This is the classic "all subsets" problem and the basis of "bitmask DP".
+- **Lines 11–15** the number without a partner: pairs cancel because \`x ^ x == 0\` and order doesn't matter → 4, in O(n) time and O(1) memory.`,
       hi: `- **Line 4** \`1 << n\` = 2ⁿ = 8 masks. Har mask har item ke liye haan/na jawab hai.
 - **Line 5** \`mask >> i & 1\` bit i padhta hai (shift \`&\` se pehle hota hai): 1 hai to item i subset mein.
-- Output → 000 [] / 001 ['a'] / 010 ['b'] / 011 ['a', 'b'] / 100 ['c'] / 101 ['a', 'c'] / 110 ['b', 'c'] / 111 ['a', 'b', 'c'], phir 8. Ye [LeetCode 78 Subsets](https://leetcode.com/problems/subsets/) hai aur "bitmask DP" ki neev.
-- **Line 11–15** [LeetCode 136 Single Number](https://leetcode.com/problems/single-number/): jode cancel hote hain kyunki \`x ^ x == 0\` aur kram se farak nahi → 4, O(n) samay aur O(1) memory mein.` } },
+- Output → 000 [] / 001 ['a'] / 010 ['b'] / 011 ['a', 'b'] / 100 ['c'] / 101 ['a', 'c'] / 110 ['b', 'c'] / 111 ['a', 'b', 'c'], phir 8. Ye classic "saare subsets" problem hai aur "bitmask DP" ki neev.
+- **Line 11–15** the number without a partner: jode cancel hote hain kyunki \`x ^ x == 0\` aur kram se farak nahi → 4, O(n) samay aur O(1) memory mein.` } },
 
     { h: { en: 'Practice: quick check', hi: 'Practice: jaldi check' } },
     { quiz: [
@@ -212,38 +212,38 @@ assert from_base("101101", 2) == 45 and from_base("FF", 16) == 255 and from_base
     { exercise: { task: { en: 'Colours: write `hex_to_rgb(code)` ("#FF8800" → (255, 136, 0)) and `rgb_to_hex(r, g, b)` ((255, 136, 0) → "#FF8800", upper case, 2 digits each).', hi: 'Rang: `hex_to_rgb(code)` ("#FF8800" → (255, 136, 0)) aur `rgb_to_hex(r, g, b)` ((255, 136, 0) → "#FF8800", upper case, har ek 2 digits) likho.' }, starter: 'def hex_to_rgb(code):\n    pass\n\ndef rgb_to_hex(r, g, b):\n    pass\n',
       test: c`assert hex_to_rgb("#FF8800") == (255, 136, 0) and hex_to_rgb("#0a0b0c") == (10, 11, 12)
 assert rgb_to_hex(255, 136, 0) == "#FF8800" and rgb_to_hex(0, 5, 15) == "#00050F"`, solution: 'def hex_to_rgb(code):\n    value = int(code[1:], 16)\n    return (value >> 16) & 0xFF, (value >> 8) & 0xFF, value & 0xFF\n\ndef rgb_to_hex(r, g, b):\n    return f"#{r:02X}{g:02X}{b:02X}"' } },
-    { exercise: { task: { en: 'Count the 1 bits: write `count_ones(n)` for a non-negative int using a loop with `n & 1` and `n >>= 1` (no `bin`, no `bit_count`). ([LeetCode 191](https://leetcode.com/problems/number-of-1-bits/))', hi: '1 bits gino: non-negative int ke liye `n & 1` aur `n >>= 1` wale loop se `count_ones(n)` likho (`bin` aur `bit_count` nahi). ([LeetCode 191](https://leetcode.com/problems/number-of-1-bits/))' }, starter: 'def count_ones(n):\n    pass\n',
+    { exercise: { task: { en: 'Count the 1 bits: write `count_ones(n)` for a non-negative int using a loop with `n & 1` and `n >>= 1` (no `bin`, no `bit_count`).', hi: '1 bits gino: non-negative int ke liye `n & 1` aur `n >>= 1` wale loop se `count_ones(n)` likho (`bin` aur `bit_count` nahi).' }, starter: 'def count_ones(n):\n    pass\n',
       test: c`import linecache
 src = "".join(linecache.getlines("main.py"))
 assert "bin(" not in src and "bit_count" not in src and ">>" in src
 assert [count_ones(x) for x in [0, 1, 11, 128, 255, 2**40 - 1]] == [0, 1, 3, 1, 8, 40]`, solution: 'def count_ones(n):\n    count = 0\n    while n:\n        count += n & 1\n        n >>= 1\n    return count' } },
-    { exercise: { task: { en: 'Write `is_power_of_two(n)` in one line with the `n & (n - 1)` trick (n ≤ 0 → False). ([LeetCode 231](https://leetcode.com/problems/power-of-two/))', hi: '`n & (n - 1)` trick se ek line mein `is_power_of_two(n)` likho (n ≤ 0 → False). ([LeetCode 231](https://leetcode.com/problems/power-of-two/))' }, starter: 'def is_power_of_two(n):\n    pass\n',
+    { exercise: { task: { en: 'Write `is_power_of_two(n)` in one line with the `n & (n - 1)` trick (n ≤ 0 → False).', hi: '`n & (n - 1)` trick se ek line mein `is_power_of_two(n)` likho (n ≤ 0 → False).' }, starter: 'def is_power_of_two(n):\n    pass\n',
       test: c`import linecache
 assert "&" in "".join(linecache.getlines("main.py"))
 assert [is_power_of_two(x) for x in [1, 2, 16, 1024, 0, -8, 6, 12]] == [True, True, True, True, False, False, False, False]`, solution: 'def is_power_of_two(n):\n    return n > 0 and n & (n - 1) == 0' } },
     { exercise: { task: { en: 'Write the four bit helpers: `set_bit(n, i)`, `clear_bit(n, i)`, `toggle_bit(n, i)` and `get_bit(n, i)` (returns 0 or 1), where i = 0 is the lowest bit.', hi: 'Chaar bit helpers likho: `set_bit(n, i)`, `clear_bit(n, i)`, `toggle_bit(n, i)` aur `get_bit(n, i)` (0 ya 1 lautaye), jahan i = 0 sabse neeche wala bit.' }, starter: 'def set_bit(n, i):\n    pass\n\ndef clear_bit(n, i):\n    pass\n\ndef toggle_bit(n, i):\n    pass\n\ndef get_bit(n, i):\n    pass\n',
       test: c`assert set_bit(0b1000, 1) == 0b1010 and set_bit(5, 0) == 5 and clear_bit(0b1111, 2) == 0b1011 and clear_bit(8, 0) == 8
 assert toggle_bit(0b1010, 0) == 0b1011 and toggle_bit(0b1010, 1) == 0b1000 and get_bit(0b1010, 1) == 1 and get_bit(0b1010, 2) == 0`, solution: 'def set_bit(n, i):\n    return n | (1 << i)\n\ndef clear_bit(n, i):\n    return n & ~(1 << i)\n\ndef toggle_bit(n, i):\n    return n ^ (1 << i)\n\ndef get_bit(n, i):\n    return (n >> i) & 1' } },
-    { exercise: { task: { en: 'Find the number that appears once when every other number appears twice, in O(1) extra memory using XOR. ([LeetCode 136](https://leetcode.com/problems/single-number/))', hi: 'Jab baaki har number do baar aaye, ek baar aane wala number XOR se O(1) extra memory mein dhoondho. ([LeetCode 136](https://leetcode.com/problems/single-number/))' }, starter: 'def single_number(nums):\n    pass\n',
+    { exercise: { task: { en: 'Find the number that appears once when every other number appears twice, in O(1) extra memory using XOR.', hi: 'Jab baaki har number do baar aaye, ek baar aane wala number XOR se O(1) extra memory mein dhoondho.' }, starter: 'def single_number(nums):\n    pass\n',
       test: c`import linecache
 src = "".join(linecache.getlines("main.py"))
 assert "^" in src and "Counter" not in src and "count(" not in src
 assert single_number([4, 1, 2, 1, 2]) == 4 and single_number([7]) == 7 and single_number([-3, 5, 5]) == -3`, solution: 'def single_number(nums):\n    result = 0\n    for x in nums:\n        result ^= x\n    return result' } },
-    { exercise: { task: { en: 'A list holds n distinct numbers from 0..n with one missing. Find it using XOR (XOR all indices 0..n and all values). ([LeetCode 268](https://leetcode.com/problems/missing-number/))', hi: 'List mein 0..n ke n alag numbers hain, ek gayab. XOR se dhoondho (saare indices 0..n aur saari values ka XOR). ([LeetCode 268](https://leetcode.com/problems/missing-number/))' }, starter: 'def missing_number(nums):\n    pass\n',
+    { exercise: { task: { en: 'A list holds n distinct numbers from 0..n with one missing. Find it using XOR (XOR all indices 0..n and all values).', hi: 'List mein 0..n ke n alag numbers hain, ek gayab. XOR se dhoondho (saare indices 0..n aur saari values ka XOR).' }, starter: 'def missing_number(nums):\n    pass\n',
       test: c`import linecache
 src = "".join(linecache.getlines("main.py"))
 assert "^" in src and "sum(" not in src
 assert missing_number([3, 0, 1]) == 2 and missing_number([0, 1]) == 2 and missing_number([9, 6, 4, 2, 3, 5, 7, 0, 1]) == 8 and missing_number([1]) == 0`, solution: 'def missing_number(nums):\n    result = len(nums)\n    for i, x in enumerate(nums):\n        result ^= i ^ x\n    return result' } },
-    { exercise: { task: { en: 'Hamming distance: the number of bit positions where two ints differ (XOR them, then count the 1s). ([LeetCode 461](https://leetcode.com/problems/hamming-distance/))', hi: 'Hamming distance: do ints jin bit positions par alag hain unki ginti (XOR karo, phir 1 gino). ([LeetCode 461](https://leetcode.com/problems/hamming-distance/))' }, starter: 'def hamming(x, y):\n    pass\n',
+    { exercise: { task: { en: 'Hamming distance: the number of bit positions where two ints differ (XOR them, then count the 1s).', hi: 'Hamming distance: do ints jin bit positions par alag hain unki ginti (XOR karo, phir 1 gino).' }, starter: 'def hamming(x, y):\n    pass\n',
       test: c`assert hamming(1, 4) == 2 and hamming(3, 1) == 1 and hamming(255, 0) == 8 and hamming(7, 7) == 0`, solution: 'def hamming(x, y):\n    return bin(x ^ y).count("1")' } },
-    { exercise: { task: { en: 'Counting bits: return a list where item i is the number of 1 bits in i, for i = 0..n, in O(n) using `ans[i] = ans[i >> 1] + (i & 1)`. ([LeetCode 338](https://leetcode.com/problems/counting-bits/))', hi: 'Counting bits: list lautao jisme item i, i ke 1 bits ki ginti ho, i = 0..n, O(n) mein `ans[i] = ans[i >> 1] + (i & 1)` se. ([LeetCode 338](https://leetcode.com/problems/counting-bits/))' }, starter: 'def count_bits(n):\n    pass\n',
+    { exercise: { task: { en: 'Counting bits: return a list where item i is the number of 1 bits in i, for i = 0..n, in O(n) using `ans[i] = ans[i >> 1] + (i & 1)`.', hi: 'Counting bits: list lautao jisme item i, i ke 1 bits ki ginti ho, i = 0..n, O(n) mein `ans[i] = ans[i >> 1] + (i & 1)` se.' }, starter: 'def count_bits(n):\n    pass\n',
       test: c`import linecache
 src = "".join(linecache.getlines("main.py"))
 assert "bin(" not in src and ">>" in src
 assert count_bits(5) == [0, 1, 1, 2, 1, 2] and count_bits(0) == [0] and count_bits(16)[-1] == 1 and sum(count_bits(15)) == 32`, solution: 'def count_bits(n):\n    ans = [0] * (n + 1)\n    for i in range(1, n + 1):\n        ans[i] = ans[i >> 1] + (i & 1)\n    return ans' } },
-    { exercise: { task: { en: 'Reverse the bits of a 32-bit unsigned integer (bit 0 becomes bit 31 and so on). ([LeetCode 190](https://leetcode.com/problems/reverse-bits/))', hi: '32-bit unsigned integer ke bits ulte karo (bit 0 bit 31 banta hai, wagairah). ([LeetCode 190](https://leetcode.com/problems/reverse-bits/))' }, starter: 'def reverse_bits(n):\n    pass\n',
+    { exercise: { task: { en: 'Reverse the bits of a 32-bit unsigned integer (bit 0 becomes bit 31 and so on).', hi: '32-bit unsigned integer ke bits ulte karo (bit 0 bit 31 banta hai, wagairah).' }, starter: 'def reverse_bits(n):\n    pass\n',
       test: c`assert reverse_bits(0b00000010100101000001111010011100) == 964176192 and reverse_bits(1) == 2**31 and reverse_bits(0) == 0 and reverse_bits(2**32 - 1) == 2**32 - 1`, solution: 'def reverse_bits(n):\n    result = 0\n    for _ in range(32):\n        result = (result << 1) | (n & 1)\n        n >>= 1\n    return result' } },
-    { exercise: { task: { en: 'Write `subsets(items)` returning every subset (as lists, in mask order 0 … 2ⁿ − 1, items in their original order) using a bitmask loop. ([LeetCode 78](https://leetcode.com/problems/subsets/))', hi: 'Bitmask loop se `subsets(items)` likho jo har subset (lists, mask kram 0 … 2ⁿ − 1 mein, items asli kram mein) lautaye. ([LeetCode 78](https://leetcode.com/problems/subsets/))' }, starter: 'def subsets(items):\n    pass\n',
+    { exercise: { task: { en: 'Write `subsets(items)` returning every subset (as lists, in mask order 0 … 2ⁿ − 1, items in their original order) using a bitmask loop.', hi: 'Bitmask loop se `subsets(items)` likho jo har subset (lists, mask kram 0 … 2ⁿ − 1 mein, items asli kram mein) lautaye.' }, starter: 'def subsets(items):\n    pass\n',
       test: c`import linecache
 src = "".join(linecache.getlines("main.py"))
 assert "<<" in src and "itertools" not in src
@@ -254,7 +254,7 @@ assert mode_text(0o754) == "rwxr-xr--" and mode_text(0o777) == "rwxrwxrwx" and m
     { exercise: { task: { en: 'Networking: write `ip_to_int(ip)` ("192.168.1.10" → 3232235786), `int_to_ip(n)`, and `same_network(ip1, ip2, prefix)` that is True when both addresses share the first `prefix` bits (mask = the top `prefix` bits of 32 set to 1).', hi: 'Networking: `ip_to_int(ip)` ("192.168.1.10" → 3232235786), `int_to_ip(n)`, aur `same_network(ip1, ip2, prefix)` likho jo True ho jab dono addresses ke pehle `prefix` bits same hon (mask = 32 mein se upar ke `prefix` bits 1).' }, starter: 'def ip_to_int(ip):\n    pass\n\ndef int_to_ip(n):\n    pass\n\ndef same_network(ip1, ip2, prefix):\n    pass\n',
       test: c`assert ip_to_int("192.168.1.10") == 3232235786 and ip_to_int("0.0.0.1") == 1 and int_to_ip(3232235786) == "192.168.1.10" and int_to_ip(4294967295) == "255.255.255.255"
 assert same_network("192.168.1.10", "192.168.1.200", 24) and not same_network("192.168.1.10", "192.168.2.10", 24) and same_network("10.1.2.3", "10.200.0.1", 8)`, solution: 'def ip_to_int(ip):\n    n = 0\n    for part in ip.split("."):\n        n = (n << 8) | int(part)\n    return n\n\ndef int_to_ip(n):\n    return ".".join(str((n >> shift) & 255) for shift in (24, 16, 8, 0))\n\ndef same_network(ip1, ip2, prefix):\n    mask = ((1 << prefix) - 1) << (32 - prefix)\n    return ip_to_int(ip1) & mask == ip_to_int(ip2) & mask' } },
-    { exercise: { task: { en: 'Add two non-negative integers **without** `+` or `-`: repeat `carry = (a & b) << 1`, `a = a ^ b`, `b = carry` until b is 0. ([LeetCode 371](https://leetcode.com/problems/sum-of-two-integers/), non-negative version)', hi: 'Do non-negative integers **bina** `+` ya `-` ke jodo: `carry = (a & b) << 1`, `a = a ^ b`, `b = carry` dohraao jab tak b 0 na ho. ([LeetCode 371](https://leetcode.com/problems/sum-of-two-integers/), non-negative version)' }, starter: 'def add(a, b):\n    pass\n',
+    { exercise: { task: { en: 'Add two non-negative integers **without** `+` or `-`: repeat `carry = (a & b) << 1`, `a = a ^ b`, `b = carry` until b is 0. (non-negative version)', hi: 'Do non-negative integers **bina** `+` ya `-` ke jodo: `carry = (a & b) << 1`, `a = a ^ b`, `b = carry` dohraao jab tak b 0 na ho. (non-negative version)' }, starter: 'def add(a, b):\n    pass\n',
       test: c`import linecache
 src = "".join(l for l in linecache.getlines("main.py") if not l.lstrip().startswith("#"))
 assert "+" not in src and "-" not in src and "sum(" not in src

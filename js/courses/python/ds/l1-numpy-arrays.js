@@ -324,7 +324,7 @@ e, o = split_alternate(np.array([10, 11, 12, 13, 14]))
 assert e.tolist() == [10, 12, 14] and o.tolist() == [11, 13]
 e2, o2 = split_alternate(np.array([1]))
 assert e2.tolist() == [1] and o2.tolist() == []`, solution: 'import numpy as np\n\ndef split_alternate(a):\n    return a[::2], a[1::2]' } },
-    { exercise: { task: { en: '**[LeetCode 1572: Matrix Diagonal Sum](https://leetcode.com/problems/matrix-diagonal-sum/)**, the NumPy way. Write `diagonal_sum(m)` for a square array: the sum of both diagonals, counting the centre only once. Use fancy indexing (`m[i, i]` with an array of i), not loops. Return a Python int.', hi: '**[LeetCode 1572: Matrix Diagonal Sum](https://leetcode.com/problems/matrix-diagonal-sum/)**, NumPy tareeke se. Square array ke liye `diagonal_sum(m)` likho: dono diagonals ka jod, beech wala sirf ek baar. Loops nahi, fancy indexing (`i` ke array ke saath `m[i, i]`) use karo. Python int lautao.' }, starter: 'import numpy as np\n\ndef diagonal_sum(m):\n    pass\n',
+    { exercise: { task: { en: '**Matrix Diagonal Sum**, the NumPy way. Write `diagonal_sum(m)` for a square array: the sum of both diagonals, counting the centre only once. Use fancy indexing (`m[i, i]` with an array of i), not loops. Return a Python int.', hi: '**Matrix Diagonal Sum**, NumPy tareeke se. Square array ke liye `diagonal_sum(m)` likho: dono diagonals ka jod, beech wala sirf ek baar. Loops nahi, fancy indexing (`i` ke array ke saath `m[i, i]`) use karo. Python int lautao.' }, starter: 'import numpy as np\n\ndef diagonal_sum(m):\n    pass\n',
       test: c`import numpy as np, linecache
 assert "for " not in "".join(linecache.getlines("main.py")), "No loops"
 assert diagonal_sum(np.arange(1, 10).reshape(3, 3)) == 25

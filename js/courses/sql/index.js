@@ -55,9 +55,9 @@ import procedures from './advanced/l7-procedures.js';
 import security from './advanced/l8-security.js';
 import metadata from './advanced/l9-metadata-order.js';
 import admin from './advanced/l10-admin.js';
-import lcEasy from './practice/l1-leetcode-easy.js';
-import lcMedium from './practice/l2-leetcode-medium.js';
-import lcHard from './practice/l3-leetcode-hard.js';
+import interviewEasy from './practice/l1-interview-easy.js';
+import interviewMedium from './practice/l2-interview-medium.js';
+import interviewHard from './practice/l3-interview-hard.js';
 import interview from './practice/l4-interview.js';
 import caseStudies from './practice/l5-case-studies.js';
 
@@ -74,7 +74,7 @@ export const sqlSections = [
   { title: { en: 'Changing data', hi: 'Data badalna' }, lessons: [insert, updateDelete, upsert] },
   { title: { en: 'Designing tables', hi: 'Tables design karna' }, lessons: [createTable, keys, alterDrop, normalization] },
   { title: { en: 'Advanced SQL', hi: 'Advanced SQL' }, lessons: [views, indexes, transactions, triggers, json, regex, procedures, security, metadata, admin] },
-  { title: { en: 'Practice and interviews', hi: 'Practice aur interviews' }, lessons: [lcEasy, lcMedium, lcHard, interview, caseStudies] },
+  { title: { en: 'Practice and interviews', hi: 'Practice aur interviews' }, lessons: [interviewEasy, interviewMedium, interviewHard, interview, caseStudies] },
 ];
 
 // Old short lessons whose topics are now covered by the detailed lessons above.

@@ -101,9 +101,9 @@ FROM ranked
 WHERE rnk <= 2
 ORDER BY department, rnk;`, 9,
     `- Engineering: Neha, Tanvi; HR: Kavya, Siddharth; Marketing: Farah, Harsh; Sales: Vikram, Pooja; Support: Manoj → **9 rows**.
-- This is LeetCode 185 "Department Top Three Salaries" (with \`<= 3\`), where DENSE_RANK is required so that equal salaries count as one level.`,
+- This is the interview question "top three salaries per department" (with \`<= 3\`), where DENSE_RANK is required so that equal salaries count as one level.`,
     `- Engineering: Neha, Tanvi; HR: Kavya, Siddharth; Marketing: Farah, Harsh; Sales: Vikram, Pooja; Support: Manoj → **9 rows**.
-- Ye LeetCode 185 "Department Top Three Salaries" hai (\`<= 3\` ke saath), jahan DENSE_RANK zaroori hai taaki barabar salaries ek level gini jaayein.`),
+- Ye interview question "har department ki top teen salaries" hai (\`<= 3\` ke saath), jahan DENSE_RANK zaroori hai taaki barabar salaries ek level gini jaayein.`),
   ex('Best sale of each rep', 'Har rep ki sabse achhi sale', c`WITH r AS (
   SELECT rep, id, product, amount,
          ROW_NUMBER() OVER (PARTITION BY rep ORDER BY amount DESC, id) AS rn

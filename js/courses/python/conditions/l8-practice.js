@@ -5,7 +5,7 @@ export default {
   id: 'conditions-practice',
   title: { en: 'Practice problems: thinking with conditions', hi: 'Practice problems: conditions se sochna' },
   blocks: [
-    { en: `You now know every tool for making decisions: comparisons, \`if\`, \`else\`, \`elif\`, nesting, \`and\`/\`or\`/\`not\`, truthiness and conditional expressions. This lesson is about **using them to solve problems**, the way exams, interviews and sites like LeetCode ask.
+    { en: `You now know every tool for making decisions: comparisons, \`if\`, \`else\`, \`elif\`, nesting, \`and\`/\`or\`/\`not\`, truthiness and conditional expressions. This lesson is about **using them to solve problems**, the way exams, interviews and coding-practice sites ask.
 
 A reliable way to solve any condition problem:
 
@@ -16,7 +16,7 @@ A reliable way to solve any condition problem:
 5. **Run your code on every example** from step 2.
 
 The first two problems are solved step by step. Then it's your turn, with problems that get harder.`,
-      hi: `Ab aap faisle lene ke saare tools jaante ho: comparisons, \`if\`, \`else\`, \`elif\`, nesting, \`and\`/\`or\`/\`not\`, truthiness aur conditional expressions. Ye lesson **inse problems solve karne** ke baare mein hai, jaise exams, interviews aur LeetCode jaisi sites poochhti hain.
+      hi: `Ab aap faisle lene ke saare tools jaante ho: comparisons, \`if\`, \`else\`, \`elif\`, nesting, \`and\`/\`or\`/\`not\`, truthiness aur conditional expressions. Ye lesson **inse problems solve karne** ke baare mein hai, jaise exams, interviews aur coding-practice sites poochhti hain.
 
 Koi bhi condition wala problem solve karne ka pakka tareeka:
 
@@ -168,19 +168,19 @@ assert rerun(username="ravi", password="ravi") == "Too short"`,
       solution: 'income = 900000\nif income <= 300000:\n    tax = 0\nelif income <= 700000:\n    tax = (income - 300000) * 5 // 100\nelse:\n    tax = 20000 + (income - 700000) * 10 // 100\nprint(tax)',
     } },
 
-    { h: { en: 'Interview-style problems (LeetCode)', hi: 'Interview-style problems (LeetCode)' } },
-    { en: `These three are well-known problems from **LeetCode** (a site for coding-interview practice). On LeetCode you write them as a **function** (\`def\`); you'll learn functions soon. Here they use variables, so you can focus on the logic. After learning functions, try them on LeetCode too:
+    { h: { en: 'Interview-style problems', hi: 'Interview-style problems' } },
+    { en: `These three are well-known **interview problems**. In an interview you write them as a **function** (\`def\`); you'll learn functions soon. Here they use variables, so you can focus on the logic. After learning functions, write them again as functions:
 
-- [LeetCode 412: Fizz Buzz](https://leetcode.com/problems/fizz-buzz/)
-- [LeetCode 2413: Smallest Even Multiple](https://leetcode.com/problems/smallest-even-multiple/)
-- [LeetCode 2119: A Number After a Double Reversal](https://leetcode.com/problems/a-number-after-a-double-reversal/)
+- Fizz Buzz
+- The smallest even multiple
+- A number turned around twice
 
 The problem statements below are written in our own words.`,
-      hi: `Ye teeno **LeetCode** (coding-interview practice ki site) ke mashhoor problems hain. LeetCode par inhe **function** (\`def\`) ki tarah likhte hain; functions aap jald seekhoge. Yahan ye variables se hain, taaki aap logic par dhyaan do. Functions seekhne ke baad inhe LeetCode par bhi try karna:
+      hi: `Ye teeno mashhoor **interview problems** hain. Interview mein inhe **function** (\`def\`) ki tarah likhte hain; functions aap jald seekhoge. Yahan ye variables se hain, taaki aap logic par dhyaan do. Functions seekhne ke baad inhe dobara function ki tarah likhna:
 
-- [LeetCode 412: Fizz Buzz](https://leetcode.com/problems/fizz-buzz/)
-- [LeetCode 2413: Smallest Even Multiple](https://leetcode.com/problems/smallest-even-multiple/)
-- [LeetCode 2119: A Number After a Double Reversal](https://leetcode.com/problems/a-number-after-a-double-reversal/)
+- Fizz Buzz
+- The smallest even multiple
+- A number turned around twice
 
 Neeche problem statements humare apne shabdon mein hain.` },
     { exercise: {

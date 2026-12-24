@@ -166,9 +166,9 @@ for i in range(len(players)):
     for j in range(i + 1, len(players)):
         matches += 1
 print("Matches in a round robin:", matches)` },
-    { how: { en: `- **Lines 3–6** this is the straightforward solution of [LeetCode 1](https://leetcode.com/problems/two-sum/) "Two Sum": try every pair → (0, 1) 2 + 7 and (4, 5) 4 + 5. (The DSA course shows a one-pass solution with a dictionary.)
+    { how: { en: `- **Lines 3–6** this is the straightforward solution of the famous "Two Sum" problem: try every pair → (0, 1) 2 + 7 and (4, 5) 4 + 5. (The DSA course shows a one-pass solution with a dictionary.)
 - **Lines 10–12** each pair of players meets once: 4 × 3 / 2 = 6 matches.`,
-      hi: `- **Line 3–6** ye [LeetCode 1](https://leetcode.com/problems/two-sum/) "Two Sum" ka seedha solution hai: har jodi try karo → (0, 1) 2 + 7 aur (4, 5) 4 + 5. (DSA course dictionary wala one-pass solution dikhata hai.)
+      hi: `- **Line 3–6** ye mashhoor "Two Sum" problem ka seedha solution hai: har jodi try karo → (0, 1) 2 + 7 aur (4, 5) 4 + 5. (DSA course dictionary wala one-pass solution dikhata hai.)
 - **Line 10–12** har jodi khiladi ek baar milte hain: 4 × 3 / 2 = 6 matches.` } },
     { tip: { en: `Use clear names: \`row\`/\`col\` or \`i\`/\`j\` for grids, \`outer\`/\`inner\` when you're unsure. When a nested loop doesn't behave, add a temporary \`print(i, j)\` inside to watch the order in which things happen.`,
       hi: `Saaf naam rakho: grids ke liye \`row\`/\`col\` ya \`i\`/\`j\`, confused ho to \`outer\`/\`inner\`. Jab nested loop theek na chale, andar ek temporary \`print(i, j)\` daal kar dekho cheezein kis kram mein ho rahi hain.` } },
@@ -222,7 +222,7 @@ for v in [4, 1, 6]:
     { exercise: { task: { en: 'Print the total of each row of the 2-D list `marks`, one per line.', hi: '2-D list `marks` ki har row ka total, har line mein ek print karo.' }, starter: 'marks = [[72, 88, 95], [64, 70, 58], [90, 92, 99]]\n',
       test: c`for v in [[[72, 88, 95], [64, 70, 58], [90, 92, 99]], [[1]], [[1, 2], [3, 4], [5, 6]]]:
     assert rerun(marks=v) == "\n".join(str(sum(r)) for r in v)`, solution: 'marks = [[72, 88, 95], [64, 70, 58], [90, 92, 99]]\nfor row in marks:\n    total = 0\n    for m in row:\n        total += m\n    print(total)' } },
-    { exercise: { task: { en: '[LeetCode 1672](https://leetcode.com/problems/richest-customer-wealth/) Richest Customer Wealth: each row of `accounts` is one customer\'s money in different banks. Print the largest row total, using nested loops.', hi: '[LeetCode 1672](https://leetcode.com/problems/richest-customer-wealth/) Richest Customer Wealth: `accounts` ki har row ek customer ka alag banks mein paisa hai. Nested loops se sabse bada row total print karo.' }, starter: 'accounts = [[1, 5], [7, 3], [3, 5]]\n',
+    { exercise: { task: { en: 'Each row of `accounts` is one customer\'s money in different banks. Print the largest row total, using nested loops.', hi: '`accounts` ki har row ek customer ka alag banks mein paisa hai. Nested loops se sabse bada row total print karo.' }, starter: 'accounts = [[1, 5], [7, 3], [3, 5]]\n',
       test: c`for v in [[[1, 5], [7, 3], [3, 5]], [[1, 2, 3], [3, 2, 1]], [[2, 8, 7], [7, 1, 3], [1, 9, 5]]]:
     assert rerun(accounts=v) == str(max(sum(r) for r in v))`, solution: 'accounts = [[1, 5], [7, 3], [3, 5]]\nrichest = 0\nfor customer in accounts:\n    wealth = 0\n    for money in customer:\n        wealth += money\n    if wealth > richest:\n        richest = wealth\nprint(richest)' } },
     { exercise: { task: { en: 'Print the sum of the main diagonal (top-left to bottom-right) of the square grid `m`.', hi: 'Square grid `m` ke main diagonal (upar-left se neeche-right) ka jod print karo.' }, starter: 'm = [[1, 2, 3], [4, 5, 6], [7, 8, 9]]\n',
@@ -232,10 +232,10 @@ for v in [4, 1, 6]:
       test: c`for nums, t in [([2, 7, 11, 15, 4, 5], 9), ([3, 3], 6), ([1, 2], 10)]:
     out = [f"{i} {j}" for i in range(len(nums)) for j in range(i + 1, len(nums)) if nums[i] + nums[j] == t]
     assert rerun(nums=nums, target=t) == "\n".join(out)`, solution: 'nums = [2, 7, 11, 15, 4, 5]\ntarget = 9\nfor i in range(len(nums)):\n    for j in range(i + 1, len(nums)):\n        if nums[i] + nums[j] == target:\n            print(i, j)' } },
-    { exercise: { task: { en: '[LeetCode 1512](https://leetcode.com/problems/number-of-good-pairs/) Number of Good Pairs: count pairs `i < j` with `nums[i] == nums[j]`.', hi: '[LeetCode 1512](https://leetcode.com/problems/number-of-good-pairs/) Number of Good Pairs: aisi jodiyaan `i < j` gino jahan `nums[i] == nums[j]`.' }, starter: 'nums = [1, 2, 3, 1, 1, 3]\n',
+    { exercise: { task: { en: 'Count pairs `i < j` with `nums[i] == nums[j]`.', hi: 'Aisi jodiyaan `i < j` gino jahan `nums[i] == nums[j]`.' }, starter: 'nums = [1, 2, 3, 1, 1, 3]\n',
       test: c`for v in [[1, 2, 3, 1, 1, 3], [1, 1, 1, 1], [1, 2, 3]]:
     assert rerun(nums=v) == str(sum(1 for i in range(len(v)) for j in range(i + 1, len(v)) if v[i] == v[j]))`, solution: 'nums = [1, 2, 3, 1, 1, 3]\ncount = 0\nfor i in range(len(nums)):\n    for j in range(i + 1, len(nums)):\n        if nums[i] == nums[j]:\n            count += 1\nprint(count)' } },
-    { exercise: { task: { en: '[LeetCode 1365](https://leetcode.com/problems/how-many-numbers-are-smaller-than-the-current-number/): for each number, count how many numbers in the list are smaller than it, and print the counts as a list.', hi: '[LeetCode 1365](https://leetcode.com/problems/how-many-numbers-are-smaller-than-the-current-number/): har number ke liye gino ki list mein kitne numbers usse chhote hain, aur counts list ki tarah print karo.' }, starter: 'nums = [8, 1, 2, 2, 3]\n',
+    { exercise: { task: { en: 'For each number, count how many numbers in the list are smaller than it, and print the counts as a list.', hi: 'Har number ke liye gino ki list mein kitne numbers usse chhote hain, aur counts list ki tarah print karo.' }, starter: 'nums = [8, 1, 2, 2, 3]\n',
       test: c`for v in [[8, 1, 2, 2, 3], [6, 5, 4, 8], [7, 7, 7]]:
     assert rerun(nums=v) == str([sum(1 for y in v if y < x) for x in v])`, solution: 'nums = [8, 1, 2, 2, 3]\nresult = []\nfor x in nums:\n    count = 0\n    for y in nums:\n        if y < x:\n            count += 1\n    result.append(count)\nprint(result)' } },
     { exercise: { task: { en: 'Print every combination of a shirt colour and a pant colour as `red-black`, one per line, shirts in the outer loop.', hi: 'Shirt colour aur pant colour ka har combination `red-black` ki tarah, har line mein ek print karo, shirts bahar wale loop mein.' }, starter: 'shirts = ["red", "blue"]\npants = ["black", "grey", "white"]\n',
