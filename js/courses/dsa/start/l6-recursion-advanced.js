@@ -62,7 +62,11 @@ print(parens(3))`,
 
   h('Removing recursion: an explicit stack', 'Recursion hatana: explicit stack'),
   ex('Deep nesting without RecursionError', 'RecursionError ke bina gehri nesting', c`def depth_recursive(items):
-    return 1 + max((depth_recursive(x) for x in items if isinstance(x, list)), default=0)
+    best = 0
+    for x in items:
+        if isinstance(x, list):
+            best = max(best, depth_recursive(x))
+    return best + 1
 
 def depth_iterative(items):
     best = 0

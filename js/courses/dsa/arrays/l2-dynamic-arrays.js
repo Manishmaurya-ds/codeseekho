@@ -40,10 +40,10 @@ for i in range(40):
     if size != last:          # the list just reallocated a bigger block
         print(f"len {len(a):2} -> {size} bytes")
         last = size`,
-    `- \`sys.getsizeof\` reports the list object's memory, including its spare slots (8 bytes per pointer on a 64-bit build).
+    `- \`sys.getsizeof\` reports the list object's memory, including its spare slots (4 bytes per pointer in the Python of this website, 8 bytes on your own computer: the numbers there are twice as big, 56, 88, 120 …).
 - The size stays flat for a while and then jumps: each jump is a reallocation that copies all current pointers. The gaps between jumps get wider as the list grows, which is exactly why the average append is O(1).
 - The exact numbers depend on the Python version; the pattern is what matters.`,
-    `- \`sys.getsizeof\` list object ki memory batata hai, khaali slots samet (64-bit build par har pointer 8 bytes).
+    `- \`sys.getsizeof\` list object ki memory batata hai, khaali slots samet (is website ke Python mein har pointer 4 bytes, tumhare apne computer par 8 bytes: wahan numbers dugne honge, 56, 88, 120 …).
 - Size kuch der barabar rehta hai phir uchhalta hai: har uchhaal ek reallocation hai jo saare maujooda pointers copy karta hai. List badhne ke saath uchhaalon ke beech ki doori badhti jaati hai, isiliye ausat append O(1) hai.
 - Sateek numbers Python version par nirbhar hain; pattern maayne rakhta hai.`),
   ex('Counting copies: doubling vs adding a constant', 'Copies ginna: dugna vs constant jodna', c`def copies(n, grow):

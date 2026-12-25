@@ -54,10 +54,12 @@ print("1000 numbers as a compact array:", sys.getsizeof(array("i", range(1000)))
 print("the same as a list of addresses:", sys.getsizeof(list(range(1000))), "bytes (plus the numbers)")`,
     `- The size stays the same for a while and then jumps. At each jump Python moved the list to a bigger block with **spare room**, so the next appends are free of copying.
 - The jumps get further apart as the list grows. That is the reason why append is O(1) **on average** (amortised).
-- The exact numbers depend on your Python version, but the staircase shape is always there.`,
+- An address takes 4 bytes in the Python of this website and 8 bytes on your own computer (there the list starts at 56 bytes and the 1000 addresses need about 8,000). So the last two lines look alike here, but the list needs its 1000 number objects **on top**, about 16 to 28 bytes each.
+- The exact numbers depend on the Python version, but the staircase shape is always there.`,
     `- Size kuch der same rehta hai, phir uchhalta hai. Har uchhaal par Python list ko bade block mein le gaya jisme **extra jagah** hai, isliye agle appends mein copy nahi hoti.
 - List badhne par uchhaal door-door hote jaate hain. Isiliye append **ausat** mein O(1) hai (amortised).
-- Sahi numbers tumhare Python version par nirbhar hain, par seedhi jaisa shape hamesha rahega.`),
+- Ek pata is website ke Python mein 4 bytes leta hai, tumhare apne computer par 8 bytes (wahan list 56 bytes se shuru hoti hai aur 1000 pate lagbhag 8,000 bytes lete hain). Isliye yahan aakhri do lines milti-julti hain, par list ko apne 1000 number objects **alag se** chahiye, har ek lagbhag 16 se 28 bytes.
+- Sahi numbers Python version par nirbhar hain, par seedhi jaisa shape hamesha rahega.`),
   p(`**Paying with savings.** Here is a nice way to see why doubling is cheap. Say storing one item costs 1 coin, and copying k items to a new block costs k coins. Charge every append **3 coins**: 1 for itself, and 2 go into a piggy bank. When the array of size k is full, the k/2 newest items have saved 2 coins each, that is k coins: exactly enough to pay for copying k items. The bank never goes below zero, so n appends cost at most 3n coins in total: O(n).
 
 If instead you add a **fixed** number of slots each time (say 10 more), the copies are 10 + 20 + 30 + …, which grows like n². No fixed charge can cover that.
@@ -73,12 +75,13 @@ Agar har baar **fixed** slots jodo (maano 10 aur), to copies 10 + 20 + 30 + … 
   ex('Same job, different speed', 'Wahi kaam, alag speed', c`import time
 
 def seconds(job):
-    best = 9e9
-    for _ in range(3):
-        t = time.perf_counter()
+    runs, spent = 0, 0
+    start = time.perf_counter()
+    while spent < 0.05:                 # repeat quick jobs: one run is too short for the clock
         job()
-        best = min(best, time.perf_counter() - t)
-    return best
+        runs += 1
+        spent = time.perf_counter() - start
+    return spent / runs
 
 n = 20000
 def pop_front():

@@ -117,16 +117,17 @@ def averages_running(a):                # remembers the total so far
         out.append(total / j)
     return out
 
-def best_time(f, n):
-    a, best = list(range(n)), 10 ** 9
-    for _ in range(3):
-        t = time.perf_counter()
+def average_time(f, n):
+    a, runs, spent = list(range(n)), 0, 0
+    start = time.perf_counter()
+    while spent < 0.05:                 # repeat short jobs: one run is too quick for the clock
         f(a)
-        best = min(best, time.perf_counter() - t)
-    return best
+        runs += 1
+        spent = time.perf_counter() - start
+    return spent / runs
 
 for f in (averages_nested, averages_slices, averages_running):
-    times = [best_time(f, n) for n in (300, 600, 1200)]
+    times = [average_time(f, n) for n in (300, 600, 1200)]
     print(f.__name__, "time grows by", [round(times[i + 1] / times[i], 1) for i in range(2)])`,
     `- The first version does 1 + 2 + … + n = n(n + 1)/2 additions: O(n²). Doubling n makes it about 4 times slower.
 - The second looks like one loop, but \`a[:j+1]\` and \`sum\` each walk over j + 1 items. Hidden loops count too: still O(n²), only with a smaller constant.
