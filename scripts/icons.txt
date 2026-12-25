@@ -1,2 +1,3 @@
 home book-2 code player-play player-stop trophy flame sun moon language chevron-left chevron-right chevron-down check x circle-check message-chatbot send refresh copy bulb keyboard terminal-2 brand-python brand-html5 brand-css3 brand-javascript database award star lock search menu-2 arrow-left arrow-right sparkles target certificate download info-circle alert-triangle rotate list-check school user bolt medal crown eraser maximize settings external-link notebook pencil turtle circle-dashed circle trash player-track-next confetti calendar-event lock-open brain device-mobile eye heart
  mail
+printer

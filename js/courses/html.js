@@ -1,4 +1,5 @@
 // HTML course. Exercises are checked inside the preview with a small JavaScript test.
+import { htmlSections } from './html/index.js';
 import { htmlDeep } from './html-pro-1.js';
 import { htmlMedia, htmlPro } from './html-pro-2.js';
 
@@ -9,7 +10,7 @@ const course = {
   color: '#E4572E',
   color2: '#C8401C',
   runner: 'html',
-  blurb: { en: 'The structure of every web page, from your first tag to forms, media, SVG, SEO and accessibility.', hi: 'Har web page ka dhaancha, pehle tag se forms, media, SVG, SEO aur accessibility tak.' },
+  blurb: { en: 'From your first tag to a professional level: 514 projects (premium websites, PDFs of 82 kinds, apps, calculators), 560 master tasks, HTML alone and with CSS, JavaScript, Python and SQL. 3,038 coding problems.', hi: 'Pehle tag se professional level tak: 514 projects (premium websites, 82 tarah ke PDF, apps, calculators), 560 master tasks, HTML akela aur CSS, JavaScript, Python, SQL ke saath. 3,038 coding problems.' },
   sections: [
     {
       title: { en: 'HTML basics', hi: 'HTML ki basics' },
@@ -204,7 +205,9 @@ The \`type\` attribute changes the field: \`text\`, \`email\`, \`password\`, \`n
   ],
 };
 
+// The full course, then the short first version of it as revision.
 const [basics] = course.sections;
-course.sections = [basics, htmlDeep, htmlMedia, htmlPro];
+const again = (s, en, hi) => ({ ...s, title: { en, hi } });
+course.sections = [...htmlSections, again(basics, 'Revision: the basics', 'Revision: basics'), again(htmlDeep, 'Revision: HTML in depth', 'Revision: HTML gehraai se'), again(htmlMedia, 'Revision: media and graphics', 'Revision: media aur graphics'), again(htmlPro, 'Revision: professional HTML', 'Revision: professional HTML')];
 
 export default course;

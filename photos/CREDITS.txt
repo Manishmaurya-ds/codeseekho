@@ -1,0 +1,48 @@
+Photos on this site and where they come from
+
+1. Made for this site (3D pictures, MIT like the rest of CodeSeekho)
+   villa, room, watch, ring, perfume, cup, headphones, serum, shapes, car, spin
+
+2. From the free website themes of Start Bootstrap, https://startbootstrap.com (MIT License, text below).
+   They were made smaller.
+   Agency             flatlay
+   Business Casual    beans, cafe, coffee, croissant, sacks
+   Clean Blog         desk, spacewalk (picture by NASA), telephone
+   Coming Soon        city
+   Creative           cameras, cookbook, tools, workspace
+   Grayscale          forest, hills, hills-fog, peaks
+   Landing Page       code, laptop, sea
+   One Page Wonder    guitar
+   Stylish Portfolio  paper, pencil, pencils, stationery, strawberry
+
+3. From the MDN learning area, https://github.com/mdn/learning-area (CC0, public domain)
+   blueberry, larch
+
+4. From the sample pictures of scikit-image, https://scikit-image.org
+   cat      by Stefan van der Walt (CC0, public domain)
+   rocket   by SpaceX (CC0, public domain)
+   moon     public domain
+   stars    Hubble Deep Field, NASA / ESA (public domain)
+
+---------------------------------------------------------------------------
+The MIT License (MIT)
+
+Copyright (c) 2013-2023 Start Bootstrap LLC
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in
+all copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN
+THE SOFTWARE.

@@ -8,7 +8,7 @@ works on phones too. No sign-up, no fees.
 
 ## What's inside
 
-- **459 lessons and 7,103 self-checking exercises** across 6 courses, from the first line of code to professional
+- **765 lessons and 10,115 self-checking exercises** across 6 courses, from the first line of code to professional
   level:
   - **Python (108 lessons, 1,734 exercises):** basics to decorators, OOP in depth, testing and logging, files, JSON/CSV/SQLite, asyncio,
     networking, packaging, security, plus a full **data track**: a common toolkit (NumPy, pandas, visualisation,
@@ -23,7 +23,15 @@ works on phones too. No sign-up, no fees.
     recursive CTEs, ROLLUP-style subtotals, INSERT/UPDATE/DELETE and upserts, table design and normalisation,
     views, indexes and EXPLAIN, transactions, triggers, JSON, regular expressions, security, administration,
     interview-style problem sets, interview questions and analytics/ML case studies
-  - **HTML (26):** semantic HTML, forms, tables, media, SVG and canvas, ARIA, SEO, PWAs
+  - **HTML (332 lessons, 3,038 coding problems, 261 quiz questions):** every tag and attribute, step by step: text, colours, fonts,
+    links, images, tables, page layout, forms, audio and video, canvas, SVG and web APIs. Then what can be built with HTML
+    alone and together with CSS, JavaScript, Python and SQL: premium websites with real photos and 3D pictures, apps, games,
+    a photo editor, a learning app with word cards and quiz, a small server with a database. Two chapters on **making PDFs**
+    (certificate, invoice, resume, report, exam paper, ticket, planner, catalogue, slides), accessibility, SEO, speed, security,
+    HTML mails, interview questions and challenges
+    - **Project library, 514 projects:** 137 websites, 209 PDFs of 82 kinds, 61 calculators, 25 app screens, 32 parts with
+      JavaScript, 30 effects and drawings, 20 Python programs. Each with the finished page, a check and an answer
+    - **Master section, 560 tasks:** 28 skills, twenty times each, from "fill the gaps" to "here is an order from a customer"
   - **CSS (36):** the cascade, Flexbox and Grid in depth, animations, transforms, architecture, interview questions
   - **JavaScript (45):** the language in depth, async code, the DOM, browser APIs, modules, patterns, performance
 - **Coding problems that check themselves:** every answer is tested on worked examples, edge cases and random inputs,
@@ -84,7 +92,8 @@ js/app.js             pages and routing
 js/editor.js          the code editor with Run, Check and output
 js/courses/           lesson content (English + Hinglish); a lesson is loaded only when it is opened
 js/courses/outline.js course list with all titles, made by scripts/build_outline.mjs (run it after changing a lesson)
-js/runners/           Python, SQL and web runners, turtle.py
+js/runners/           Python, SQL and web runners, turtle.py, html-checks.js (compares pages, styles and print rules)
+pics/ photos/ media/  drawings, photos, sounds, a video and a QR code maker (media/qr.js) for the HTML course
 fonts/                Inter, Inter Display, Anonymous Pro (SIL Open Font License)
 ```
 
@@ -96,5 +105,7 @@ Lessons, explanations and problem texts are written in our own words. Many pract
 contest problems, retold.
 
 Icons: [Tabler Icons](https://tabler.io/icons) (MIT). Fonts: Inter and Anonymous Pro (SIL OFL 1.1).
+
+Photos: see [photos/CREDITS.txt](photos/CREDITS.txt). The drawings in `pics/`, the 3D pictures, the sounds, the video and the QR code maker in `media/` were made for this site.
 
 Released under the [MIT License](LICENSE).

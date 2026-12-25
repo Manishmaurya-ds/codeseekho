@@ -456,6 +456,9 @@ main:focus, main:focus-visible { outline: none; }
 .ed-stdin textarea { width: 100%; margin-bottom: 12px; padding: 9px 12px; border-radius: 10px; border: 1px solid rgba(255, 255, 255, .12); background: rgba(255, 255, 255, .05); color: var(--code-text); font: 16px/1.5 var(--mono); resize: vertical; outline: none; }
 .ed-stdin textarea:focus { border-color: #2997FF; }
 .ed-actions { display: flex; align-items: center; gap: 10px; padding: 12px 14px; border-top: 1px solid var(--code-line); }
+@media (max-width: 440px) { .ed-actions { gap: 8px; padding-inline: 10px; } .ed-actions .btn { padding-inline: 12px; font-size: 15px; } .ed-actions .btn.run { min-width: 0; } .ed-status:empty { position: absolute; } }
+@media (max-width: 380px) { .ed-actions .btn { padding-inline: 9px; font-size: 13.5px; gap: 5px; } }
+@media (max-width: 340px) { .ed-actions .btn .ico { display: none; } }
 .btn.run { background: #fff; color: #1D1D1F; min-width: 98px; }
 .btn.run .ico { color: #1D9A4F; }
 .btn.run:hover { filter: brightness(.94); }
@@ -478,6 +481,17 @@ main:focus, main:focus-visible { outline: none; }
 .turtle-stage, .frame-wrap { border-radius: 12px; overflow: hidden; background: #fff; }
 .turtle-stage svg { width: 100%; height: auto; max-height: 440px; }
 .preview-frame { width: 100%; height: 140px; border: 0; display: block; background: #fff; }
+.frame-bar { display: flex; align-items: center; gap: 6px; padding: 6px 8px 0; background: #DADCE2; color: #2A2D36; font-size: .8rem; }
+.frame-tab { display: flex; align-items: center; gap: 6px; min-width: 0; margin-right: auto; padding: 6px 12px; border-radius: 9px 9px 0 0; background: #fff; }
+.frame-tab b { font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.frame-tab img, .frame-tab .ico { width: 16px; height: 16px; flex: none; }
+.frame-btn { display: inline-flex; align-items: center; gap: 5px; min-height: 32px; padding: 4px 10px; margin-bottom: 4px; border: 0; border-radius: 8px; background: rgba(255, 255, 255, .7); color: inherit; font: 600 .78rem/1 var(--body); cursor: pointer; }
+.frame-btn .ico { width: 16px; height: 16px; }
+.frame-btn:focus-visible { outline: 3px solid #0A66FF; outline-offset: 1px; }
+.goal .frame-wrap { min-height: 320px; border: 1px solid var(--line); box-shadow: var(--shadow-2); }
+.frame-wrap.is-full { position: fixed; inset: 0; z-index: 200; border-radius: 0; display: flex; flex-direction: column; }
+.frame-wrap.is-full .preview-frame { flex: 1; height: auto !important; }
+.has-full { overflow: hidden; }
 .offscreen-host { position: absolute; width: 1px; height: 1px; overflow: hidden; opacity: 0; pointer-events: none; }
 .preview-frame.offscreen { height: 1px; }
 .sql-result { display: grid; gap: 6px; }

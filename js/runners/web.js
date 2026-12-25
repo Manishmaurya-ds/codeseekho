@@ -1,9 +1,11 @@
 // Runs HTML, CSS and JavaScript in a sandboxed iframe and brings console output back to the page.
 import { guardLoops } from './loop-guard.js';
+import { checkLibrary } from './html-checks.js';
+import { getLang } from '../i18n.js';
 
 let seq = 0;
 
-const BRIDGE = (id) => `<script>(function(){
+const BRIDGE = (id) => `<script data-cs>(function(){
 var ID=${id};
 function fmt(v,d){d=d||0;try{if(v===null)return 'null';if(v===undefined)return 'undefined';
 if(typeof v==='string')return d?JSON.stringify(v):v;if(typeof v==='function')return '[Function'+(v.name?': '+v.name:'')+']';
@@ -41,10 +43,11 @@ if((++turns&255)===0&&Date.now()-from>3000)throw new Error('Stopped: the loop in
 window.onerror=function(msg,src,line,col,err){if(sent>5000)return true;send('error',[(err&&err.name?err.name+': '+err.message:msg)+(line?' (line '+line+')':'')]);return true};
 window.addEventListener('unhandledrejection',function(e){send('error',['Uncaught (in promise) '+fmt(e.reason)])});
 function size(){parent.postMessage({__cs:ID,height:Math.max(document.documentElement.scrollHeight,document.body?document.body.scrollHeight:0)},'*')}
-window.addEventListener('load',function(){size();if(window.ResizeObserver&&document.body)new ResizeObserver(size).observe(document.body);setTimeout(function(){parent.postMessage({__cs:ID,loaded:true},'*')},60)});
+window.addEventListener('message',function(e){if(e.source===parent&&e.data&&e.data.__cs==='print')window.print()});
+window.addEventListener('load',function(){size();var ic=document.querySelector('link[rel~="icon"]');parent.postMessage({__cs:ID,title:document.title,icon:ic?ic.href:''},'*');if(window.ResizeObserver&&document.body)new ResizeObserver(size).observe(document.body);setTimeout(function(){parent.postMessage({__cs:ID,loaded:true},'*')},60)});
 })();<\/script>`;
 
-const BASE_STYLE = '<style>html{font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;line-height:1.5;color:#1f2330;background:#fff}body{margin:12px}</style>';
+const BASE_STYLE = '<style data-cs>html{font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;line-height:1.5;color:#1f2330;background:#fff}body{margin:12px}</style>';
 
 /** Build the document for a block. lang: html | css | js. `html` is extra markup for CSS/JS examples. */
 export function buildDoc(lang, code, html = '') {
@@ -57,27 +60,36 @@ export function buildDoc(lang, code, html = '') {
   }
   const safe = code.replace(/(<script\b(?![^>]*\bsrc\s*=)(?![^>]*\btype\s*=\s*["']?(?!module|text\/javascript))[^>]*>)([\s\S]*?)(?=<\/script>)/gi,
     (all, tag, js, at) => tag + guardLoops(js, code.slice(0, at + tag.length).split('\n').length - 1));
-  return { doc: /<html|<head|<body/i.test(code) ? safe : `${BASE_STYLE}${safe}`, offset: 0 };
+  return { doc: /<(?:html|head|body)[\s>]/i.test(code) ? safe : `${BASE_STYLE}${safe}`, offset: 0 };
 }
 
 /**
  * Render into `host` (a container element). Returns a promise resolving with { logs, testOk } once the page has
  * loaded (and, for tests, once the check has reported). `onLog(level, text)` streams console output.
  */
-export function runWeb({ lang, code, html = '', test = null, showFrame = true, host, onLog, onClear, settle = 0 }) {
+export function runWeb({ lang, code, html = '', test = null, showFrame = true, host, onLog, onClear, onTitle, settle = 0 }) {
   const id = ++seq;
   const { doc, offset: above } = buildDoc(lang, code, html);
-  const offset = above + BRIDGE(id).split('\n').length - 1; // lines before the learner's first line
-  const testScript = test
-    ? `<script>window.addEventListener('load',function(){setTimeout(function(){var ok=false,err=null;try{ok=!!(function(){${test}\n})()}catch(e){err=String(e)}parent.postMessage({__cs:${id},test:ok,err:err},'*')},120)});<\/script>`
+  const lib = test && /\b(?:same|css|ck)\(/.test(test) ? checkLibrary(code, getLang() === 'hi') : '';
+  // The preview may still be below the screen while it is checked. Observers then hear nothing, so tell them once
+  // what is visible inside the preview itself.
+  const seen = test && lang === 'html' && code.includes('IntersectionObserver')
+    ? `var IO=window.IntersectionObserver;window.IntersectionObserver=class extends IO{constructor(f,o){super(f,o);this.__f=f}observe(t){super.observe(t);var me=this;setTimeout(function(){var r=t.getBoundingClientRect();if(r.top<innerHeight&&r.bottom>=0)me.__f([{target:t,isIntersecting:true,intersectionRatio:1,boundingClientRect:r,intersectionRect:r,rootBounds:null,time:performance.now()}],me)},0)}};`
     : '';
-  // Keep <!DOCTYPE html> first, or the page would drop into quirks mode.
+  const testScript = test
+    ? `<script data-cs>${seen}window.addEventListener('load',function(){setTimeout(function(){var ok=false,err=null,say=null;try{${lib}ok=!!(function(){${test}\n})()}catch(e){if(e&&e.say)say=e.say;else err=String(e)}parent.postMessage({__cs:${id},test:ok,err:err,say:say},'*')},120)});<\/script>`
+    : '';
+  // Our scripts go first, so that an unclosed comment or quote in the page can't swallow them.
+  // Keep <!DOCTYPE html> before them, or the page would drop into quirks mode.
+  const ours = BRIDGE(id) + testScript;
+  const offset = above + ours.split('\n').length - 1; // lines before the learner's first line
   const dt = doc.match(/^\s*<!doctype[^>]*>/i);
-  const full = dt ? dt[0] + BRIDGE(id) + doc.slice(dt[0].length) + testScript : BRIDGE(id) + doc + testScript;
+  const full = dt ? dt[0] + ours + doc.slice(dt[0].length) : ours + doc;
   const frame = document.createElement('iframe');
   frame.className = 'preview-frame';
   frame.title = 'Result';
-  frame.setAttribute('sandbox', 'allow-scripts allow-modals allow-forms allow-popups');
+  frame.setAttribute('sandbox', 'allow-scripts allow-modals allow-forms allow-popups allow-downloads');
+  frame.allow = 'camera; microphone; display-capture; fullscreen; autoplay; clipboard-write; web-share; picture-in-picture; screen-wake-lock';
   frame.srcdoc = full;
   if (!showFrame) frame.classList.add('offscreen');
   host.replaceChildren(frame);
@@ -86,6 +98,7 @@ export function runWeb({ lang, code, html = '', test = null, showFrame = true, h
     let loaded = false;
     let testOk = test ? null : undefined;
     let testErr = null;
+    let testSay = null;
     let lastLog = Date.now();
     let done = false;
     const started = Date.now();
@@ -95,7 +108,7 @@ export function runWeb({ lang, code, html = '', test = null, showFrame = true, h
       const quiet = Date.now() - lastLog;
       if (settle && quiet < settle && Date.now() - started < 5000) { setTimeout(finish, settle - quiet + 5); return; }
       done = true;
-      setTimeout(() => resolve({ logs, testOk, testErr }), 30);
+      setTimeout(() => resolve({ logs, testOk, testErr, testSay }), 30);
     };
     const onMsg = (e) => {
       const m = e.data;
@@ -110,7 +123,8 @@ export function runWeb({ lang, code, html = '', test = null, showFrame = true, h
       }
       if (m.height && showFrame) frame.style.height = `${Math.min(Math.max(m.height + 4, 90), 640)}px`;
       if (m.loaded) { loaded = true; finish(); }
-      if ('test' in m) { testOk = m.test; testErr = m.err; finish(); }
+      if ('title' in m) onTitle?.(m.title, m.icon, frame);
+      if ('test' in m) { testOk = m.test; testErr = m.err; testSay = m.say; finish(); }
     };
     window.addEventListener('message', onMsg);
     // Pages that never finish loading (endless loop) still resolve, so the Run button comes back.

@@ -194,6 +194,12 @@ export function createEditor(opts) {
         } else celebrate(store.countRun());
         const printed = $('.term-body', outBox)?.textContent ?? '';
         if (!res.error && !printed && !res.images?.length && !res.turtle) out.write(t('noOutput'), 'muted');
+        // A program that prints a web page: show the page as well.
+        if (!res.error && /^\s*<(!doctype|html|head|body|header|main|section|article|div|h1|table|ul|ol|form|svg|style)\b/i.test(printed)) {
+          const page = h('<div class="frame-wrap"></div>');
+          outBox.append(page);
+          runWeb({ lang: 'html', code: printed, host: page, onTitle: (title, tabIcon, frame) => browserBar(page, frame, title, tabIcon, printed) });
+        }
         if (withCheck) {
           if (check.expect != null) verdict = !res.error && norm(printed) === norm(check.expect);
           else if (check.test) {
@@ -216,12 +222,13 @@ export function createEditor(opts) {
           lang, code, html: opts.html || '', test: withCheck ? check.test || null : null, showFrame, host, settle: withCheck ? 350 : 0,
           onLog: (level, text) => { logs.push(text); out.write(`${text}\n`, level === 'error' ? 'err' : level === 'warn' ? 'warn' : ''); },
           onClear: () => { if (term) $('.term-body', term).replaceChildren(); },
+          onTitle: showFrame && lang === 'html' ? (title, tabIcon, frame) => browserBar(host, frame, title, tabIcon, code) : null,
         });
         if (lang === 'js' && !showFrame && !res.logs.length) out.write(t('noOutput'), 'muted');
         celebrate(store.countRun());
         if (withCheck) {
           if (check.expect != null) verdict = norm(res.logs.filter((l) => l.level !== 'error').map((l) => l.text).join('\n')) === norm(check.expect);
-          else if (check.test) verdict = !!res.testOk;
+          else if (check.test) { verdict = !!res.testOk; if (!verdict && res.testSay) note = res.testSay; }
           else verdict = true;
         }
       }
@@ -311,6 +318,53 @@ function addTablePanel(root, src, open) {
   box.addEventListener('toggle', () => { if (box.open) load(); });
   if (open) load();
   $('.ed-head', root).after(box);
+}
+
+/** A small browser tab above an HTML preview: page title, icon, full page, print. */
+function browserBar(host, frame, title, tabIcon, code) {
+  const canPrint = /@page|@media[^{]*\bprint\b|\.print\(/.test(code);
+  const needsTab = /getUserMedia|getDisplayMedia/.test(code); // browsers give no camera to a preview frame
+  $('.frame-bar', host)?.remove();
+  const bar = h(`<div class="frame-bar"><span class="frame-tab">${/^(data:image|https:)/.test(tabIcon) ? `<img src="${esc(tabIcon)}" alt="">` : icon('brand-html5')}<b>${esc(title || (/<(?:html|head)[\s>]/i.test(code) ? t('untitled') : t('preview')))}</b></span>
+    ${canPrint ? `<button type="button" class="frame-btn print">${icon('printer')}<span>${t('printPdf')}</span></button>` : ''}
+    ${needsTab ? `<button type="button" class="frame-btn tab">${icon('external-link')}<span>${t('newTab')}</span></button>` : ''}
+    <button type="button" class="frame-btn full" aria-label="${t('fullPage')}" title="${t('fullPage')}">${icon('maximize')}</button></div>`);
+  const inTab = () => {
+    const base = `<base href="${location.href.split('#')[0]}">`;
+    window.open(URL.createObjectURL(new Blob([code.replace(/<head(?:\s[^>]*)?>/i.test(code) ? /<head(?:\s[^>]*)?>/i : /^(?:\s*<!doctype[^>]*>)?/i, (m) => m + base)], { type: 'text/html;charset=utf-8' })), '_blank');
+  };
+  $('.tab', bar)?.addEventListener('click', inTab);
+  $('.print', bar)?.addEventListener('click', () => {
+    // iPhones print the outer page instead of the frame, so they get the page in a tab of its own.
+    if (/iP(hone|ad|od)|Macintosh.*Mobile/.test(navigator.userAgent)) inTab();
+    else frame.contentWindow.postMessage({ __cs: 'print' }, '*');
+  });
+  $('.full', bar).addEventListener('click', () => {
+    const on = host.classList.toggle('is-full');
+    document.documentElement.classList.toggle('has-full', on);
+    $('.full', bar).innerHTML = icon(on ? 'x' : 'maximize');
+  });
+  host.prepend(bar);
+}
+
+/** Shows a finished HTML page (the goal of a project) while the visitor is near it; far away it is taken out again. */
+export function showResult(code) {
+  const host = h('<div class="frame-wrap"></div>');
+  let on = false;
+  const near = new IntersectionObserver((list) => {
+    if (on || !list.at(-1).isIntersecting) return;
+    on = true;
+    runWeb({ lang: 'html', code, host, onTitle: (title, tabIcon, frame) => { browserBar(host, frame, title, tabIcon, code); host.style.minHeight = ''; } });
+  }, { rootMargin: '400px' });
+  const far = new IntersectionObserver((list) => {
+    if (!on || list.at(-1).isIntersecting || host.classList.contains('is-full')) return;
+    on = false;
+    host.style.minHeight = `${host.offsetHeight}px`;
+    host.replaceChildren();
+  }, { rootMargin: '2500px' });
+  near.observe(host);
+  far.observe(host);
+  return host;
 }
 
 export function celebrate(badges = [], xp = 0, anchor = null) {

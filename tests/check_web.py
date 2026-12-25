@@ -13,12 +13,12 @@ JS = """async (b) => {
   const go = async (code) => {
     const host = document.createElement('div'); document.body.append(host);
     const showFrame = b.lang !== 'js' || !!b.html;
-    const r = await runWeb({ lang: b.lang, code, html: b.html, test: b.kind === 'exercise' ? b.test : null, showFrame, host, settle: b.kind === 'exercise' ? 350 : 0 });
+    const r = await runWeb({ lang: b.lang, code, html: b.html, test: b.kind === 'exercise' ? b.test : null, showFrame, host, settle: b.kind === 'exercise' && b.lang !== 'html' ? 350 : 0 });
     host.remove();
     const errs = r.logs.filter((l) => l.level === 'error' && !l.text.startsWith('Assertion failed')).map((l) => l.text);
     let pass = null;
     if (b.kind === 'exercise') pass = b.expect != null ? norm(r.logs.filter((l) => l.level !== 'error').map((l) => l.text).join('\\n')) === norm(b.expect) : !!r.testOk;
-    return { errs, pass, logs: r.logs.map((l) => l.text), testErr: r.testErr };
+    return { errs, pass, logs: r.logs.map((l) => l.text), testErr: r.testErr || r.testSay, say: r.testSay };
   };
   const sol = await go(b.code);
   const starter = b.kind === 'exercise' ? await go(b.starter) : null;
@@ -26,19 +26,33 @@ JS = """async (b) => {
 }"""
 fails = 0
 with sync_playwright() as p:
-    br = p.chromium.launch(executable_path='/usr/bin/google-chrome', args=['--no-sandbox'])
+    br = p.chromium.launch(executable_path='/usr/bin/google-chrome', args=['--no-sandbox','--disable-features=IsolateSandboxedIframes'])
     page = br.new_page()
+    # Libraries that lessons load from the internet: CDN=/folder/with/node_modules serves them from the disk
+    if os.environ.get('CDN'):
+        import re
+        def local(route):
+            m = re.match(r'https://cdn\.jsdelivr\.net/npm/((?:@[^/]+/)?[^@/]+)@[^/]+/(.+)', route.request.url)
+            f = m and os.path.join(os.environ['CDN'], 'node_modules', m[1], m[2])
+            route.fulfill(path=f, content_type='text/javascript') if f and os.path.exists(f) else route.abort()
+        page.route('https://cdn.jsdelivr.net/**', local)
     page.goto(BASE + '/tests/fakes/blank.html')
-    for b in blocks:
-        where = f"{b['course']}/{b['lesson']}#{b['i']} {b['kind']}"
-        r = page.evaluate(JS, b)
-        if r['sol']['errs']:
-            fails += 1; print('ERRORS', where, r['sol']['errs'])
-        if b['kind'] == 'exercise':
-            if not r['sol']['pass']:
-                fails += 1; print('SOLUTION FAILS', where, r['sol']['logs'], r['sol']['testErr'])
-            if r['starter']['pass']:
-                fails += 1; print('STARTER PASSES', where)
+    N = int(os.environ.get('TABS', '8'))  # pages checked at the same time
+    html = [b for b in blocks if b['lang'] == 'html']; rest = [b for b in blocks if b['lang'] != 'html']
+    groups = [html[i:i + N] for i in range(0, len(html), N)] + [[b] for b in rest]
+    ALL = '(list) => Promise.all(list.map(' + JS + '))'
+    for g in groups:
+        for b, r in zip(g, page.evaluate(ALL, g)):
+            where = f"{b['course']}/{b['lesson']}#{b['i']} {b['kind']}"
+            if r['sol']['errs']:
+                fails += 1; print('ERRORS', where, r['sol']['errs'])
+            if b['kind'] == 'exercise':
+                if not r['sol']['pass']:
+                    fails += 1; print('SOLUTION FAILS', where, r['sol']['logs'], r['sol']['testErr'])
+                if r['starter']['pass']:
+                    fails += 1; print('STARTER PASSES', where)
+                if os.environ.get('SAY'):
+                    print(where, '|', r['starter']['say'])
     br.close()
 print(f'{len(blocks)} web blocks checked, {fails} problems')
 sys.exit(1 if fails else 0)

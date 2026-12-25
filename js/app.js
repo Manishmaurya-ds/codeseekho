@@ -1,5 +1,5 @@
 import { COURSES, getCourse, findLesson, loadLesson } from './courses/index.js';
-import { createEditor, celebrate } from './editor.js';
+import { createEditor, celebrate, showResult } from './editor.js';
 import { icon } from './icons.js';
 import { getLang, setLang, onLang, t, tr } from './i18n.js';
 import { md } from './md.js';
@@ -214,6 +214,12 @@ function renderBlock(b, lesson, ctx = { ex: 0, example: 0, q: 0, subs: [] }) {
   if (b.tip || b.warn) {
     const v = b.tip || b.warn;
     return h(`<aside class="callout ${b.warn ? 'warn' : 'tip'}">${icon(b.warn ? 'alert-triangle' : 'bulb')}<div>${md(tr(v))}</div></aside>`);
+  }
+  if (b.result !== undefined) {
+    const { solution } = lesson.blocks.filter((y) => y.exercise)[b.result].exercise;
+    const card = h(`<section class="example goal"><p class="ex-title"><span class="ex-n">${t('goal')}</span><span>${b.text ? esc(tr(b.text)) : t('goalText')}</span></p></section>`);
+    card.append(showResult(solution));
+    return card;
   }
   if (b.code !== undefined) {
     const lang = b.lang || c.runner;
