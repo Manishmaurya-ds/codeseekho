@@ -101,7 +101,7 @@ Ye pages try karne ke liye **preview ke upar "Naya tab" dabao**: browser ek page
   end.onclick = () => recorder.stop();
 </script>`, run: false },
     { warn: { en: 'Show clearly when camera or microphone are on, and switch them off when they are not needed. Never record people without asking.', hi: 'Saaf dikhao ki camera ya microphone chalu hai, aur zaroorat na ho to band karo. Bina poochhe kisi ko record mat karo.' } },
-    { quiz: [{ q: { en: '? The camera light stays on after the photo. What is missing?', hi: 'Photo ke baad bhi camera ki light jal rahi hai. Kya chhoota?' }, options: ['`video.pause()`', '`video.srcObject = stream`', '`stream.getTracks().forEach((t) => t.stop())`', '`canvas.toDataURL()`'], answer: 2, why: { en: 'Only stopping the tracks gives the camera back.', hi: 'Sirf tracks band karne se camera chhoot-ta hai.' } }] },
+    { quiz: [{ q: { en: 'The camera light stays on after the photo. What is missing?', hi: 'Photo ke baad bhi camera ki light jal rahi hai. Kya chhoota?' }, options: ['`video.pause()`', '`video.srcObject = stream`', '`stream.getTracks().forEach((t) => t.stop())`', '`canvas.toDataURL()`'], answer: 2, why: { en: 'Only stopping the tracks gives the camera back.', hi: 'Sirf tracks band karne se camera chhoot-ta hai.' } }] },
     { exercise: { task: { en: 'Show the camera: a click on `on` asks for video only and shows the stream in `v`.', hi: 'Camera dikhao: `on` par click sirf video maange aur stream `v` mein dikhaye.' }, starter: `<button id="on">Camera on</button>
 <video id="v" autoplay playsinline></video>
 <script>

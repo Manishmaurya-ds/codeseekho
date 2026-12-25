@@ -47,7 +47,7 @@ export default {
 3. The dashed line shows where to cut.`, hi: `1. 90mm ke do columns aur 55mm ki rows: A4 par das cards.
 2. Sirf ek card likho. \`repeat(10)\` das banata hai.
 3. Dashed line batati hai kahan kaatna hai.` } },
-    { quiz: [{ q: { en: '? Why write the card sizes in `mm`?', hi: 'Card size `mm` mein kyun?' }, options: [{ en: 'It looks better on phones', hi: 'Phone par achha lagta hai' }, { en: 'The card has this size on real paper', hi: 'Asli kaagaz par card itna hi hota hai' }, { en: 'Pixels are not allowed', hi: 'Pixel mana hai' }, { en: 'It is shorter', hi: 'Chhota hai' }], answer: 1, why: { en: 'Print with the scale 100%, otherwise the browser makes it smaller.', hi: '100% scale par print karo, warna browser chhota kar deta hai.' } }] },
+    { quiz: [{ q: { en: 'Why write the card sizes in `mm`?', hi: 'Card size `mm` mein kyun?' }, options: [{ en: 'It looks better on phones', hi: 'Phone par achha lagta hai' }, { en: 'The card has this size on real paper', hi: 'Asli kaagaz par card itna hi hota hai' }, { en: 'Pixels are not allowed', hi: 'Pixel mana hai' }, { en: 'It is shorter', hi: 'Chhota hai' }], answer: 1, why: { en: 'Print with the scale 100%, otherwise the browser makes it smaller.', hi: '100% scale par print karo, warna browser chhota kar deta hai.' } }] },
     { exercise: { task: { en: 'Give `.card` the size of a visiting card: 90mm × 55mm, 6mm of padding with `border-box`, a dashed cutting line `0.2mm dashed gray`.', hi: '`.card` ko visiting card size do: 90mm × 55mm, `border-box` ke saath 6mm padding, kaatne ki line `0.2mm dashed gray`.' }, starter: `<style>
 
 </style>

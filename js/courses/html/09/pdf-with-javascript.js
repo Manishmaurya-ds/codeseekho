@@ -75,7 +75,7 @@ Tareeka:
   show();
 </script>` },
     { how: { en: 'Whatever you type appears in the letter at once. The form is not part of the PDF. With this idea you can build generators for letters, bills, admit cards and cards.', hi: 'Jo likhoge turant chitthi mein aata hai. Form PDF ka hissa nahi. Isi idea se letter, bill, admit card aur cards ke generator ban sakte hain.' } },
-    { quiz: [{ q: { en: `? What does \`list.map(card).join('')\` do?`, hi: `\`list.map(card).join('')\` kya karta hai?` }, options: [{ en: 'Sorts the list', hi: 'List sort' }, { en: 'Makes one text of HTML from all entries', hi: 'Saari entries se ek HTML text' }, { en: 'Prints the list', hi: 'List print' }, { en: 'Counts it', hi: 'Ginta hai' }], answer: 1, why: { en: '`card` is called once for each entry.', hi: '`card` har entry ke liye ek baar chalta hai.' } }] },
+    { quiz: [{ q: { en: `What does \`list.map(card).join('')\` do?`, hi: `\`list.map(card).join('')\` kya karta hai?` }, options: [{ en: 'Sorts the list', hi: 'List sort' }, { en: 'Makes one text of HTML from all entries', hi: 'Saari entries se ek HTML text' }, { en: 'Prints the list', hi: 'List print' }, { en: 'Counts it', hi: 'Ginta hai' }], answer: 1, why: { en: '`card` is called once for each entry.', hi: '`card` har entry ke liye ek baar chalta hai.' } }] },
     { exercise: { task: { en: 'Make one paragraph for each name in the list, inside `out`.', hi: 'List ke har naam ka ek paragraph banao, `out` ke andar.' }, starter: `<div id="out"></div>
 <script>
   const names = ['Ila', 'Omar', 'Ria'];

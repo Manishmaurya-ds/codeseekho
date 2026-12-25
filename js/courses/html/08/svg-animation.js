@@ -27,7 +27,7 @@ export default {
 3. The line draws itself: a dash as long as the whole line is moved out of view and back.`, hi: `1. Dil \`currentColor\` use karta hai: text ke saath safed ho jaata hai.
 2. \`rotate(-90 50 50)\` se ring upar se shuru hota hai.
 3. Line khud banti hai: poori line jitna dash nazar se bahar aur wapas.` } },
-    { quiz: [{ q: { en: '? What does `stroke="currentColor"` mean?', hi: '`stroke="currentColor"` ka matlab?' }, options: [{ en: 'Black', hi: 'Kaala' }, { en: 'The text colour of the surrounding element', hi: 'Aas-paas ke element ka text rang' }, { en: 'The last colour', hi: 'Aakhri rang' }, { en: 'See-through', hi: 'Aar-paar' }], answer: 1, why: { en: 'So one icon fits every button.', hi: 'Isliye ek icon har button mein jachta hai.' } }] },
+    { quiz: [{ q: { en: 'What does `stroke="currentColor"` mean?', hi: '`stroke="currentColor"` ka matlab?' }, options: [{ en: 'Black', hi: 'Kaala' }, { en: 'The text colour of the surrounding element', hi: 'Aas-paas ke element ka text rang' }, { en: 'The last colour', hi: 'Aakhri rang' }, { en: 'See-through', hi: 'Aar-paar' }], answer: 1, why: { en: 'So one icon fits every button.', hi: 'Isliye ek icon har button mein jachta hai.' } }] },
     { exercise: { task: { en: 'Colour the star `gold`, and `orangered` when the mouse is on it. Use CSS for `.star`.', hi: 'Taara `gold` karo, mouse aane par `orangered`. `.star` ke liye CSS.' }, starter: `<style>
 
 </style>

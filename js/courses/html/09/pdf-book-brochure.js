@@ -69,7 +69,7 @@ export default {
 2. Agle mahine ka din 0 is mahine ka aakhri din hai. Isliye \`getDate()\` dinon ki ginti.
 3. Pehle khaali dabbe, phir din. Baaki 7 column ka grid karta hai.
 4. \`month\` ko 2, 3 … karo, poora saal taiyaar.` } },
-    { quiz: [{ q: { en: '? Why does the last page get `break-after: auto`?', hi: 'Aakhri page ko `break-after: auto` kyun?' }, options: [{ en: 'It is shorter', hi: 'Woh chhota hai' }, { en: 'Otherwise an empty page follows', hi: 'Warna khaali page aata hai' }, { en: 'For the page number', hi: 'Page number ke liye' }, { en: 'For the colour', hi: 'Rang ke liye' }], answer: 1, why: { en: 'The break would open one more sheet.', hi: 'Break ek aur sheet kholta.' } }] },
+    { quiz: [{ q: { en: 'Why does the last page get `break-after: auto`?', hi: 'Aakhri page ko `break-after: auto` kyun?' }, options: [{ en: 'It is shorter', hi: 'Woh chhota hai' }, { en: 'Otherwise an empty page follows', hi: 'Warna khaali page aata hai' }, { en: 'For the page number', hi: 'Page number ke liye' }, { en: 'For the colour', hi: 'Rang ke liye' }], answer: 1, why: { en: 'The break would open one more sheet.', hi: 'Break ek aur sheet kholta.' } }] },
     { exercise: { task: { en: 'Two pages side by side in meaning: write the CSS so that each `.page` is a sheet of A5 (148 × 209.8 mm), ends with a break, and the last (`.page:last-of-type`) does not.', hi: 'CSS likho: har `.page` A5 sheet (148 × 209.8 mm), break par khatam, aur aakhri (`.page:last-of-type`) nahi.' }, starter: `<style>
   @page { size: A5; margin: 0; }
 </style>

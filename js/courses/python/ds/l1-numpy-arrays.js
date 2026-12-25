@@ -78,7 +78,7 @@ loop_time = time.perf_counter() - start
 
 start = time.perf_counter()
 squares_np = arr * arr
-numpy_time = time.perf_counter() - start
+numpy_time = max(time.perf_counter() - start, 0.0001)   # a browser clock may show 0
 
 print(squares[-1] == squares_np[-1], numpy_time < loop_time)
 print(f"NumPy was about {loop_time / numpy_time:.0f}x faster here")` },

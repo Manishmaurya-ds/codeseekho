@@ -154,11 +154,11 @@ names = best.named_steps["prep"].get_feature_names_out()
 weights = best.named_steps["model"].coef_
 print(sorted(((n.split("__")[1], round(float(w), 2)) for n, w in zip(names, weights)), key=lambda p: -abs(p[1]))[:4])` },
     { how: { en: `- **Feature engineering**: \`low_sleep\` (under 6 hours) captures a threshold effect a straight line on sleep hours can't.
-- **Cross-validated MAE** on the training set (lower is better) → baseline 10.64, linear 5.08, forest 5.76. Both real models halve the baseline's error; the simpler **linear** model wins, so we choose it (simpler models are also easier to explain to teachers).
+- **Cross-validated MAE** on the training set (lower is better) → baseline 10.64, linear 5.09, forest 5.76. Both real models halve the baseline's error; the simpler **linear** model wins, so we choose it (simpler models are also easier to explain to teachers).
 - **One final test** → MAE 5.05, R² 0.761: on new students the predictions are typically about 5 marks off, and the model explains about 76% of the variation. The test score matches cross-validation, a good sign that we didn't overfit.
 - **Interpretation**: the biggest standardised coefficients → [('study_hours', 8.89), ('prev_marks', 5.7), ('attendance', 4.71), ('low_sleep', -1.19)]. Because numeric features are scaled, these are comparable: one standard deviation more study time (about 2 hours a day) goes with about 9 more marks.`,
       hi: `- **Feature engineering**: \`low_sleep\` (6 ghante se kam) threshold asar pakadta hai jo neend ke ghanton par seedhi line nahi pakad sakti.
-- Training set par **cross-validated MAE** (kam behtar) → baseline 10.64, linear 5.08, forest 5.76. Dono asli models baseline ki galti aadhi karte hain; saral **linear** model jeetta hai, isliye wahi chunte hain (saral models teachers ko samjhaana bhi aasaan).
+- Training set par **cross-validated MAE** (kam behtar) → baseline 10.64, linear 5.09, forest 5.76. Dono asli models baseline ki galti aadhi karte hain; saral **linear** model jeetta hai, isliye wahi chunte hain (saral models teachers ko samjhaana bhi aasaan).
 - **Ek aakhri test** → MAE 5.05, R² 0.761: naye students par predictions aam taur par lagbhag 5 marks door, aur model lagbhag 76% badlaav samjhaata hai. Test score cross-validation se milta hai, achha sanket ki overfit nahi hua.
 - **Samajh**: sabse bade standardised coefficients → [('study_hours', 8.89), ('prev_marks', 5.7), ('attendance', 4.71), ('low_sleep', -1.19)]. Numeric features scaled hain, isliye ye tulna laayak hain: ek standard deviation zyada padhai (roz lagbhag 2 ghante) ke saath lagbhag 9 marks zyada.` } },
     { en: `**Step 8: the report** (what you'd actually send to the school):

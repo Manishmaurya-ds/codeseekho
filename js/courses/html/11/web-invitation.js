@@ -81,7 +81,7 @@ export default {
 3. \`textContent\` keeps it safe: nobody can smuggle code in through the address.`, hi: `1. Asli website par link \`diwali.html?from=Sana\` bhejo, card "from Sana" bolega.
 2. \`URLSearchParams\` \`?\` ke baad ka hissa padhta hai.
 3. \`textContent\` surakshit rakhta hai: address se code andar nahi aa sakta.` } },
-    { quiz: [{ q: { en: '? How do the lines of the invitation appear one after the other?', hi: 'Invitation ki lines ek ke baad ek kaise aati hain?' }, options: [{ en: 'Different animations', hi: 'Alag animations' }, { en: 'The same animation with different `animation-delay`', hi: 'Same animation, alag `animation-delay`' }, { en: 'With JavaScript', hi: 'JavaScript se' }, { en: 'With tables', hi: 'Tables se' }], answer: 1, why: { en: 'One `@keyframes` is enough.', hi: 'Ek `@keyframes` kaafi hai.' } }] },
+    { quiz: [{ q: { en: 'How do the lines of the invitation appear one after the other?', hi: 'Invitation ki lines ek ke baad ek kaise aati hain?' }, options: [{ en: 'Different animations', hi: 'Alag animations' }, { en: 'The same animation with different `animation-delay`', hi: 'Same animation, alag `animation-delay`' }, { en: 'With JavaScript', hi: 'JavaScript se' }, { en: 'With tables', hi: 'Tables se' }], answer: 1, why: { en: 'One `@keyframes` is enough.', hi: 'Ek `@keyframes` kaafi hai.' } }] },
     { exercise: { task: { en: 'Give the card its arch: `.card` has the `border-radius` `160px 160px 14px 14px`, a border `1px solid gold` and centred text.', hi: 'Card ko mehraab do: `.card` `border-radius` `160px 160px 14px 14px`, border `1px solid gold`, text beech.' }, starter: `<style>
   body { background: maroon; color: gold; }
   .card { width: 300px; padding: 40px; }

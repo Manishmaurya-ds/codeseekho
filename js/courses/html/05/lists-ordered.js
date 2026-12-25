@@ -39,7 +39,7 @@ export default {
 3. \`type="a"\` uses small letters, \`start="3"\` begins with the third letter.`, hi: `1. Pehli list 1, 2, 3 ginti hai.
 2. \`reversed\` se 3, 2, 1. Code mein items ka order nahi badalta.
 3. \`type="a"\` chhote akshar, \`start="3"\` teesre akshar se shuru.` } },
-    { quiz: [{ q: { en: '? Which list fits a recipe?', hi: 'Recipe ke liye kaunsi list?' }, options: ['`<ul>`', '`<ol>`', '`<dl>`', '`<list>`'], answer: 1, why: { en: 'The steps have an order.', hi: 'Steps ka order hota hai.' } }, { q: { en: '? What does `<ol start="4">` with two items show?', hi: 'Do items wali `<ol start="4">` kya dikhati hai?' }, options: ['1, 2', '4, 4', '4, 5', '0, 4'], answer: 2, why: { en: 'It begins at 4 and goes on.', hi: '4 se shuru karke aage ginta hai.' } }] },
+    { quiz: [{ q: { en: 'Which list fits a recipe?', hi: 'Recipe ke liye kaunsi list?' }, options: ['`<ul>`', '`<ol>`', '`<dl>`', '`<list>`'], answer: 1, why: { en: 'The steps have an order.', hi: 'Steps ka order hota hai.' } }, { q: { en: 'What does `<ol start="4">` with two items show?', hi: 'Do items wali `<ol start="4">` kya dikhati hai?' }, options: ['1, 2', '4, 4', '4, 5', '0, 4'], answer: 2, why: { en: 'It begins at 4 and goes on.', hi: '4 se shuru karke aage ginta hai.' } }] },
     { exercise: { task: { en: 'Write the steps `Wash the rice`, `Add water`, `Cook for 15 minutes` as a numbered list.', hi: 'Steps `Wash the rice`, `Add water`, `Cook for 15 minutes` number wali list mein likho.' }, starter: `<!-- Write your HTML here -->
 `, test: 'return same("\\u003col>\\n  \\u003cli>Wash the rice\\u003c/li>\\n  \\u003cli>Add water\\u003c/li>\\n  \\u003cli>Cook for 15 minutes\\u003c/li>\\n\\u003c/ol>");', solution: `<ol>
   <li>Wash the rice</li>

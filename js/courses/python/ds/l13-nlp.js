@@ -106,14 +106,14 @@ print(names[order[:4]].tolist(), names[order[-4:]].tolist())` },
 - **The pipeline** turns raw text into TF-IDF vectors (words **and** word pairs), then logistic regression learns a weight per word: positive words push towards 1, negative towards 0.
 - **Predictions** → [1, 0, 1] with P(positive) [0.56, 0.43, 0.52]. The probabilities are close to 0.5 because 16 examples is very little data.
 - **"not good" was called positive**: the model has seen "good" in positive reviews but never "not good". This is the classic weakness of bag-of-words; more data with negations, n-grams, or embedding models fix it.
-- **The learned weights** are readable: most negative words → ['poor', 'bad', 'returned', 'it very'], most positive → ['very good', 'life', 'purchase', 'good']. Some are sensible, some are accidents of tiny data ("life" came from "battery life"). Always inspect what a text model learned.
+- **The learned weights** are readable: most negative words → ['poor', 'bad', 'returned', 'it very'], most positive → ['very good', 'battery life', 'purchase', 'good'] (another library version can order near-ties differently). Some are sensible, some are accidents of tiny data ("it very" says nothing about quality). Always inspect what a text model learned.
 
 For text, \`MultinomialNB\` (naive Bayes) is another fast, classic choice.`,
       hi: `- **\`reviews\`** 16 chhote product reviews jinka label 1 (positive) ya 0 (negative) hai. Asli projects hazaaron use karte hain.
 - **Pipeline** kachche text ko TF-IDF vectors (shabd **aur** shabdon ke jode) mein badalti hai, phir logistic regression har shabd ka weight seekhta hai: positive shabd 1 ki taraf, negative 0 ki taraf dhakelte hain.
 - **Predictions** → [1, 0, 1] aur P(positive) [0.56, 0.43, 0.52]. Probabilities 0.5 ke paas hain kyunki 16 examples bahut kam data hai.
 - **"not good" ko positive kaha**: model ne "good" positive reviews mein dekha par "not good" kabhi nahi. Ye bag-of-words ki mashhoor kamzori hai; negation wala zyada data, n-grams, ya embedding models ise theek karte hain.
-- **Seekhe weights** padhe ja sakte hain: sabse negative shabd → ['poor', 'bad', 'returned', 'it very'], sabse positive → ['very good', 'life', 'purchase', 'good']. Kuch samajhdaar, kuch chhote data ki durghatna ("life" "battery life" se aaya). Text model ne kya seekha hamesha dekho.
+- **Seekhe weights** padhe ja sakte hain: sabse negative shabd → ['poor', 'bad', 'returned', 'it very'], sabse positive → ['very good', 'battery life', 'purchase', 'good'] (library ka doosra version lagbhag barabar walon ko alag kram de sakta hai). Kuch samajhdaar, kuch chhote data ki durghatna ("it very" quality ke baare mein kuch nahi batata). Text model ne kya seekha hamesha dekho.
 
 Text ke liye \`MultinomialNB\` (naive Bayes) ek aur tez, classic chunaav hai.` } },
 

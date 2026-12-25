@@ -65,7 +65,7 @@ items = list(range(100_000))
 as_set = set(items)
 t_list = timeit.timeit(lambda: 99_999 in items, number=200)
 t_set = timeit.timeit(lambda: 99_999 in as_set, number=200)
-print(t_set < t_list, t_list / t_set > 100)
+print(t_set < t_list, t_list > 100 * t_set)
 
 start = time.perf_counter()
 total = sum(i * i for i in range(1_000_000))
