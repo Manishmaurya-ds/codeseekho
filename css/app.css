@@ -106,6 +106,8 @@ button, input, textarea, select { font: inherit; color: inherit; letter-spacing:
 .skip:focus { left: 8px; }
 .muted { color: var(--muted); }
 .ico { width: 1.2em; height: 1.2em; flex: none; }
+/* Cuts the soft colours that reach past the screen edge. Safari doesn't do it with the clip on body alone. */
+.page { overflow-x: clip; }
 main { max-width: 1120px; margin: 0 auto; padding: 22px 18px 48px; min-height: 70vh; }
 main:focus, main:focus-visible { outline: none; }
 .page-in { animation: pageIn .42s cubic-bezier(.2, .7, .2, 1); }
@@ -119,7 +121,7 @@ main:focus, main:focus-visible { outline: none; }
   border-bottom: 1px solid var(--line);
 }
 .brand { display: flex; align-items: center; gap: 9px; text-decoration: none; font: 700 1.14rem/1 var(--display); color: var(--text); letter-spacing: -.02em; }
-.logo { width: 30px; height: 30px; filter: drop-shadow(0 4px 10px rgba(122, 92, 250, .35)); }
+.logo { width: 30px; height: 30px; border-radius: 27.5%; box-shadow: 0 4px 12px rgba(122, 92, 250, .35); }
 .topnav { display: none; }
 .top-actions { margin-left: auto; display: flex; gap: 8px; align-items: center; }
 .icon-btn {
@@ -174,10 +176,9 @@ main:focus, main:focus-visible { outline: none; }
 .blobs::before {
   content: ''; position: absolute; z-index: -1; inset: -90px -30vw -60px; pointer-events: none;
   background:
-    radial-gradient(26% 36% at 28% 22%, var(--blob-1), transparent 70%),
-    radial-gradient(24% 30% at 50% 64%, var(--blob-2), transparent 70%),
-    radial-gradient(26% 38% at 74% 16%, var(--blob-3), transparent 70%);
-  filter: blur(26px);
+    radial-gradient(26% 36% at 28% 22%, color-mix(in srgb, var(--blob-1) 92%, transparent), color-mix(in srgb, var(--blob-1) 66%, transparent) 24%, color-mix(in srgb, var(--blob-1) 30%, transparent) 46%, color-mix(in srgb, var(--blob-1) 8%, transparent) 66%, transparent 84%),
+    radial-gradient(24% 30% at 50% 64%, color-mix(in srgb, var(--blob-2) 92%, transparent), color-mix(in srgb, var(--blob-2) 66%, transparent) 24%, color-mix(in srgb, var(--blob-2) 30%, transparent) 46%, color-mix(in srgb, var(--blob-2) 8%, transparent) 66%, transparent 84%),
+    radial-gradient(26% 38% at 74% 16%, color-mix(in srgb, var(--blob-3) 92%, transparent), color-mix(in srgb, var(--blob-3) 66%, transparent) 24%, color-mix(in srgb, var(--blob-3) 30%, transparent) 46%, color-mix(in srgb, var(--blob-3) 8%, transparent) 66%, transparent 84%);
 }
 .hero { display: grid; gap: 34px; padding: 40px 0 12px; }
 .hero-copy { display: grid; justify-items: start; }
@@ -196,9 +197,9 @@ main:focus, main:focus-visible { outline: none; }
 .closing.blobs::before {
   inset: -40px -30vw;
   background:
-    radial-gradient(26% 40% at 34% 60%, var(--blob-1), transparent 70%),
-    radial-gradient(24% 40% at 52% 40%, var(--blob-2), transparent 70%),
-    radial-gradient(26% 40% at 68% 62%, var(--blob-3), transparent 70%);
+    radial-gradient(26% 40% at 34% 60%, color-mix(in srgb, var(--blob-1) 92%, transparent), color-mix(in srgb, var(--blob-1) 66%, transparent) 24%, color-mix(in srgb, var(--blob-1) 30%, transparent) 46%, color-mix(in srgb, var(--blob-1) 8%, transparent) 66%, transparent 84%),
+    radial-gradient(24% 40% at 52% 40%, color-mix(in srgb, var(--blob-2) 92%, transparent), color-mix(in srgb, var(--blob-2) 66%, transparent) 24%, color-mix(in srgb, var(--blob-2) 30%, transparent) 46%, color-mix(in srgb, var(--blob-2) 8%, transparent) 66%, transparent 84%),
+    radial-gradient(26% 40% at 68% 62%, color-mix(in srgb, var(--blob-3) 92%, transparent), color-mix(in srgb, var(--blob-3) 66%, transparent) 24%, color-mix(in srgb, var(--blob-3) 30%, transparent) 46%, color-mix(in srgb, var(--blob-3) 8%, transparent) 66%, transparent 84%);
 }
 .closing h2 { font-size: clamp(2.1rem, 8.6vw, 4.2rem); line-height: 1.04; letter-spacing: -.045em; margin: 0; }
 
@@ -735,6 +736,8 @@ details.how .prose { font-size: 1rem; }
 .ed-tables-list { display: flex; flex-wrap: wrap; gap: 4px 14px; width: 100%; font: 400 .82rem/1.5 var(--mono); color: #D1D1D6; }
 .ed-tables-list b { color: #fff; font-weight: 600; }
 .ed-tables-rows { display: grid; gap: 12px; padding: 0 14px 14px; }
+.ed-page pre { margin: 0; max-height: 260px; overflow: auto; font: 400 .84rem/1.55 var(--mono); color: var(--code-text); white-space: pre; }
+.ed-page details summary { padding: 6px 0; color: #8E8E93; }
 .verdict-note { flex-basis: 100%; font-weight: 500; font-size: .9rem; opacity: .9; }
 /* while the text of a lesson is on its way */
 .lesson-wait { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; min-height: 40vh; align-content: flex-start; padding-top: 24px; color: var(--muted, #6E6E73); }

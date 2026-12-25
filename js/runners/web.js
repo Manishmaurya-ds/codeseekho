@@ -40,14 +40,15 @@ try{document.cookie}catch(e){var jar={};try{Object.defineProperty(document,'cook
 ['pushState','replaceState'].forEach(function(m){var o=history[m];history[m]=function(s,t,u){try{return o.call(history,s,t,u)}catch(e){return o.call(history,s,t)}}});
 var from=0,turns=0;window.__csLoop=function(n){if(!from){from=Date.now();turns=0;Promise.resolve().then(function(){from=0})}
 if((++turns&255)===0&&Date.now()-from>3000)throw new Error('Stopped: the loop in line '+n+' ran for 3 seconds without an end. What makes it stop?')};
-window.onerror=function(msg,src,line,col,err){if(sent>5000)return true;send('error',[(err&&err.name?err.name+': '+err.message:msg)+(line?' (line '+line+')':'')]);return true};
+window.onerror=function(msg,src,line,col,err){if(sent>5000||/ResizeObserver loop/.test(msg))return true;send('error',[(err&&err.name?err.name+': '+err.message:msg)+(line?' (line '+line+')':'')]);return true};
 window.addEventListener('unhandledrejection',function(e){send('error',['Uncaught (in promise) '+fmt(e.reason)])});
 function size(){parent.postMessage({__cs:ID,height:Math.max(document.documentElement.scrollHeight,document.body?document.body.scrollHeight:0)},'*')}
 window.addEventListener('message',function(e){if(e.source===parent&&e.data&&e.data.__cs==='print')window.print()});
-window.addEventListener('load',function(){size();var ic=document.querySelector('link[rel~="icon"]');parent.postMessage({__cs:ID,title:document.title,icon:ic?ic.href:''},'*');if(window.ResizeObserver&&document.body)new ResizeObserver(size).observe(document.body);setTimeout(function(){parent.postMessage({__cs:ID,loaded:true},'*')},60)});
+window.addEventListener('load',function(){size();var ic=document.querySelector('link[rel~="icon"]');parent.postMessage({__cs:ID,title:document.title,icon:ic?ic.href:''},'*');if(window.ResizeObserver&&document.body)new ResizeObserver(function(){requestAnimationFrame(size)}).observe(document.body);setTimeout(function(){parent.postMessage({__cs:ID,loaded:true},'*')},60)});
 })();<\/script>`;
 
-const BASE_STYLE = '<style data-cs>html{font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;line-height:1.5;color:#1f2330;background:#fff}body{margin:12px}</style>';
+// In a layer of its own, declared first: every rule of the lesson or the learner is stronger.
+const BASE_STYLE = '<style data-cs>@layer page{html{font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;line-height:1.5;color:#1f2330;background:#fff}body{margin:12px}}</style>';
 
 /** Build the document for a block. lang: html | css | js. `html` is extra markup for CSS/JS examples. */
 export function buildDoc(lang, code, html = '') {
@@ -70,7 +71,7 @@ export function buildDoc(lang, code, html = '') {
 export function runWeb({ lang, code, html = '', test = null, showFrame = true, host, onLog, onClear, onTitle, settle = 0 }) {
   const id = ++seq;
   const { doc, offset: above } = buildDoc(lang, code, html);
-  const lib = test && /\b(?:same|css|ck)\(/.test(test) ? checkLibrary(code, getLang() === 'hi') : '';
+  const lib = test && /\b(?:same|css|ck|sheet)\(/.test(test) ? checkLibrary(code, getLang() === 'hi') : '';
   // The preview may still be below the screen while it is checked. Observers then hear nothing, so tell them once
   // what is visible inside the preview itself.
   const seen = test && lang === 'html' && code.includes('IntersectionObserver')

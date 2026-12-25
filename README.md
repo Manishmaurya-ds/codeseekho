@@ -8,7 +8,7 @@ works on phones too. No sign-up, no fees.
 
 ## What's inside
 
-- **765 lessons and 10,115 self-checking exercises** across 6 courses, from the first line of code to professional
+- **1,147 lessons and 13,143 self-checking exercises** across 6 courses, from the first line of code to professional
   level:
   - **Python (108 lessons, 1,734 exercises):** basics to decorators, OOP in depth, testing and logging, files, JSON/CSV/SQLite, asyncio,
     networking, packaging, security, plus a full **data track**: a common toolkit (NumPy, pandas, visualisation,
@@ -32,7 +32,17 @@ works on phones too. No sign-up, no fees.
     - **Project library, 514 projects:** 137 websites, 209 PDFs of 82 kinds, 61 calculators, 25 app screens, 32 parts with
       JavaScript, 30 effects and drawings, 20 Python programs. Each with the finished page, a check and an answer
     - **Master section, 560 tasks:** 28 skills, twenty times each, from "fill the gaps" to "here is an order from a customer"
-  - **CSS (36):** the cascade, Flexbox and Grid in depth, animations, transforms, architecture, interview questions
+  - **CSS (418 lessons, 3,064 coding problems, 329 quiz questions):** every property, selector, function and @-rule, step by
+    step: selectors, cascade, layers, units, variables, text, fonts, colours, the box, backgrounds, masks, filters, position,
+    Flexbox, Grid, responsive pages, container queries, animations, 3D, scroll effects, view transitions, lists, tables, forms,
+    **paper and PDF**. Then the professional part: architecture, design tokens, speed, accessibility, a bug clinic, old browsers,
+    HTML mails, CSS together with JavaScript, Python and SQL, nine premium websites and a UI kit step by step, challenges,
+    interview questions, final tests, and an A to Z register that leads from each name to its lesson
+    - **Project library, 521 projects:** 96 websites in twelve designs, 80 PDFs of 20 kinds, 60 app screens, 261 buttons,
+      loaders, photo and letter effects, patterns, menus, cards, charts, drawings, 3D things and script-free games, 24 programs
+      with JavaScript and Python. Each with the finished result, a design sheet, a check and an answer
+    - **Master section, 600 tasks:** 30 skills, twenty times each, in five levels: fill the gaps, finish it, find the mistakes,
+      from words to CSS, only from the picture
   - **JavaScript (45):** the language in depth, async code, the DOM, browser APIs, modules, patterns, performance
 - **Coding problems that check themselves:** every answer is tested on worked examples, edge cases and random inputs,
   and many also on a big input, so a slow method is noticed

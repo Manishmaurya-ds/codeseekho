@@ -2,7 +2,26 @@
 let pyodide = null;
 let ready = null;
 const HERE = new URL('.', self.location.href).href;
-const EXTRA_PACKAGES = [[/\bhashlib\b/, 'hashlib']];
+// Packages that import scanning can't spot: OpenSSL hashes (pbkdf2_hmac, scrypt), and SciPy behind other libraries.
+const EXTRA_PACKAGES = [
+  [/\b(hashlib|hmac|secrets)\b/, 'hashlib'],
+  [/\b(pagerank|hits|to_scipy_sparse_array|adjacency_matrix|laplacian_matrix|spectral_layout|kamada_kawai_layout)\s*\(|kind\s*=\s*['"](kde|density)['"]|\.plot\.(kde|density)\(|\.interpolate\(\s*['"m]/, 'scipy'],
+];
+const loadedExtra = new Set();
+
+// Passes output on exactly as it is printed, also text without a line break at the end: print(x, end=' ').
+function sink(post, type) {
+  const decoder = new TextDecoder();
+  let muted = false;
+  return {
+    write(bytes) {
+      const text = decoder.decode(bytes, { stream: true });
+      if (/^(Stack \(most recent call first\)|Fatal Python error)/.test(text)) muted = true; // a crash dump helps nobody
+      if (text && !muted) post(type, { text });
+      return bytes.length;
+    },
+  };
+}
 
 async function init(indexURL) {
   importScripts(`${indexURL}pyodide.js`);
@@ -33,8 +52,8 @@ self.onmessage = async (e) => {
   const post = (type, extra) => self.postMessage({ id: m.id, type, ...extra });
   try {
     await ready;
-    pyodide.setStdout({ batched: (s) => post('out', { text: `${s}\n` }) });
-    pyodide.setStderr({ batched: (s) => post('err', { text: `${s}\n` }) });
+    pyodide.setStdout(sink(post, 'out'));
+    pyodide.setStderr(sink(post, 'err'));
     try {
       await pyodide.loadPackagesFromImports(`${m.code}\n${m.test || ''}`, {
         messageCallback: (text) => post('status', { text }),
@@ -43,11 +62,14 @@ self.onmessage = async (e) => {
     } catch (err) {
       post('status', { text: String(err) });
     }
-    // Stdlib pieces Pyodide ships separately and that import scanning can't spot (OpenSSL hashes such as pbkdf2_hmac).
     for (const [re, pkg] of EXTRA_PACKAGES) {
-      if (re.test(m.code) || (m.test && re.test(m.test))) {
-        try { await pyodide.loadPackage(pkg, { messageCallback: () => {}, errorCallback: () => {} }); } catch { /* optional */ }
-      }
+      if (loadedExtra.has(pkg) || !(re.test(m.code) || (m.test && re.test(m.test)))) continue;
+      try {
+        await pyodide.loadPackage(pkg, { messageCallback: (text) => post('status', { text }), errorCallback: () => {} });
+        loadedExtra.add(pkg);
+        // An earlier program may have imported hashlib without OpenSSL: read it again, now with everything.
+        if (pkg === 'hashlib') pyodide.runPython('import sys, importlib\nfor _n in ("hashlib", "hmac"):\n    if _n in sys.modules: importlib.reload(sys.modules[_n])');
+      } catch { /* optional */ }
     }
     const run = pyodide.runPython('cs_runtime.run');
     const res = run(m.code, m.stdin || '', m.test || null);
@@ -56,6 +78,9 @@ self.onmessage = async (e) => {
     run.destroy();
     post('done', { result });
   } catch (err) {
-    post('done', { result: { ok: false, error: String(err && err.message ? err.message : err), images: [] } });
+    // Python itself broke down (for example: calls nested deeper than the browser's memory for calls).
+    // This worker can't go on, so python.js starts a new one for the next run.
+    const text = String(err && err.message ? err.message : err);
+    post('done', { result: { ok: false, crashed: true, tooDeep: /call stack|recursion/i.test(text), error: text, images: [] } });
   }
 };

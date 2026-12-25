@@ -17,7 +17,9 @@ os.environ.setdefault("MPLBACKEND", "AGG")
 
 import warnings  # noqa: E402
 
-warnings.filterwarnings("ignore", message=".*non-interactive.*")  # plt.show() on the image backend
+# Notes about the browser set-up, not about the learner's program: plt.show() on the image backend, pandas and pyarrow.
+warnings.filterwarnings("ignore", message=r"[\s\S]*(non-interactive|non-GUI backend)")
+warnings.filterwarnings("ignore", message=r"\s*Pyarrow will become a required dependency")
 
 FILENAME = "main.py"
 

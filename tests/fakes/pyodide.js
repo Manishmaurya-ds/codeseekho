@@ -3,7 +3,7 @@ self.loadPyodide = async () => {
   let out = () => {};
   return {
     FS: { writeFile() {} },
-    setStdout(o) { out = o.batched; },
+    setStdout(o) { out = (text) => o.write(new TextEncoder().encode(text)); },
     setStderr() {},
     async loadPackagesFromImports() {},
     async loadPackage() {},
@@ -14,9 +14,7 @@ self.loadPyodide = async () => {
         x.open('POST', '/__py', false);
         x.send(JSON.stringify({ code, stdin, test }));
         const r = JSON.parse(x.responseText);
-        const lines = r.stdout.split('\n');
-        if (lines.at(-1) === '') lines.pop();
-        lines.forEach((l) => out(l));
+        if (r.stdout) out(r.stdout);
         return { toJs: () => r.result, destroy() {} };
       };
       fn.destroy = () => {};

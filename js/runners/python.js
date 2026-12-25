@@ -24,7 +24,11 @@ function boot() {
     if (m.type === 'out') job.out.write(m.text);
     else if (m.type === 'err') job.out.write(m.text, 'err');
     else if (m.type === 'status') job.out.status(m.text);
-    else if (m.type === 'done') { pending.delete(m.id); job.resolve(m.result); }
+    else if (m.type === 'done') {
+      pending.delete(m.id);
+      if (m.result.crashed) { worker?.terminate(); worker = null; readyPromise = null; } // the next run gets a fresh Python
+      job.resolve(m.result);
+    }
   });
   worker.postMessage({ type: 'init', indexURL: CONFIG.pyodideBase });
 }

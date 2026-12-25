@@ -1,4 +1,5 @@
 // CSS course. Each example has its own small HTML page (the `html` field) that the CSS styles.
+import { cssSections } from './css/index.js';
 import { foundations, boxes } from './css-pro-1.js';
 import { text, layoutDeep } from './css-pro-2.js';
 import { effects, proCss } from './css-pro-3.js';
@@ -12,7 +13,7 @@ const course = {
   color: '#7B4FE0',
   color2: '#5B33C4',
   runner: 'css',
-  blurb: { en: 'Make pages beautiful: colours, fonts, spacing, Flexbox, Grid, phone-friendly layouts and animation.', hi: 'Pages ko sundar banao: colours, fonts, spacing, Flexbox, Grid, phone-friendly layout aur animation.' },
+  blurb: { en: 'From your first colour to a professional level: every property of CSS, 521 projects (premium websites, PDFs, app screens, effects, drawings), 600 master tasks, CSS alone and with HTML, JavaScript, Python and SQL. 3,064 coding problems.', hi: 'Pehle rang se professional level tak: CSS ki har property, 521 projects (premium websites, PDFs, app screens, effects, drawings), 600 master tasks, CSS akele aur HTML, JavaScript, Python, SQL ke saath. 3,064 coding problems.' },
   sections: [
     {
       title: { en: 'Styling basics', hi: 'Styling ki basics' },
@@ -197,8 +198,9 @@ Pehle phone ka layout banao, phir badi screens ke liye \`@media (min-width: 700p
   ],
 };
 
-// Basics first, then the deeper units, then layout.
+// The full course, then the short first version of it as revision.
 const [basics, layout] = course.sections;
-course.sections = [basics, foundations, boxes, text, layout, layoutDeep, effects, proCss];
+const again = (s) => ({ ...s, title: { en: `Revision: ${s.title.en}`, hi: `Revision: ${s.title.hi}` } });
+course.sections = [...cssSections, ...[basics, foundations, boxes, text, layout, layoutDeep, effects, proCss].map(again)];
 
 export default course;

@@ -96,7 +96,7 @@ export function renderQuiz(items, lesson, ctx) {
       q.options.forEach((o, i) => {
         const b = h(`<button type="button" class="q-opt" aria-pressed="false"><span class="q-letter">${LETTERS[i]}</span><span class="q-otext"></span></button>`);
         const text = optText(o);
-        $('.q-otext', b).innerHTML = codey && typeof o === 'string' ? `<code>${esc(text)}</code>` : esc(text);
+        $('.q-otext', b).innerHTML = text.includes('`') ? esc(text).replace(/`([^`]+)`/g, '<code>$1</code>') : codey && typeof o === 'string' ? `<code>${esc(text)}</code>` : esc(text);
         b.addEventListener('click', () => {
           if (kind === 'mcq') {
             $$('.q-opt', opts).forEach((x) => x.classList.remove('picked', 'bad'));

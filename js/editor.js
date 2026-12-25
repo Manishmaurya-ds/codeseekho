@@ -73,6 +73,7 @@ export function createEditor(opts) {
   if (stdinTa && opts.stdin) stdinTa.value = opts.stdin;
   ta.value = saved ?? original;
 
+  if (/^(css|js)$/.test(lang) && opts.html && opts.mode !== 'playground') addPagePanel(root, opts.html, isEx && lang === 'css' && opts.html.replace(/<style data-cs>[\s\S]*?<\/style>/, '').trim().split('\n').length < 9);
   if (lang === 'sql' && opts.mode !== 'playground') addTablePanel(root, `${original}\n${opts.check?.expect || ''}`, isEx);
 
   const stdinBox = $('.ed-stdin', root);
@@ -185,7 +186,7 @@ export function createEditor(opts) {
       if (lang === 'python') {
         if (!pyStarted()) status.textContent = t('loadingPython');
         const res = await runPython(code, { stdin: stdinTa?.value || '', test: check.test || null }, out);
-        if (res.error) out.write(res.too_much ? t('tooMuchOutput') : res.error, 'err');
+        if (res.error) out.write(res.too_much ? t('tooMuchOutput') : res.tooDeep ? t('tooDeep') : res.error, 'err');
         (res.images || []).forEach((b64) => outBox.append(h(`<img class="plot" alt="Chart made by your program" src="data:image/png;base64,${b64}">`)));
         if (res.turtle) {
           const fresh = store.countRun('turtle');
@@ -219,10 +220,10 @@ export function createEditor(opts) {
         if (showFrame) { host = h('<div class="frame-wrap"></div>'); outBox.append(host); } else { host = h('<div class="offscreen-host"></div>'); outBox.append(host); }
         const logs = [];
         const res = await runWeb({
-          lang, code, html: opts.html || '', test: withCheck ? check.test || null : null, showFrame, host, settle: withCheck ? 350 : 0,
+          lang, code, html: opts.html || '', test: withCheck ? check.test || null : null, showFrame, host, settle: withCheck && lang !== 'css' ? 350 : 0,
           onLog: (level, text) => { logs.push(text); out.write(`${text}\n`, level === 'error' ? 'err' : level === 'warn' ? 'warn' : ''); },
           onClear: () => { if (term) $('.term-body', term).replaceChildren(); },
-          onTitle: showFrame && lang === 'html' ? (title, tabIcon, frame) => browserBar(host, frame, title, tabIcon, code) : null,
+          onTitle: showFrame && lang !== 'js' ? (title, tabIcon, frame) => browserBar(host, frame, title, tabIcon, whole(lang, code, opts.html)) : null,
         });
         if (lang === 'js' && !showFrame && !res.logs.length) out.write(t('noOutput'), 'muted');
         celebrate(store.countRun());
@@ -320,6 +321,40 @@ function addTablePanel(root, src, open) {
   $('.ed-head', root).after(box);
 }
 
+/** The complete page of a CSS block: its styles and the HTML they belong to. */
+const whole = (lang, code, html = '') => (lang === 'css' ? `<style>\n${code}\n</style>\n${html.replace(/<style data-cs>/g, '<style>')}` : code);
+
+/** Prints HTML with one element on each line, so that nobody has to scroll sideways to read it. */
+function tidyHtml(html) {
+  const VOID = /^(area|base|br|col|embed|hr|img|input|link|meta|source|track|wbr)$/i;
+  const parts = html.match(/<!--[\s\S]*?-->|<(pre|textarea|script|style)\b[\s\S]*?<\/\1>|<\/?[a-z](?:"[^"]*"|'[^']*'|[^'">])*>|[^<]+|</gi) || [];
+  const root = { kids: [] }; const stack = [root];
+  for (const x of parts) {
+    const top = stack[stack.length - 1];
+    if (/^<\//.test(x)) { if (stack.length < 2 || top.name !== x.slice(2, -1).trim().toLowerCase()) return html; top.end = x; stack.pop(); }
+    else if (/^<[a-z]/i.test(x) && !/^<(pre|textarea|script|style)\b/i.test(x)) { const name = x.match(/^<([a-z][\w-]*)/i)[1].toLowerCase(); const e = { name, start: x, kids: [], end: '' }; top.kids.push(e); if (!VOID.test(name) && !/\/>$/.test(x)) stack.push(e); }
+    else top.kids.push(x);
+  }
+  if (stack.length > 1) return html;
+  const flat = (n) => (typeof n === 'string' ? (/^</.test(n) ? n : n.replace(/\s+/g, ' ')) : n.start + n.kids.map(flat).join('') + n.end);
+  const print = (n, pad) => {
+    const one = flat(n); const text = typeof n === 'string' || n.kids.some((k) => typeof k === 'string' && !/^</.test(k) && k.trim());
+    if (text || one.length + pad.length <= 48 || !n.kids.length) return one.trim() ? [pad + one.trim()] : [];
+    return [pad + n.start, ...n.kids.flatMap((k) => print(k, pad + '  ')), pad + n.end];
+  };
+  return root.kids.flatMap((k) => print(k, '')).join('\n');
+}
+
+/** Above a CSS editor: the HTML it styles, and the styles that are there already. */
+function addPagePanel(root, html, open) {
+  const base = (html.match(/<style data-cs>([\s\S]*?)<\/style>/) || [])[1];
+  const text = tidyHtml(html.replace(/<style data-cs>[\s\S]*?<\/style>\s*/, '').trim());
+  const box = h(`<details class="ed-tables ed-page" ${open ? 'open' : ''}>
+    <summary>${icon('brand-html5')}<span class="ed-tables-label">${t('pageHtml')}</span></summary>
+    <div class="ed-tables-rows"><pre>${highlight(text, 'html')}</pre>${base ? `<details><summary>${t('pageCss')}</summary><pre>${highlight(base.replace(/^\s*@layer base \{\n?|\n?\}\s*$/g, '').replace(/^ {2}/gm, ''), 'css')}</pre></details>` : ''}</div></details>`);
+  $('.ed-head', root).after(box);
+}
+
 /** A small browser tab above an HTML preview: page title, icon, full page, print. */
 function browserBar(host, frame, title, tabIcon, code) {
   const canPrint = /@page|@media[^{]*\bprint\b|\.print\(/.test(code);
@@ -329,14 +364,14 @@ function browserBar(host, frame, title, tabIcon, code) {
     ${canPrint ? `<button type="button" class="frame-btn print">${icon('printer')}<span>${t('printPdf')}</span></button>` : ''}
     ${needsTab ? `<button type="button" class="frame-btn tab">${icon('external-link')}<span>${t('newTab')}</span></button>` : ''}
     <button type="button" class="frame-btn full" aria-label="${t('fullPage')}" title="${t('fullPage')}">${icon('maximize')}</button></div>`);
-  const inTab = () => {
-    const base = `<base href="${location.href.split('#')[0]}">`;
+  const inTab = (print) => {
+    const base = `<base href="${location.href.split('#')[0]}">${print ? '<script>addEventListener("load",()=>setTimeout(()=>window.print(),500))<\/script>' : ''}`;
     window.open(URL.createObjectURL(new Blob([code.replace(/<head(?:\s[^>]*)?>/i.test(code) ? /<head(?:\s[^>]*)?>/i : /^(?:\s*<!doctype[^>]*>)?/i, (m) => m + base)], { type: 'text/html;charset=utf-8' })), '_blank');
   };
-  $('.tab', bar)?.addEventListener('click', inTab);
+  $('.tab', bar)?.addEventListener('click', () => inTab(false));
   $('.print', bar)?.addEventListener('click', () => {
     // iPhones print the outer page instead of the frame, so they get the page in a tab of its own.
-    if (/iP(hone|ad|od)|Macintosh.*Mobile/.test(navigator.userAgent)) inTab();
+    if (/iP(hone|ad|od)/.test(navigator.userAgent) || (/Macintosh/.test(navigator.userAgent) && navigator.maxTouchPoints > 1)) inTab(true);
     else frame.contentWindow.postMessage({ __cs: 'print' }, '*');
   });
   $('.full', bar).addEventListener('click', () => {
@@ -348,13 +383,13 @@ function browserBar(host, frame, title, tabIcon, code) {
 }
 
 /** Shows a finished HTML page (the goal of a project) while the visitor is near it; far away it is taken out again. */
-export function showResult(code) {
+export function showResult(code, lang = 'html', html = '') {
   const host = h('<div class="frame-wrap"></div>');
   let on = false;
   const near = new IntersectionObserver((list) => {
     if (on || !list.at(-1).isIntersecting) return;
     on = true;
-    runWeb({ lang: 'html', code, host, onTitle: (title, tabIcon, frame) => { browserBar(host, frame, title, tabIcon, code); host.style.minHeight = ''; } });
+    runWeb({ lang, code, html, host, onTitle: (title, tabIcon, frame) => { browserBar(host, frame, title, tabIcon, whole(lang, code, html)); host.style.minHeight = ''; } });
   }, { rootMargin: '400px' });
   const far = new IntersectionObserver((list) => {
     if (!on || list.at(-1).isIntersecting || host.classList.contains('is-full')) return;

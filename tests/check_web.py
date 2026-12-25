@@ -13,7 +13,7 @@ JS = """async (b) => {
   const go = async (code) => {
     const host = document.createElement('div'); document.body.append(host);
     const showFrame = b.lang !== 'js' || !!b.html;
-    const r = await runWeb({ lang: b.lang, code, html: b.html, test: b.kind === 'exercise' ? b.test : null, showFrame, host, settle: b.kind === 'exercise' && b.lang !== 'html' ? 350 : 0 });
+    const r = await runWeb({ lang: b.lang, code, html: b.html, test: b.kind === 'exercise' ? b.test : null, showFrame, host, settle: b.kind === 'exercise' && b.lang === 'js' ? 350 : 0 });
     host.remove();
     const errs = r.logs.filter((l) => l.level === 'error' && !l.text.startsWith('Assertion failed')).map((l) => l.text);
     let pass = null;
@@ -38,7 +38,7 @@ with sync_playwright() as p:
         page.route('https://cdn.jsdelivr.net/**', local)
     page.goto(BASE + '/tests/fakes/blank.html')
     N = int(os.environ.get('TABS', '8'))  # pages checked at the same time
-    html = [b for b in blocks if b['lang'] == 'html']; rest = [b for b in blocks if b['lang'] != 'html']
+    html = [b for b in blocks if b['lang'] != 'js']; rest = [b for b in blocks if b['lang'] == 'js']
     groups = [html[i:i + N] for i in range(0, len(html), N)] + [[b] for b in rest]
     ALL = '(list) => Promise.all(list.map(' + JS + '))'
     for g in groups:

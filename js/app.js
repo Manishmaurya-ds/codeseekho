@@ -216,9 +216,9 @@ function renderBlock(b, lesson, ctx = { ex: 0, example: 0, q: 0, subs: [] }) {
     return h(`<aside class="callout ${b.warn ? 'warn' : 'tip'}">${icon(b.warn ? 'alert-triangle' : 'bulb')}<div>${md(tr(v))}</div></aside>`);
   }
   if (b.result !== undefined) {
-    const { solution } = lesson.blocks.filter((y) => y.exercise)[b.result].exercise;
+    const { solution, html, lang } = lesson.blocks.filter((y) => y.exercise)[b.result].exercise;
     const card = h(`<section class="example goal"><p class="ex-title"><span class="ex-n">${t('goal')}</span><span>${b.text ? esc(tr(b.text)) : t('goalText')}</span></p></section>`);
-    card.append(showResult(solution));
+    card.append(showResult(solution, lang || c.runner, html));
     return card;
   }
   if (b.code !== undefined) {
