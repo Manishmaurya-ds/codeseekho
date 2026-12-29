@@ -2,11 +2,20 @@
 // [links](url) and simple | tables |. Input is escaped first, so lesson text can never inject HTML.
 import { esc } from './ui.js';
 
+// `code`, or `` code with a ` in it ``: it ends with as many backticks as it began with.
+const SPAN = /(`+)(?!`)([\s\S]*?[^`])\1(?!`)/g;
+export const codeSpans = (html, put = (x) => `<code>${x}</code>`) =>
+  html.replace(SPAN, (m, ticks, x) => put(ticks.length > 1 && /^ .*\S.* $/.test(x) ? x.slice(1, -1) : x));
+
+// The cells of a table row. \| and a bar inside of `code` are text, not a new cell.
+const cells = (row) => (row.trim().slice(1, -1).match(/(`+)(?!`)[\s\S]*?[^`]\1(?!`)|\\\||[\s\S]/g) || [])
+  .reduce((out, x) => { if (x === '|') out.push(''); else out[out.length - 1] += x.replace(/\\\|/g, '|'); return out; }, [''])
+  .map((c) => c.trim());
+
 function inline(s) {
   // Code comes out first, so that a * or [ inside `code` is never read as formatting.
   const code = [];
-  return esc(s)
-    .replace(/`([^`]+)`/g, (m, x) => `\u0001${code.push(x) - 1}\u0001`)
+  return codeSpans(esc(s), (x) => `\u0001${code.push(x) - 1}\u0001`)
     .replace(/\*\*((?:[^*]|\*(?!\*))+)\*\*/g, '<strong>$1</strong>')
     .replace(/(^|[^*\w])\*([^*\n]+)\*/g, '$1<em>$2</em>')
     .replace(/\[([^\]]+)\]\((https?:\/\/[^)\s]+|#[^)\s]*)\)/g, (m, text, url) =>
@@ -48,8 +57,6 @@ export function md(src) {
     } else if (/^\|.*\|\s*$/.test(line)) {
       const rows = [];
       while (i < lines.length && /^\|.*\|\s*$/.test(lines[i])) { rows.push(lines[i]); i += 1; }
-      // \| inside a cell is a literal pipe, not a column break.
-      const cells = (r) => r.trim().slice(1, -1).replace(/\\\|/g, '\u0000').split('|').map((c) => c.trim().replace(/\u0000/g, '|'));
       const head = cells(rows[0]);
       const body = rows.slice(rows[1] && /^\|[\s:-]+\|/.test(rows[1]) ? 2 : 1).map(cells);
       out.push(`<div class="md-table"><table><thead><tr>${head.map((c) => `<th>${inline(c)}</th>`).join('')}</tr></thead><tbody>${

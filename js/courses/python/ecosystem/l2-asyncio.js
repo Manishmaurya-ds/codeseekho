@@ -96,7 +96,7 @@ export default {
 
 **Where you'll meet it:** FastAPI and other async web frameworks, Discord/Telegram bots, web scrapers that fetch hundreds of pages, websockets and chat servers, and calling LLM APIs many times in parallel.
 
-**In this browser** the real event loop belongs to the web page, so \`asyncio.run()\` can't be used here. The runnable parts of this lesson use a **tiny event loop written in Python** (about 60 lines) with a pretend clock: your \`async def\` code is exactly the same, and you can see how asyncio works inside. The real-asyncio examples are marked to run on your computer.`,
+**In this browser** \`asyncio.run()\` works too, with a clock that jumps ahead when every task sleeps, so nobody has to wait. Most parts of this lesson use a **tiny event loop written in Python** (about 60 lines) instead: your \`async def\` code is exactly the same, and you can see how asyncio works inside.`,
       hi: `Threads operating system ko kaamon ke beech badalne dete hain. **asyncio** ye badalna **ek thread ke andar**, milkar karta hai: \`async def\` wala function tab tak chalta hai jab tak kisi dheemi cheez (network jawab, timer) par \`await\` na kare, phir **control wapas** **event loop** ko deta hai, jo koi aur taiyaar task chalata hai. Ek thread aise hazaaron connections sambhal sakta hai, isiliye aadhunik web servers aur bots ise use karte hain.
 
 | Hissa | Kya hai |
@@ -116,10 +116,10 @@ export default {
 
 **Kahan milega:** FastAPI aur doosre async web frameworks, Discord/Telegram bots, saikdon pages laane wale web scrapers, websockets aur chat servers, aur LLM APIs ko kai baar parallel bulaana.
 
-**Is browser mein** asli event loop web page ka hai, isliye yahan \`asyncio.run()\` nahi chal sakta. Is lesson ke chalne wale hisse **Python mein likha chhota event loop** (lagbhag 60 lines) nakli ghadi ke saath use karte hain: aapka \`async def\` code bilkul wahi hai, aur aap dekh sakte ho asyncio andar se kaise kaam karta hai. Asli-asyncio examples apne computer par chalane ke liye mark hain.` },
+**Is browser mein** \`asyncio.run()\` bhi chalta hai, aisi ghadi ke saath jo sab tasks ke sone par aage kood jaati hai, isliye kisi ko intezaar nahi karna padta. Is lesson ke zyadatar hisse iski jagah **Python mein likha chhota event loop** (lagbhag 60 lines) use karte hain: aapka \`async def\` code bilkul wahi hai, aur aap dekh sakte ho asyncio andar se kaise kaam karta hai.` },
 
-    { h: { en: 'Real asyncio (on your computer)', hi: 'Asli asyncio (apne computer par)' } },
-    { run: false, title: { en: 'gather, TaskGroup, timeouts, semaphores and httpx', hi: 'gather, TaskGroup, timeouts, semaphores aur httpx' },
+    { h: { en: 'Real asyncio', hi: 'Asli asyncio' } },
+    { title: { en: 'gather, TaskGroup, timeouts, semaphores and httpx', hi: 'gather, TaskGroup, timeouts, semaphores aur httpx' },
       code: c`import asyncio
 import time
 

@@ -48,7 +48,7 @@ export default {
 
 **Dangers of shared memory:** a **race condition** happens when two threads read-modify-write the same data and one update is lost; fix it with a **Lock**. A **deadlock** happens when two threads each hold a lock the other needs; fix it by always taking locks in the same order. **Queues** (\`queue.Queue\`) are the safe way to pass work between threads.
 
-**Note for this website:** your code runs inside the browser (WebAssembly), which cannot start real threads or processes. So the examples that start threads are marked to run on your computer, and the exercises use the same interfaces (\`Future\`, \`executor.submit/map\`, \`Lock\`, \`Queue\`) with a small executor that runs jobs immediately. Code written this way works unchanged with a real \`ThreadPoolExecutor\`.`,
+**Note for this website:** your code runs inside the browser (WebAssembly), which cannot start real threads or processes. Only the executors of \`concurrent.futures\` work here as well: they do their jobs one after the other. So the example that starts threads is marked to run on your computer, and the exercises use the same interfaces (\`Future\`, \`executor.submit/map\`, \`Lock\`, \`Queue\`) with a small executor that runs jobs immediately. Code written this way works unchanged with a real \`ThreadPoolExecutor\`.`,
       hi: `100 web pages ek ke baad ek download karne wala program lagbhag saara samay network ka **intezaar** karta hai. 10,000 photos resize karne wala program ek CPU core ko 100% par rakhta hai jabki baaki cores khaali baithe hain. **Concurrency** dono ko theek karti hai, par sahi tool is par tika hai ki program kiska intezaar kar raha hai.
 
 | Shabd | Matlab |
@@ -70,7 +70,7 @@ export default {
 
 **Saanjhi memory ke khatre:** **race condition** tab hoti hai jab do threads ek hi data ko padh-badal-likhte hain aur ek update kho jaata hai; **Lock** se theek karo. **Deadlock** tab hota hai jab do threads ke paas wo lock ho jo doosre ko chahiye; locks hamesha ek hi kram mein lekar theek karo. **Queues** (\`queue.Queue\`) threads ke beech kaam bhejne ka surakshit tareeka hain.
 
-**Is website ke liye note:** aapka code browser (WebAssembly) ke andar chalta hai, jo asli threads ya processes shuru nahi kar sakta. Isliye threads shuru karne wale examples apne computer par chalane ke liye mark hain, aur exercises wahi interfaces (\`Future\`, \`executor.submit/map\`, \`Lock\`, \`Queue\`) ek chhote executor ke saath use karti hain jo kaam turant chalata hai. Aise likha code asli \`ThreadPoolExecutor\` ke saath bina badle chalta hai.` },
+**Is website ke liye note:** aapka code browser (WebAssembly) ke andar chalta hai, jo asli threads ya processes shuru nahi kar sakta. Sirf \`concurrent.futures\` ke executors yahan bhi chalte hain: woh kaam ek ke baad ek karte hain. Isliye threads shuru karne wala example apne computer par chalane ke liye mark hai, aur exercises wahi interfaces (\`Future\`, \`executor.submit/map\`, \`Lock\`, \`Queue\`) ek chhote executor ke saath use karti hain jo kaam turant chalata hai. Aise likha code asli \`ThreadPoolExecutor\` ke saath bina badle chalta hai.` },
 
     { h: { en: 'Threads and processes on your computer', hi: 'Apne computer par threads aur processes' } },
     { run: false, title: { en: 'Downloads with threads, number crunching with processes', hi: 'Threads se downloads, processes se number crunching' },

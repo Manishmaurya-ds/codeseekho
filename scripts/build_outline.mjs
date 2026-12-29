@@ -8,15 +8,15 @@ import { fileURLToPath } from 'node:url';
 
 const root = path.join(path.dirname(fileURLToPath(import.meta.url)), '..', 'js', 'courses');
 
-// Lessons that live in a file of their own can be fetched alone.
+// Lessons that live in a file of their own, or in a part with a few lessons, can be fetched alone.
+const { lessonsIn } = await import('../js/courses/find.js');
 const own = new Map();
 const walk = async (dir) => {
   for (const f of fs.readdirSync(dir, { withFileTypes: true })) {
     const full = path.join(dir, f.name);
     if (f.isDirectory()) await walk(full);
-    else if (f.name.endsWith('.js') && dir !== root) {
-      const x = (await import(full)).default;
-      if (x && x.id && Array.isArray(x.blocks)) own.set(x.id, (own.get(x.id) || []).concat({ file: `./${path.relative(root, full).replaceAll('\\', '/')}`, text: JSON.stringify(x.blocks) }));
+    else if (f.name.endsWith('.js') && dir !== root && !/^(index|kit|extra)\.js$/.test(f.name)) {
+      for (const x of lessonsIn(await import(full))) own.set(x.id, (own.get(x.id) || []).concat({ file: `./${path.relative(root, full).replaceAll('\\', '/')}`, text: JSON.stringify(x.blocks) }));
     }
   }
 };

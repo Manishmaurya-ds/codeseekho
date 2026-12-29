@@ -3,7 +3,7 @@ export default {
   title: { en: 'Spaces and line breaks', hi: 'Space aur line break' },
   blocks: [
     { en: 'HTML swallows spaces: ten spaces or an Enter in the code become **one** space on the page. `white-space` changes that. It answers three questions: do spaces stay? Do line breaks stay? May a long line break by itself?', hi: 'HTML space nigal jaata hai: code mein das space ya Enter page par **ek** space bante hain. `white-space` ise badalta hai. Teen sawaal: space rahen? Line break rahen? Lambi line khud toot sakti hai?' },
-    { title: { en: 'The same signs, once with and once without `pre`', hi: 'Wahi nishaan, ek baar `pre` ke saath, ek baar bina' }, code: `.tree {
+    { title: { en: 'The same signs, once with and once without pre', hi: 'Wahi nishaan, ek baar pre ke saath, ek baar bina' }, code: `.tree {
   white-space: pre;
   font-family: monospace;
 }`, html: `<pre class="plain">   *

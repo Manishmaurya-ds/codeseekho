@@ -1,4 +1,5 @@
 // JavaScript course. Console output appears under the editor; examples with `html` also show a live page.
+import { jsSections } from './js/index.js';
 import { coreA } from './js-pro-1.js';
 import { coreB, asyncJs } from './js-pro-2.js';
 import { browser, proJs } from './js-pro-3.js';
@@ -10,7 +11,7 @@ const course = {
   color: '#D9A400',
   color2: '#B88600',
   runner: 'js',
-  blurb: { en: 'The language of the web. Make pages interactive, build games and apps.', hi: 'Web ki language. Pages ko interactive banao, games aur apps banao.' },
+  blurb: { en: 'The language of the web, complete: 5,300+ coding problems, 500+ projects, 40 games, how big websites are built, Node.js, TypeScript, React, interview and master level.', hi: 'Web ki language, poori: 5,300+ coding problems, 500+ projects, 40 games, badi websites kaise banti hain, Node.js, TypeScript, React, interview aur master level.' },
   sections: [
     {
       title: { en: 'JavaScript basics', hi: 'JavaScript ki basics' },
@@ -226,6 +227,8 @@ In examples ke saath ek chhota page hai. Run karo, phir page use karo.` },
 };
 
 const [basics, web] = course.sections;
-course.sections = [basics, coreA, coreB, asyncJs, web, browser, proJs];
+const old = [basics, coreA, coreB, asyncJs, web, browser, proJs];
+// The first, shorter course stays as a revision at the end.
+course.sections = [...jsSections, ...old.map((s) => ({ title: { en: `Revision: ${s.title.en}`, hi: `Revision: ${s.title.hi}` }, lessons: s.lessons }))];
 
 export default course;

@@ -1,4 +1,4 @@
-// A small, dependency-free syntax highlighter for the five languages we teach.
+// A small, dependency-free syntax highlighter for the languages we teach.
 import { esc } from './ui.js';
 
 const KW = {
@@ -10,6 +10,11 @@ const BUILTIN = {
   python: 'print input len range int str float list dict set tuple type sorted sum min max abs round enumerate zip map filter open isinstance bool any all reversed help self',
   js: 'console document window Math JSON Array Object String Number Date Promise setTimeout setInterval fetch localStorage alert prompt parseInt parseFloat',
 };
+
+KW.ts = `${KW.js} type interface enum implements private public protected readonly abstract declare namespace keyof infer is as satisfies asserts any unknown never string number boolean object symbol bigint`;
+KW.jsx = KW.js;
+BUILTIN.ts = `${BUILTIN.js} Record Partial Required Readonly Pick Omit Exclude Extract ReturnType Parameters Awaited NonNullable`;
+BUILTIN.jsx = BUILTIN.js;
 
 const KWS = Object.fromEntries(Object.entries(KW).map(([k, v]) => [k, new Set(v.split(' '))]));
 const BIS = Object.fromEntries(Object.entries(BUILTIN).map(([k, v]) => [k, new Set(v.split(' '))]));
@@ -44,6 +49,8 @@ function tokenize(code, lang) {
       ['sel', /[.#]?[\w-]+/y],
     ],
   };
+  rules.ts = rules.js;
+  rules.jsx = [['tg', /<\/?[A-Za-z][\w.]*|<\/?>|\/>/y], ...rules.js.map(([c, re]) => (c === 'st' ? [c, /`(?:\\.|[^`\\])*`|"(?:\\.|[^"\\\n])*"|(?<![A-Za-z])'(?:\\.|[^'\\\n])*'/y] : [c, re]))];
   const rs = rules[lang];
   const out = [];
   let i = 0;
@@ -101,6 +108,6 @@ function highlightHtml(code) {
 export function highlight(code, lang) {
   if (lang === 'html') return highlightHtml(code);
   const l = lang === 'javascript' ? 'js' : lang;
-  if (!['python', 'js', 'sql', 'css'].includes(l)) return esc(code);
+  if (!['python', 'js', 'ts', 'jsx', 'sql', 'css'].includes(l)) return esc(code);
   return tokenize(code, l).map(([c, s]) => (c ? `<span class="t-${c}">${esc(s)}</span>` : esc(s))).join('');
 }

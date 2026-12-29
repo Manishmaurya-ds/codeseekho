@@ -13,7 +13,7 @@ const course = {
   color: '#138A72',
   color2: '#0E6F5B',
   runner: 'sql',
-  blurb: { en: 'Ask questions of data, from SELECT to window functions, transactions, MySQL and interviews.', hi: 'Data se sawaal poochho, SELECT se window functions, transactions, MySQL aur interviews tak.' },
+  blurb: { en: 'Ask questions of data, from SELECT to a professional level: MySQL and a real PostgreSQL, 16 practice databases, Python with databases, DBMS theory, 24 exam papers, broken queries to repair, interview patterns. 4,236 coding problems.', hi: 'Data se sawaal poochho, SELECT se professional level tak: MySQL aur asli PostgreSQL, 16 practice databases, Python aur databases, DBMS theory, 24 exam papers, tooti queries theek karna, interview patterns. 4,236 coding problems.' },
   sections: [
     {
       title: { en: 'Reading data', hi: 'Data padhna' },

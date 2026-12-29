@@ -20,6 +20,7 @@ import { pyOopBasics } from './python-oop.js';
 import { pyAdvanced } from './python-advanced.js';
 import { pyEcosystemNew } from './python-ecosystem-new.js';
 import turtleGraphics from './python/ecosystem/turtle-graphics.js';
+import { withPractice } from './python/extra.js';
 import { pyDsMap, pyNumpy, pyPandas, pyCharts, pyML, pyAI, dsReplaces } from './python-ds-new.js';
 
 const course = {
@@ -29,7 +30,7 @@ const course = {
   color: '#3B6FB6',
   color2: '#2C5aa0',
   runner: 'python',
-  blurb: { en: 'The friendliest first language. Used for apps, data science, AI and automation.', hi: 'Sabse aasaan pehli language. Apps, data science, AI aur automation mein use hoti hai.' },
+  blurb: { en: 'From the very first line to a professional level: 1,000 turtle pictures, NumPy, pandas, Matplotlib, Seaborn, machine learning and AI, websites, desktop apps, automation, PDF and Excel, 18 projects, bug hunt, exam papers. 6,195 coding problems.', hi: 'Bilkul pehli line se professional level tak: 1,000 turtle pictures, NumPy, pandas, Matplotlib, Seaborn, machine learning aur AI, websites, desktop apps, automation, PDF aur Excel, 18 projects, bug hunt, exam papers. 6,195 coding problems.' },
   sections: [
     {
       title: { en: 'Getting started', hi: 'Shuruaat' },
@@ -597,6 +598,7 @@ Common errors: \`SyntaxError\` (code mein typo), \`NameError\` (anjaan naam), \`
   course.sections = [...basics, better, pyCore, modules, advanced, pyOop, pyQuality, pyData, pyEcosystem,
     ...dsNew, data, dsCommon, dsAnalysis, dsML, dsAI, ...(sheet.length ? [wrapUp] : [])]
     .filter((sec) => sec.lessons.length);
+  course.sections = withPractice(course.sections);
 }
 
 export default course;

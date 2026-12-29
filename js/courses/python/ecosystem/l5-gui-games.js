@@ -5,7 +5,7 @@ export default {
   id: 'gui-games',
   title: { en: 'Desktop apps and games: tkinter, pygame and the logic behind them', hi: 'Desktop apps aur games: tkinter, pygame aur unke peeche ka logic' },
   blocks: [
-    { en: `Python can build windows with buttons, 2D games, touch apps and terminal interfaces. These open real windows on your computer, so they can't run inside this web page; the window code below is for your computer (\`pip install pygame\`; tkinter comes with Python on Windows and macOS, and as \`python3-tk\` on Linux).
+    { en: `Python can build windows with buttons, 2D games, touch apps and terminal interfaces. On your computer they open real windows. **tkinter** programs also open their window right here on the page: the section "Apps for the desktop and automation" builds more than 60 of them, from the first button to games. pygame needs your computer (\`pip install pygame\`; tkinter comes with Python on Windows and macOS, and as \`python3-tk\` on Linux).
 
 | Library | Builds | Notes |
 |---|---|---|
@@ -27,7 +27,7 @@ while running:
     draw            (clear the screen, draw everything, show it)
     wait            (keep ~60 frames per second)
 \`\`\``,
-      hi: `Python buttons wali windows, 2D games, touch apps aur terminal interfaces bana sakta hai. Ye aapke computer par asli windows kholte hain, isliye is web page ke andar nahi chal sakte; neeche ka window code aapke computer ke liye hai (\`pip install pygame\`; tkinter Windows aur macOS par Python ke saath aata hai, Linux par \`python3-tk\`).
+      hi: `Python buttons wali windows, 2D games, touch apps aur terminal interfaces bana sakta hai. Aapke computer par ye asli windows kholte hain. **tkinter** programs apni window yahin page par bhi kholte hain: section "Desktop apps aur automation" mein aise 60 se zyada bante hain, pehle button se games tak. pygame ke liye aapka computer chahiye (\`pip install pygame\`; tkinter Windows aur macOS par Python ke saath aata hai, Linux par \`python3-tk\`).
 
 | Library | Kya banati hai | Notes |
 |---|---|---|

@@ -1,27 +1,290 @@
 """Runs a learner's program inside Pyodide (or plain CPython in our tests).
 
-Handles input() from the Input box, catches errors with a short, friendly traceback, collects matplotlib
-figures as PNG images and the drawing made with our browser turtle module.
+Every program starts as if Python had just been opened: settings that an earlier program changed for everybody
+(logging, warnings, chart styles, number formats, folder, files ...) are put back first. The module also handles
+input() from the Input box, shows errors with a short traceback, collects charts as PNG images, the drawing made
+with our turtle module and the files a program has written.
 """
+import atexit
+import ast
 import base64
 import builtins
+import copy
+import importlib
+import importlib.util
 import io
+import json
 import linecache
 import os
 import re
-import copy
+import shutil
 import sys
+import time
 import traceback
 
 os.environ.setdefault("MPLBACKEND", "AGG")
 
 import warnings  # noqa: E402
 
-# Notes about the browser set-up, not about the learner's program: plt.show() on the image backend, pandas and pyarrow.
-warnings.filterwarnings("ignore", message=r"[\s\S]*(non-interactive|non-GUI backend)")
-warnings.filterwarnings("ignore", message=r"\s*Pyarrow will become a required dependency")
-
 FILENAME = "main.py"
+IN_BROWSER = sys.platform == "emscripten" or os.environ.get("CS_BROWSER") == "1"  # the second one: our tests
+MARK = "\x1e"  # around a table or page that display() sends to the site between the printed lines
+
+
+def _site_warnings():
+    """Python's own rules, plus: notes about the browser set-up are not about the learner's program."""
+    warnings.resetwarnings()
+    if not sys.warnoptions:
+        for kind in (ResourceWarning, ImportWarning, PendingDeprecationWarning, DeprecationWarning):
+            warnings.filterwarnings("ignore", category=kind)
+        warnings.filterwarnings("default", category=DeprecationWarning, module="__main__")
+    warnings.filterwarnings("ignore", message=r"[\s\S]*(non-interactive|non-GUI backend)")
+    warnings.filterwarnings("ignore", message=r"The [xy] parameter as float was deprecated")
+    warnings.filterwarnings("ignore", message=r"\s*Pyarrow will become a required dependency|pandas only supports SQLAlchemy")
+
+
+_site_warnings()
+
+if IN_BROWSER:
+    os.environ.setdefault("SEABORN_DATA", "/lib/seaborn-data")
+_ENV0, _PATH0, _DEPTH0 = dict(os.environ), list(sys.path), sys.getrecursionlimit()
+_TIME0 = {k: getattr(time, k) for k in ("time", "time_ns", "perf_counter", "perf_counter_ns", "monotonic", "monotonic_ns", "sleep")}
+_HOME = os.environ.get("CS_HOME") or ("/home/learner" if IN_BROWSER else None)  # programs run in this empty folder
+
+
+def display(*things):
+    """Like in Jupyter: shows a table (DataFrame), a chart or any other value."""
+    for x in things:
+        html = getattr(x, "_repr_html_", None)
+        text = html() if callable(html) else None
+        if text is None:
+            print(x if isinstance(x, str) else repr(x))
+        else:
+            sys.stdout.write(MARK + json.dumps({"html": text}) + MARK + "\n")
+
+
+builtins.display = display
+_BUILTINS0 = dict(vars(builtins))
+
+
+def _restore(module, saved):
+    for k, v in saved.items():
+        if getattr(module, k, None) is not v:
+            setattr(module, k, v)
+
+
+def _fresh(keep_files=False):
+    """Undo what an earlier program changed for the whole of Python."""
+    _undo_changes()
+    for k in [k for k in vars(builtins) if k not in _BUILTINS0 and k != "_"]:
+        delattr(builtins, k)
+    _restore(builtins, _BUILTINS0)
+    _restore(time, _TIME0)
+    _Clock.ahead = 0.0
+    sys.settrace(None)
+    sys.setprofile(None)
+    sys.setrecursionlimit(_DEPTH0)
+    sys.excepthook, sys.displayhook = sys.__excepthook__, sys.__displayhook__
+    sys.argv[:] = [FILENAME]
+    if os.environ != _ENV0:
+        os.environ.clear()
+        os.environ.update(_ENV0)
+    if _HOME:
+        os.makedirs(_HOME, exist_ok=True)
+        os.environ["HOME"] = _HOME
+        os.chdir(_HOME)
+        if not keep_files:
+            for name in os.listdir(_HOME):
+                full = os.path.join(_HOME, name)
+                shutil.rmtree(full, ignore_errors=True) if os.path.isdir(full) and not os.path.islink(full) else os.remove(full)
+        # Modules that the learner wrote are read again; an edited file must not be taken from memory.
+        for name, mod in list(sys.modules.items()):
+            if str(getattr(mod, "__file__", None) or "").startswith(_HOME + "/"):
+                del sys.modules[name]
+        importlib.invalidate_caches()
+        linecache.clearcache()
+    sys.path[:] = ([_HOME] if _HOME else []) + _PATH0
+    _site_warnings()
+    m = sys.modules
+    for name in ("cs_web", "cs_gui"):  # the app or window of an earlier program is closed
+        if name in m:
+            m[name]._now["app"] = None
+    for name in [k for k in m if k.partition(".")[0] == "tkinter"]:  # our stand-in; other libraries must not find it
+        del m[name]
+    if "logging" in m:
+        lg = m["logging"]
+        lg.disable(lg.NOTSET)
+        lg.captureWarnings(False)
+        lg.raiseExceptions = True
+        root = lg.getLogger()
+        for log in [root] + [x for x in lg.Logger.manager.loggerDict.values() if isinstance(x, lg.Logger)]:
+            for old in [h for h in log.handlers if not isinstance(h, lg.NullHandler)]:
+                log.removeHandler(old)
+                old.close()
+            log.filters.clear()
+            log.setLevel(lg.WARNING if log is root else lg.NOTSET)
+            log.propagate, log.disabled = True, False
+    if "random" in m:
+        m["random"].seed()
+    if "decimal" in m:
+        d = m["decimal"]
+        d.setcontext(d.Context(prec=28, rounding=d.ROUND_HALF_EVEN, traps=[d.InvalidOperation, d.DivisionByZero, d.Overflow]))
+    if "locale" in m:
+        try:
+            m["locale"].setlocale(m["locale"].LC_ALL, "C" if IN_BROWSER else "")
+        except Exception:  # noqa: BLE001
+            pass
+    np = m.get("numpy")
+    if np is not None and hasattr(np, "set_printoptions"):
+        np.set_printoptions(precision=8, threshold=1000, edgeitems=3, linewidth=75, suppress=False, nanstr="nan", infstr="inf",
+                            sign="-", floatmode="maxprec", formatter=None)
+        np.seterr(divide="warn", over="warn", under="ignore", invalid="warn")
+        np.random.seed()
+    with warnings.catch_warnings():
+        warnings.simplefilter("ignore")
+        pd = m.get("pandas")
+        if pd is not None and hasattr(pd, "reset_option"):
+            pd.reset_option("display")
+        mpl = m.get("matplotlib")
+        if mpl is not None and hasattr(mpl, "rcdefaults"):
+            mpl.rcdefaults()
+            if "matplotlib.pyplot" in m:
+                m["matplotlib.pyplot"].close("all")
+                if pd is not None:
+                    pd.reset_option("plotting")
+        sk = m.get("sklearn")
+        if sk is not None and hasattr(sk, "set_config"):
+            sk.set_config(assume_finite=False, working_memory=1024, print_changed_only=True, display="diagram", transform_output="default")
+
+
+class _Clock:
+    """Time that a program slept without anybody having to wait (asyncio.sleep in the browser)."""
+
+    ahead = 0.0
+
+    @classmethod
+    def skip(cls, seconds):
+        if cls.ahead == 0.0:
+            real = _TIME0
+            time.time = lambda: real["time"]() + cls.ahead
+            time.monotonic = lambda: real["monotonic"]() + cls.ahead
+            time.perf_counter = lambda: real["perf_counter"]() + cls.ahead
+            time.time_ns = lambda: real["time_ns"]() + int(cls.ahead * 1e9)
+            time.monotonic_ns = lambda: real["monotonic_ns"]() + int(cls.ahead * 1e9)
+            time.perf_counter_ns = lambda: real["perf_counter_ns"]() + int(cls.ahead * 1e9)
+        cls.ahead += seconds
+
+
+def _asyncio_ready():
+    """asyncio.run() with the real asyncio, but with an event loop that needs no sockets and no threads.
+
+    Nothing can arrive from outside, so when every task sleeps, the clock jumps to the next one that wakes up.
+    """
+    import asyncio
+    from asyncio import base_events, runners
+
+    if getattr(asyncio, "_cs_ready", False):
+        return
+    asyncio._cs_ready = True
+
+    class Selector:
+        def select(self, timeout):
+            if timeout is None:
+                raise RuntimeError("Every task waits for something that never comes (deadlock).")
+            if timeout > 0:
+                _Clock.skip(timeout)
+            return []
+
+        def get_map(self):
+            return {}
+
+        def close(self):
+            pass
+
+    class Loop(base_events.BaseEventLoop):
+        def __init__(self):
+            super().__init__()
+            self._selector = Selector()
+
+        def time(self):
+            return time.monotonic()
+
+        def _process_events(self, events):
+            pass
+
+        def _write_to_self(self):
+            pass
+
+        def run_in_executor(self, executor, func, *args):  # no threads here: do it at once
+            fut = self.create_future()
+            try:
+                fut.set_result(func(*args))
+            except Exception as exc:  # noqa: BLE001
+                fut.set_exception(exc)
+            return fut
+
+        async def shutdown_default_executor(self, timeout=None):
+            pass
+
+    Loop.__name__ = Loop.__qualname__ = "PracticeEventLoop"
+
+    def run(main, *, debug=None, loop_factory=None):
+        old = asyncio.events._get_running_loop()
+        if isinstance(old, Loop):
+            main.close()
+            raise RuntimeError("asyncio.run() cannot be called from a running event loop")
+        asyncio._set_running_loop(None)  # the browser's own loop
+        try:
+            with runners.Runner(debug=debug, loop_factory=loop_factory or Loop) as runner:
+                return runner.run(main)
+        finally:
+            asyncio._set_running_loop(old)
+
+    asyncio.run = run
+    asyncio.new_event_loop = asyncio.events.new_event_loop = Loop
+
+
+def _hashes_ready():
+    """hashlib.pbkdf2_hmac and scrypt, which the browser's Python leaves out."""
+    import hashlib
+
+    if not hasattr(hashlib, "pbkdf2_hmac"):
+        def pbkdf2_hmac(hash_name, password, salt, iterations, dklen=None):
+            if iterations < 1:
+                raise ValueError("iteration value must be great than 0.")
+            size = hashlib.new(hash_name).digest_size
+            dklen = size if dklen is None else dklen
+            if dklen < 1:
+                raise ValueError("key length must be greater than 0.")
+            block = hashlib.new(hash_name).block_size
+            key = bytes(password) if len(password) <= block else hashlib.new(hash_name, password).digest()
+            key = key.ljust(block, b"\0")
+            inner, outer = hashlib.new(hash_name, bytes(b ^ 0x36 for b in key)), hashlib.new(hash_name, bytes(b ^ 0x5C for b in key))
+
+            def prf(data):
+                i, o = inner.copy(), outer.copy()
+                i.update(data)
+                o.update(i.digest())
+                return o.digest()
+
+            out = b""
+            for n in range(1, -(-dklen // size) + 1):
+                u = prf(bytes(salt) + n.to_bytes(4, "big"))
+                total = int.from_bytes(u, "big")
+                for _ in range(iterations - 1):
+                    u = prf(u)
+                    total ^= int.from_bytes(u, "big")
+                out += total.to_bytes(size, "big")
+            return out[:dklen]
+
+        hashlib.pbkdf2_hmac = pbkdf2_hmac
+    if not hasattr(hashlib, "scrypt"):
+        def scrypt(password, *, salt, n, r, p, maxmem=0, dklen=64):
+            from cryptography.hazmat.primitives.kdf.scrypt import Scrypt
+
+            return Scrypt(salt=bytes(salt), length=dklen, n=n, r=r, p=p).derive(bytes(password))
+
+        hashlib.scrypt = scrypt
 
 
 def _make_input(lines):
@@ -87,10 +350,169 @@ def _figures():
     for num in mpl.get_fignums():
         fig = mpl.figure(num)
         buf = io.BytesIO()
-        fig.savefig(buf, format="png", dpi=100, bbox_inches="tight")
+        fig.savefig(buf, format="png", dpi=144, bbox_inches="tight")
         images.append(base64.b64encode(buf.getvalue()).decode())
     mpl.close("all")
     return images
+
+
+_given = {}  # the files that the exercise puts into the folder: a check starts every run with them again
+
+
+def _write_files(files):
+    for name, text in (files or {}).items():
+        folder = os.path.dirname(name)
+        if folder:
+            os.makedirs(folder, exist_ok=True)
+        if isinstance(text, dict) and "sqlite" in text:  # a database file made from SQL text
+            import sqlite3
+
+            if os.path.exists(name):
+                os.remove(name)
+            db = sqlite3.connect(name)
+            db.executescript(text["sqlite"])
+            db.commit()
+            db.close()
+            continue
+        if isinstance(text, dict):  # {"b64": "..."}: a file that is not text
+            text = base64.b64decode(text["b64"])
+        with open(name, "wb") as f:
+            f.write(text if isinstance(text, bytes) else str(text).encode("utf-8"))
+
+
+def _pools_ready():
+    """The browser cannot start threads: the pools of concurrent.futures do every job at once, one after the other."""
+    from concurrent import futures
+
+    if getattr(futures, "_cs_ready", False):
+        return
+    futures._cs_ready = True
+
+    def submit(self, fn, /, *args, **kwargs):
+        if self._shutdown:
+            raise RuntimeError("cannot schedule new futures after shutdown")
+        f = futures.Future()
+        f.set_running_or_notify_cancel()
+        try:
+            f.set_result(fn(*args, **kwargs))
+        except BaseException as exc:  # noqa: BLE001 - result() raises it again
+            f.set_exception(exc)
+        return f
+
+    futures.ThreadPoolExecutor.submit = submit
+
+    class ProcessPoolExecutor(futures.ThreadPoolExecutor):
+        pass
+
+    futures.ProcessPoolExecutor = ProcessPoolExecutor
+
+
+def _lazy_files_ready():
+    """The browser's Polars was built without the part that reads files lazily: read the file, then go on lazily."""
+    try:
+        import polars as pl
+    except ImportError:
+        return
+    if getattr(pl.scan_csv, "__name__", "") == "scan_csv":
+        for kind in ("csv", "parquet", "ndjson"):
+            read = getattr(pl, f"read_{kind}")
+            setattr(pl, f"scan_{kind}", lambda source, _read=read, **k: _read(source, **k).lazy())
+
+
+_notes = []  # for the tests of the course
+_changed = []  # (module, name, was it there, its value): what the last program changed in a library
+
+
+def _undo_changes():
+    while _changed:
+        mod, name, had, value = _changed.pop()
+        if had:
+            setattr(mod, name, value)
+        elif hasattr(mod, name):
+            delattr(mod, name)
+
+
+def _note_changes(code):
+    """`plt.title = "Sales"` is a usual slip. The libraries stay loaded, so without this all later charts would be broken, too."""
+    if "=" not in code or not re.search(r"^\s*(import|from)\s", code, re.M):
+        return
+    try:
+        nodes = list(ast.walk(ast.parse(code)))
+    except (SyntaxError, ValueError, RecursionError):
+        return
+    names = {}
+    for n in nodes:
+        if isinstance(n, ast.Import):
+            for a in n.names:
+                names[a.asname or a.name.split(".")[0]] = a.name if a.asname else a.name.split(".")[0]
+        elif isinstance(n, ast.ImportFrom) and n.module and not n.level:
+            for a in n.names:
+                names[a.asname or a.name] = f"{n.module}.{a.name}"
+    for n in nodes:
+        if not isinstance(n, ast.Attribute) or isinstance(n.ctx, ast.Load):
+            continue
+        way, v = [], n.value
+        while isinstance(v, ast.Attribute):
+            way.insert(0, v.attr)
+            v = v.value
+        if not isinstance(v, ast.Name) or v.id not in names:
+            continue
+        try:
+            mod = importlib.import_module(".".join([names[v.id], *way]))
+        except Exception:  # noqa: BLE001 - a class or an object, not a module
+            continue
+        if not str(getattr(mod, "__file__", None) or "").startswith(str(_HOME) + "/"):
+            _changed.append((mod, n.attr, hasattr(mod, n.attr), getattr(mod, n.attr, None)))
+
+
+def _exec_main(code, extra=None):
+    """Runs code as the module __main__ (so pickle, doctest and unittest find its classes and functions)."""
+    _undo_changes()
+    _note_changes(code)
+    main = type(sys)("__main__")
+    main.__file__ = FILENAME
+    main.__dict__.update(extra or {})
+    sys.modules["__main__"] = main
+    exec(compile(code, FILENAME, "exec"), main.__dict__)
+    return main.__dict__
+
+
+def _databases_fresh(text):
+    """Our own modules behind psycopg2, mysql.connector, web servers: every program finds them as new."""
+    for word, name in (("psycopg", "cs_pg"), ("mysql", "cs_mysql"), ("MySQL", "cs_mysql"), ("tkinter", "cs_gui")):
+        if word in text and importlib.util.find_spec(name):
+            importlib.import_module(name).fresh()
+    if importlib.util.find_spec("cs_web") and re.search(r"flask|fastapi|django|starlette|wsgi|asgi|http\.server", text):
+        web = importlib.import_module("cs_web")
+        web.fresh()
+        web.patch(text)
+
+
+def _turtle_sleep(seconds):
+    mod = sys.modules.get("turtle")
+    if mod is not None and hasattr(mod, "_ops"):
+        mod._ops.append(["sleep", min(float(seconds), 5)])
+
+
+def _seaborn_steady(text):
+    """Seaborn's error bars and scattered points use random samples: the same program shall always give the same chart."""
+    if not re.search(r"^\s*(?:import|from)\s+seaborn\b", text, re.M):
+        return
+    try:
+        import numpy
+        from seaborn import _statistics, algorithms
+    except ImportError:
+        return
+    numpy.random.seed(0)
+    real = algorithms.bootstrap
+    if not hasattr(real, "steady"):
+        def bootstrap(*args, **kwargs):
+            if kwargs.get("seed") is None:
+                kwargs["seed"] = 0
+            return real(*args, **kwargs)
+
+        bootstrap.steady = True
+        algorithms.bootstrap = _statistics.bootstrap = bootstrap
 
 
 def _make_rerun(code):
@@ -99,10 +521,10 @@ def _make_rerun(code):
     rerun(age=70) replaces the first line that assigns `age` with `age = 70`, so a check can try many values.
     """
 
-    def rerun(_input=None, **values):
+    def rerun(_input=None, _files=None, _argv=None, **values):
         """_input: what the user "types" (a list or a newline-separated string), read silently, one item per input()."""
         lines = code.splitlines()
-        env = {"__name__": "__main__"}
+        env = {}
         for name, value in values.items():
             pat = re.compile(rf"^(\s*){re.escape(name)}\s*=(?!=)")
             for i, line in enumerate(lines):
@@ -118,7 +540,7 @@ def _make_rerun(code):
             else:
                 raise AssertionError(f"Keep the line that sets {name} (for example: {name} = ...).")
         buf = io.StringIO()
-        old_out, old_in = sys.stdout, builtins.input
+        old_out, old_in, old_stdin, old_main, old_argv = sys.stdout, builtins.input, sys.stdin, sys.modules.get("__main__"), sys.argv[:]
         sys.stdout = _Limited(buf)
         answers = [] if _input is None else (_input.splitlines() if isinstance(_input, str) else [str(v) for v in _input])
 
@@ -128,35 +550,135 @@ def _make_rerun(code):
             return answers.pop(0)
 
         builtins.input = _silent_input
-        old_stdin = sys.stdin
         sys.stdin = io.StringIO("".join(a + "\n" for a in answers))
+        if _argv is not None:
+            sys.argv[1:] = [str(a) for a in _argv]
+        _write_files(_files)
+        _databases_fresh(code)
         try:
-            exec(compile("\n".join(lines), FILENAME, "exec"), env)
+            _exec_main("\n".join(lines), env)
+        except SystemExit:
+            pass
         finally:
-            sys.stdout, builtins.input, sys.stdin = old_out, old_in, old_stdin
+            sys.stdout, builtins.input, sys.stdin, sys.argv[:] = old_out, old_in, old_stdin, old_argv
+            sys.modules["__main__"] = old_main
         # Trailing spaces at line ends (from print(x, end=" ")) are invisible, so they never fail a check.
         return "\n".join(line.rstrip() for line in buf.getvalue().strip().splitlines())
 
     return rerun
 
 
-def run(code, stdin="", test=None):
-    """Run code; return dict(ok, error, images, turtle, test_ok, test_error). Output goes to sys.stdout."""
-    result = {"ok": True, "error": None, "images": [], "turtle": None, "test_ok": None, "test_error": None,
-              "too_much": False}
-    real_input, real_stdin, real_stdout = builtins.input, sys.stdin, sys.stdout
+def _loosen():
+    """Takes long chains of the learner's objects apart, one by one.
+
+    The browser's Python breaks down when it has to throw away a linked list with thousands of nodes in one go.
+    """
+    import gc
+
+    mine = [o for o in gc.get_objects() if type(o).__module__ == "__main__" and not isinstance(o, type)]
+    if len(mine) > 1500:
+        for o in mine:
+            try:
+                o.__dict__.clear()
+            except AttributeError:
+                for name in ("next", "prev", "left", "right"):
+                    try:
+                        setattr(o, name, None)
+                    except AttributeError:
+                        pass
+
+
+def _unlink(head):
+    """The same for one linked list: no node holds the next one any more."""
+    while head is not None and hasattr(head, "next"):
+        head.next, head = None, head.next
+
+
+def _seen_files():
+    """Name -> (size, time) of everything in the learner's folder."""
+    out = {}
+    if _HOME:
+        for folder, dirs, names in os.walk(_HOME):
+            dirs[:] = [d for d in dirs if d != "__pycache__"]
+            for n in names:
+                full = os.path.join(folder, n)
+                st = os.stat(full)
+                out[os.path.relpath(full, _HOME)] = (st.st_size, st.st_mtime_ns)
+    return out
+
+
+def _new_files(before, most=12, size=3_000_000):
+    """The files the program wrote, for the list with download buttons below the output."""
+    out = []
+    for name, info in sorted(_seen_files().items()):
+        if before.get(name) == info or len(out) >= most:
+            continue
+        item = {"name": name, "size": info[0]}
+        if info[0] <= size:
+            with open(os.path.join(_HOME, name), "rb") as f:
+                item["b64"] = base64.b64encode(f.read()).decode()
+        out.append(item)
+    return out
+
+
+def run(code, stdin="", test=None, sol=None, files=None, argv=None, keep=False, lang="en"):
+    """Run code; return dict(ok, error, images, turtle, files, test_ok, test_error). Output goes to sys.stdout.
+
+    test: Python code of the check; sol: the model answer (for checks that compare with it); files, argv: what the
+    program finds in its folder and in sys.argv; keep: leave files of earlier programs (the Practice page).
+    """
+    files = files.to_py() if hasattr(files, "to_py") else files
+    argv = argv.to_py() if hasattr(argv, "to_py") else argv
+    result = {"ok": True, "error": None, "images": [], "turtle": None, "files": [], "app": None, "test_ok": None,
+              "test_error": None, "too_much": False}
+    real_main = sys.modules.get("__main__")
+    _notes.clear()
+    _fresh(keep)
+    _given.clear()
+    _given.update(files or {})
+    _write_files(files)
+    sys.argv[1:] = [str(a) for a in argv or []]
+    both = f"{code}\n{test or ''}\n{sol or ''}"
+    if IN_BROWSER and re.search(r"\basync(io)?\b|fastapi|starlette|httpx|django", both):
+        _asyncio_ready()
+    if IN_BROWSER and any(w in both for w in ("pbkdf2", "scrypt", "password_hash")):
+        _hashes_ready()
+    if IN_BROWSER and "concurrent" in both and "futures" in both:
+        _pools_ready()
+    if IN_BROWSER and re.search(r"\bscan_(csv|parquet|ndjson)\b", both):
+        _lazy_files_ready()
+    _databases_fresh(both)
+    _seaborn_steady(both)
+    before = _seen_files()
+    real_input, real_stdin, real_stdout, real_stderr = builtins.input, sys.stdin, sys.stdout, sys.stderr
     sys.stdout = _Limited(real_stdout)
     builtins.input = _make_input(stdin.splitlines() if stdin else [])
     sys.stdin = io.StringIO((stdin or "") + ("\n" if stdin and not stdin.endswith("\n") else ""))  # for sys.stdin.readline()
     turtle_mod = sys.modules.get("turtle")
     if turtle_mod is not None and hasattr(turtle_mod, "_reset_all"):
         turtle_mod._reset_all()
-    ns = {"__name__": "__main__", "__file__": FILENAME}
+    if IN_BROWSER and re.search(r"^\s*(?:import|from)\s+turtle\b", code, re.M):
+        time.sleep = _turtle_sleep  # the drawing is shown after the program: the pauses belong into the film
     linecache.cache[FILENAME] = (len(code), None, code.splitlines(True), FILENAME)  # so tracebacks show the line
+    ns, at_end, real_register = {}, [], atexit.register
+
+    def register(func, *args, **kwargs):  # what the program wants to do at its end; libraries keep their own
+        f = getattr(func, "__func__", func)
+        mine = getattr(f, "__module__", "__main__") in ("__main__", "builtins", None)
+        return (at_end.append((func, args, kwargs)), func)[1] if mine else real_register(func, *args, **kwargs)
+
+    atexit.register = register
     try:
-        exec(compile(code, FILENAME, "exec"), ns)
-    except SystemExit:
-        pass
+        try:
+            ns = _exec_main(code)
+        finally:
+            while at_end:
+                func, args, kwargs = at_end.pop()
+                func(*args, **kwargs)
+    except SystemExit as exc:
+        ns = sys.modules["__main__"].__dict__
+        if exc.code not in (None, 0) and not isinstance(exc.code, int):
+            print(exc.code, file=sys.stderr)
     except BaseException as exc:  # noqa: BLE001  - show every error to the learner
         result["ok"] = False
         if isinstance(exc, TooMuchOutput):
@@ -167,13 +689,20 @@ def run(code, stdin="", test=None):
         else:
             result["error"] = _short_traceback(exc)
     finally:
+        atexit.register = real_register
         builtins.input, sys.stdin = real_input, real_stdin
-        sys.stdout = real_stdout
+        sys.stdout, sys.stderr = real_stdout, real_stderr
     sys.stdout.flush()
+    sys.stderr.flush()
     if test and result["ok"]:
         sys.stdout = _Limited(real_stdout)
         ns["rerun"] = _make_rerun(code)
         ns["check_fn"], ns["check_cls"], ns["check_io"] = _make_checks(ns, code)
+        if re.match(r"\s*auto\(", test):
+            import cs_checks
+
+            cs_checks.LANG = lang
+            ns["auto"] = cs_checks.make(ns, code, sol, sys.modules[__name__])
         try:
             exec(compile(test, "check.py", "exec"), ns)
             result["test_ok"] = True
@@ -184,14 +713,27 @@ def run(code, stdin="", test=None):
             result["test_ok"] = False
             result["test_error"] = f"{type(exc).__name__}: {exc}"
         finally:
-            sys.stdout = real_stdout
+            sys.stdout, sys.stderr = real_stdout, real_stderr
     try:
         result["images"] = _figures()
-    except Exception:  # noqa: BLE001
+    except BaseException:  # noqa: BLE001
         pass
     turtle_mod = sys.modules.get("turtle")
     if turtle_mod is not None and hasattr(turtle_mod, "_export"):
         result["turtle"] = turtle_mod._export()
+        if not test and result["ok"]:
+            result["app"] = turtle_mod._live()
+    if not test:
+        result["files"] = _new_files(before)
+        for name in ("cs_web", "cs_gui"):
+            if name in sys.modules and result["app"] is None:
+                result["app"] = sys.modules[name].found(ns)
+    if real_main is not None:
+        sys.modules["__main__"] = real_main
+    if IN_BROWSER:
+        _loosen()
+    if _notes:
+        result["notes"] = list(_notes)
     return result
 
 
@@ -447,6 +989,8 @@ def _make_checks(ns, code):
                         args[i] = [build_list(v, lcls) for v in args[i]]
             first = args[0] if args else None
             res = fn(*args)
+            chains = [v for i, kind in enumerate(args_in or "") if i < len(args) and kind in "LCK" for v in (args[i] if kind == "K" else [args[i]])]
+            chains += [res] if out == "L" else list(res or []) if out == "K" else []
             if out == "L":
                 res = list_values(res)
             elif out == "T":
@@ -455,7 +999,7 @@ def _make_checks(ns, code):
                 res = None if res is None else [list_values(h) for h in res]
             elif out == "I":
                 res = _node_index(first, res)
-            return res, args
+            return res, args, chains
 
         return call
 
@@ -486,12 +1030,13 @@ def _make_checks(ns, code):
                 return list(a)
 
         def result(call, a):
-            res, args = call(*_copy(a))
+            res, args, chains = call(*_copy(a))
             if mutate is not None:
-                v = args[mutate]
+                res = args[mutate]
                 if args_in and mutate < len(args_in) and args_in[mutate] == "L":
-                    v = list_values(v)
-                return v
+                    res = list_values(res)
+            for head in chains:
+                _unlink(head)
             return res
 
         custom = None

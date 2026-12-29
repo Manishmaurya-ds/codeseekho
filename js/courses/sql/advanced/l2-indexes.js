@@ -123,7 +123,7 @@ Good targets: primary keys (automatic), **foreign-key columns** used in joins, c
     `Indexes muft nahi:
 - Har INSERT, UPDATE aur DELETE ko table ke **har index** ko bhi update karna padta hai, isliye bahut indexes se likhne-bhari tables dheemi ho jaati hain.
 - Wo disk jagah aur memory lete hain.
-- Chhoti tables par, ya jab query table ka bada hissa lautaye (jaise \`WHERE is_active = 1\` jahan 95% active hain), full scan tez hai aur optimizer index ko anदेखा karta hai (kam **selectivity**).
+- Chhoti tables par, ya jab query table ka bada hissa lautaye (jaise \`WHERE is_active = 1\` jahan 95% active hain), full scan tez hai aur optimizer index ko andekha karta hai (kam **selectivity**).
 
 Achhe targets: primary keys (apne aap), joins mein use hone wale **foreign-key columns**, baar-baar WHERE / ORDER BY ke columns, aur UNIQUE business keys. \`ANALYZE\` chalao taaki optimizer ke paas row-count statistics hon (\`sqlite_stat1\` mein), aur EXPLAIN se pehle aur baad mein naapo.`),
   other('Indexes in MySQL and PostgreSQL', 'MySQL aur PostgreSQL mein indexes', c`-- MySQL

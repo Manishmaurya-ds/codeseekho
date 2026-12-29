@@ -6,13 +6,15 @@ import { $, h, esc, copyText, toast } from './ui.js';
 import { runPython, stopPython, isReady as pyStarted } from './runners/python.js';
 import { runWeb } from './runners/web.js';
 import { runSql, sqlReady } from './runners/sql.js';
+import { runPg, pgReady, stopPg } from './runners/pg.js';
+import { DBS } from './runners/dbs.js';
 import { TABLES } from './runners/sql-seed.js';
 import { renderTurtle } from './runners/turtle-view.js';
 import * as store from './store.js';
 
-const LANG_LABEL = { python: 'Python', html: 'HTML', css: 'CSS', js: 'JavaScript', sql: 'SQL' };
-const FILE_NAME = { python: 'main.py', html: 'index.html', css: 'style.css', js: 'script.js', sql: 'query.sql' };
-const INDENT = { python: '    ', html: '  ', css: '  ', js: '  ', sql: '  ' };
+const LANG_LABEL = { python: 'Python', html: 'HTML', css: 'CSS', js: 'JavaScript', ts: 'TypeScript', jsx: 'JavaScript', sql: 'SQL' };
+const FILE_NAME = { python: 'main.py', html: 'index.html', css: 'style.css', js: 'script.js', ts: 'script.ts', jsx: 'App.jsx', sql: 'query.sql' };
+const INDENT = { python: '    ', html: '  ', css: '  ', js: '  ', ts: '  ', jsx: '  ', sql: '  ' };
 const SYMBOLS = {
   python: ['⇥', '(', ')', ':', '"', "'", '[', ']', '{', '}', '=', '+', '-', '*', '/', '<', '>', '#', '_', ',', '.'],
   js: ['⇥', '(', ')', '{', '}', ';', '"', "'", '`', '[', ']', '=', '=>', '+', '<', '>', '!', '&', '|', '.', ','],
@@ -20,12 +22,17 @@ const SYMBOLS = {
   css: ['⇥', '{', '}', ':', ';', '#', '.', '-', '(', ')', '%', '"', ',', '>', '*'],
   sql: ['*', ',', '(', ')', "'", '=', '<', '>', ';', '.', '%', '_'],
 };
+SYMBOLS.ts = ['⇥', ':', ...SYMBOLS.js.slice(1)];
+SYMBOLS.jsx = ['⇥', '<', '>', '/', ...SYMBOLS.js.slice(1).filter((x) => !/^[<>]$/.test(x))];
+const isJs = (lang) => /^(js|ts|jsx)$/.test(lang);
+let tsStarted = false;
 const isTouch = () => matchMedia('(pointer: coarse)').matches;
 
 const norm = (s) => String(s ?? '').replace(/\r/g, '').split('\n').map((l) => l.replace(/\s+$/, '')).join('\n').replace(/\n+$/, '');
 
 /**
- * opts: { lang, code, html, stdin, mode: 'example'|'exercise'|'playground', check: {expect, test}, key, onSolved, storageKey }
+ * opts: { lang, code, html, stdin, mode: 'example'|'exercise'|'playground', check: {expect, test, sol}, key, onSolved, storageKey,
+ *         files: what a Python program finds in its folder, argv, db: name of the database, pg: true for PostgreSQL }
  */
 export function createEditor(opts) {
   const lang = opts.lang;
@@ -37,7 +44,7 @@ export function createEditor(opts) {
     <div class="ed ${isEx ? 'ed-ex' : ''} ${opts.mode === 'playground' ? 'ed-play' : ''}" data-lang="${lang}">
       <div class="ed-head">
         <span class="ed-dots" aria-hidden="true"><i></i><i></i><i></i></span>
-        <span class="ed-lang">${FILE_NAME[lang] || lang}</span>
+        <span class="ed-lang">${FILE_NAME[lang] || lang}${opts.pg && lang === 'sql' ? ' · PostgreSQL' : ''}</span>
         <span class="ed-tools">
           <button type="button" class="icon-btn ed-copy" aria-label="${t('copy')}" title="${t('copy')}">${icon('copy')}</button>
           <button type="button" class="icon-btn ed-reset" aria-label="${t('reset')}" title="${t('reset')}">${icon('rotate')}</button>
@@ -73,8 +80,10 @@ export function createEditor(opts) {
   if (stdinTa && opts.stdin) stdinTa.value = opts.stdin;
   ta.value = saved ?? original;
 
-  if (/^(css|js)$/.test(lang) && opts.html && opts.mode !== 'playground') addPagePanel(root, opts.html, isEx && lang === 'css' && opts.html.replace(/<style data-cs>[\s\S]*?<\/style>/, '').trim().split('\n').length < 9);
-  if (lang === 'sql' && opts.mode !== 'playground') addTablePanel(root, `${original}\n${opts.check?.expect || ''}`, isEx);
+  if ((lang === 'css' || isJs(lang)) && opts.html && opts.mode !== 'playground') addPagePanel(root, opts.html, isEx && lang === 'css' && opts.html.replace(/<style data-cs>[\s\S]*?<\/style>/, '').trim().split('\n').length < 9);
+  if (opts.db && opts.db !== 'practice') addDbPanel(root, opts, isEx);
+  else if (lang === 'sql' && opts.mode !== 'playground') addTablePanel(root, `${original}\n${opts.check?.expect || ''}`, isEx);
+  const given = opts.files || opts.argv ? addFilesPanel(root, opts, isEx) : null;
 
   const stdinBox = $('.ed-stdin', root);
   const paint = () => {
@@ -155,22 +164,36 @@ export function createEditor(opts) {
       pre.append(span);
     },
     status(text) { status.textContent = String(text).slice(0, 90); },
+    /** A table (DataFrame) from display(): drawn in a box of its own, so that its styles stay inside. */
+    rich({ html }) {
+      const doc = new DOMParser().parseFromString(html, 'text/html');
+      doc.querySelectorAll('script, iframe, object, embed, link, meta, base').forEach((x) => x.remove());
+      doc.querySelectorAll('*').forEach((x) => [...x.attributes].forEach((a) => { if (/^on/i.test(a.name) || /^\s*javascript:/i.test(a.value)) x.removeAttribute(a.name); }));
+      const box = h('<div class="rich"></div>');
+      const inside = box.attachShadow({ mode: 'open' });
+      inside.innerHTML = '<style>:host{display:block;overflow-x:auto;color:#F2F2F7;font:400 14px/1.5 Inter,system-ui,sans-serif}table{border-collapse:collapse;border:0;margin:2px 0}th,td{padding:7px 12px;border:0;border-bottom:1px solid rgba(255,255,255,.08);text-align:right;white-space:nowrap}thead th{color:#A1A1A6;font-weight:600;background:#26262C;border-bottom-color:rgba(255,255,255,.16)}tbody th{color:#A1A1A6;font-weight:500}p{margin:6px 0 0;color:#8E8E93;font-size:12.5px}</style>';
+      inside.append(...doc.head.querySelectorAll('style'), ...doc.body.childNodes);
+      outBox.append(box);
+      term = null; // what is printed next goes below the table
+    },
   };
 
   let running = false;
   const setRunning = (on) => {
     running = on;
     root.classList.toggle('is-running', on);
-    runBtn.innerHTML = on && lang === 'python'
+    const canStop = lang === 'python' || (lang === 'sql' && opts.pg);
+    runBtn.innerHTML = on && canStop
       ? `${icon('player-stop')}<span>${t('stop')}</span>`
       : `${icon('player-play')}<span>${on ? t('running') : t('run')}</span>`;
-    runBtn.disabled = on && lang !== 'python';
+    runBtn.disabled = on && !canStop;
     if (checkBtn) checkBtn.disabled = on;
   };
 
   async function execute(withCheck) {
     if (running) {
       if (lang === 'python') { stopPython(); status.textContent = t('stop'); }
+      if (opts.pg && lang === 'sql') { stopPg(); status.textContent = t('stop'); }
       return null;
     }
     clearOut();
@@ -185,16 +208,22 @@ export function createEditor(opts) {
     try {
       if (lang === 'python') {
         if (!pyStarted()) status.textContent = t('loadingPython');
-        const res = await runPython(code, { stdin: stdinTa?.value || '', test: check.test || null }, out);
+        const res = await runPython(code, { stdin: stdinTa?.value || '', test: check.test || null, sol: check.sol || null, files: given ? (withCheck ? opts.files : given()) : null, argv: opts.argv || null, db: opts.db || null, keep: opts.mode === 'playground' }, out);
         if (res.error) out.write(res.too_much ? t('tooMuchOutput') : res.tooDeep ? t('tooDeep') : res.error, 'err');
         (res.images || []).forEach((b64) => outBox.append(h(`<img class="plot" alt="Chart made by your program" src="data:image/png;base64,${b64}">`)));
         if (res.turtle) {
           const fresh = store.countRun('turtle');
           celebrate(fresh);
-          await renderTurtle(outBox, res.turtle);
+          await renderTurtle(outBox, res.turtle, res.app?.kind === 'turtle' && !withCheck ? res.app : null, out);
         } else celebrate(store.countRun());
-        const printed = $('.term-body', outBox)?.textContent ?? '';
-        if (!res.error && !printed && !res.images?.length && !res.turtle) out.write(t('noOutput'), 'muted');
+        const printed = [...outBox.querySelectorAll('.term-body')].map((x) => x.textContent).join('');
+        if (!res.error && !printed && !res.images?.length && !res.turtle && !res.app && !res.files?.length && !$('.rich', outBox)) {
+          if (!withCheck || !check.test) out.write(t('noOutput'), 'muted');
+          else if (/\b(import|from) (tkinter|flask|fastapi|django)\b/.test(code)) out.write(t('pressRun'), 'muted');
+        }
+        outBox.querySelectorAll('.term-body').forEach(keepColumns);
+        if (res.files?.length) outBox.append(madeFiles(res.files, !res.images?.length));
+        if (res.app && res.app.kind !== 'turtle' && !withCheck) outBox.append((await import('./apps.js')).openApp(res.app, out));
         // A program that prints a web page: show the page as well.
         if (!res.error && /^\s*<(!doctype|html|head|body|header|main|section|article|div|h1|table|ul|ol|form|svg|style)\b/i.test(printed)) {
           const page = h('<div class="frame-wrap"></div>');
@@ -209,31 +238,32 @@ export function createEditor(opts) {
           } else verdict = !res.error;
         }
       } else if (lang === 'sql') {
-        if (!sqlReady()) status.textContent = t('loadingSql');
-        const res = await runSql(code, { expect: withCheck ? check.expect : null });
+        if (!(opts.pg ? pgReady() : sqlReady())) status.textContent = t(opts.pg ? 'loadingPg' : 'loadingSql');
+        const res = await (opts.pg ? runPg : runSql)(code, { expect: withCheck ? check.expect : null, probe: withCheck ? check.probe : null, db: opts.db || 'practice' });
         renderSql(res);
         celebrate(store.countRun());
-        if (withCheck) verdict = !!res.testOk;
+        if (withCheck) { verdict = !!res.testOk; if (!verdict && res.note) note = tr(res.note); }
       } else {
-        const showFrame = lang !== 'js' || opts.preview || !!opts.html;
+        if (lang === 'ts' && !tsStarted) { status.textContent = t('loadingTs'); tsStarted = true; }
+        const showFrame = lang === 'jsx' || !isJs(lang) || opts.preview || !!opts.html;
         let host = outBox;
         if (showFrame) { host = h('<div class="frame-wrap"></div>'); outBox.append(host); } else { host = h('<div class="offscreen-host"></div>'); outBox.append(host); }
         const logs = [];
         const res = await runWeb({
-          lang, code, html: opts.html || '', test: withCheck ? check.test || null : null, showFrame, host, settle: withCheck && lang !== 'css' ? 350 : 0,
-          onLog: (level, text) => { logs.push(text); out.write(`${text}\n`, level === 'error' ? 'err' : level === 'warn' ? 'warn' : ''); },
+          lang, code, html: opts.html || '', test: withCheck ? check.test || null : null, types: withCheck ? check.types : undefined, showFrame, host, settle: withCheck && check.expect != null ? 350 : 0,
+          onLog: (level, text) => { logs.push(text); $('.nothing', outBox)?.remove(); out.write(`${text}\n`, level === 'error' ? 'err' : level === 'warn' ? 'warn' : ''); },
           onClear: () => { if (term) $('.term-body', term).replaceChildren(); },
-          onTitle: showFrame && lang !== 'js' ? (title, tabIcon, frame) => browserBar(host, frame, title, tabIcon, whole(lang, code, opts.html)) : null,
+          onTitle: showFrame && !isJs(lang) ? (title, tabIcon, frame) => browserBar(host, frame, title, tabIcon, whole(lang, code, opts.html)) : null,
         });
-        if (lang === 'js' && !showFrame && !res.logs.length) out.write(t('noOutput'), 'muted');
+        if (isJs(lang) && !showFrame && !res.logs.length) out.write(t('noOutput'), 'muted nothing');
         celebrate(store.countRun());
         if (withCheck) {
           if (check.expect != null) verdict = norm(res.logs.filter((l) => l.level !== 'error').map((l) => l.text).join('\n')) === norm(check.expect);
-          else if (check.test) { verdict = !!res.testOk; if (!verdict && res.testSay) note = res.testSay; }
+          else if (check.test || check.types) { verdict = !!res.testOk; if (!verdict && res.testSay) note = res.testSay; }
           else verdict = true;
         }
       }
-      if (!withCheck) status.textContent = `${((performance.now() - started) / 1000).toFixed(2)}s`;
+      status.textContent = withCheck ? '' : `${((performance.now() - started) / 1000).toFixed(2)}s`;
     } catch (err) {
       out.write(`${err.message || err}\n`, 'err');
       if (err.message !== 'Stopped.') out.write('Check your internet connection and press Run again.', 'muted');
@@ -248,17 +278,10 @@ export function createEditor(opts) {
   }
 
   function renderSql(res) {
-    if (res.error) { out.write(res.error, 'err'); return; }
-    if (!res.results.length) {
-      out.write(`Done. ${res.changed} row${res.changed === 1 ? '' : 's'} changed.`, 'muted');
-      return;
-    }
-    res.results.forEach((r) => {
-      const table = h(`<div class="sql-result"><div class="sql-meta">${r.values.length} row${r.values.length === 1 ? '' : 's'}</div>
-        <div class="sql-scroll"><table><thead><tr>${r.columns.map((c) => `<th>${esc(c)}</th>`).join('')}</tr></thead>
-        <tbody>${r.values.map((row) => `<tr>${row.map((v) => `<td class="${v === null ? 'null' : typeof v === 'number' ? 'num' : ''}">${v === null ? 'NULL' : esc(v)}</td>`).join('')}</tr>`).join('')}</tbody></table></div></div>`);
-      outBox.append(table);
-    });
+    (res.notices || []).forEach((n) => out.write(`${n}\n`, 'warn'));
+    res.results.forEach((r) => outBox.append(sqlTable(r)));
+    if (res.error) { term = null; out.write(res.error, 'err'); return; }
+    if (!res.results.length) out.write(res.tags ? res.tags.filter(Boolean).join('\n') || 'OK' : `Done. ${res.changed} row${res.changed === 1 ? '' : 's'} changed.`, 'muted');
   }
 
   function showVerdict(ok, note = '') {
@@ -293,7 +316,117 @@ export function createEditor(opts) {
   };
 }
 
-/** XP pop and badge toast. Kept in one place so every reward looks the same. */
+/** One table of results. PostgreSQL sends numbers as { n: '12.50' }, so that no digit gets lost. */
+function sqlTable(r, name = '') {
+  const cell = (v) => (v === null ? '<td class="null">NULL</td>' : typeof v === 'object' ? `<td class="num">${esc(v.n)}</td>` : `<td class="${typeof v === 'number' ? 'num' : ''}">${esc(v)}</td>`);
+  return h(`<div class="sql-result"><div class="sql-meta">${name ? `<b>${esc(name)}</b> · ` : ''}${r.values.length} row${r.values.length === 1 ? '' : 's'}</div>
+    <div class="sql-scroll"><table><thead><tr>${r.columns.map((c) => `<th>${esc(c)}</th>`).join('')}</tr></thead>
+    <tbody>${r.values.map((row) => `<tr>${row.map(cell).join('')}</tr>`).join('')}</tbody></table></div></div>`);
+}
+
+/** Printed tables (DataFrames, columns made with spaces) scroll sideways; everything else wraps. */
+function keepColumns(pre) {
+  const lines = pre.textContent.split('\n');
+  const wide = lines.filter((l) => / {2,}\S/.test(l.trimStart()) || /^\s*[|+┌├└│]/.test(l)).length;
+  pre.classList.toggle('wide', wide >= 2 && wide >= lines.filter((l) => l.trim()).length * 0.4);
+}
+
+const kb = (n) => (n < 1000 ? `${n} B` : n < 1e6 ? `${(n / 1000).toFixed(n < 1e4 ? 1 : 0)} KB` : `${(n / 1e6).toFixed(1)} MB`);
+/** The files that a program has written: to look at and to save. */
+function madeFiles(files, show) {
+  const box = h(`<div class="made"><p class="term-head">${icon('folder')}${t('madeFiles')}</p></div>`);
+  files.forEach((f) => {
+    const ext = f.name.split('.').pop().toLowerCase();
+    const type = { png: 'image/png', jpg: 'image/jpeg', jpeg: 'image/jpeg', gif: 'image/gif', svg: 'image/svg+xml', pdf: 'application/pdf', html: 'text/html', wav: 'audio/wav', mp3: 'audio/mpeg' }[ext];
+    const bytes = f.b64 === undefined ? null : Uint8Array.from(atob(f.b64), (c) => c.charCodeAt(0));
+    const row = h(`<details class="made-file"><summary>${icon(type?.startsWith('image') ? 'photo' : 'file-text')}<b>${esc(f.name)}</b><small>${kb(f.size)}</small>${bytes ? `<a class="made-save" aria-label="${t('saveFile')} ${esc(f.name)}" title="${t('saveFile')}">${icon('download')}</a>` : ''}</summary><div></div></details>`);
+    const save = $('.made-save', row);
+    if (save) { save.href = URL.createObjectURL(new Blob([bytes], { type: type || 'application/octet-stream' })); save.download = f.name.split('/').pop(); save.addEventListener('click', (e) => e.stopPropagation()); }
+    row.addEventListener('toggle', () => {
+      const body = $('div', row);
+      if (!row.open || body.childNodes.length) return;
+      if (type?.startsWith('image') && save) { body.append(h(`<img class="plot" alt="${esc(f.name)}" src="${save.href}">`)); return; }
+      if (type?.startsWith('audio') && save) { body.append(h(`<audio class="made-audio" controls src="${save.href}"></audio>`)); return; }
+      if (ext === 'pdf' && save) { body.append(h(navigator.pdfViewerEnabled ? `<iframe class="pdf-view" title="${esc(f.name)}" src="${save.href}#toolbar=0&navpanes=0&view=FitH"></iframe>` : `<a class="btn ghost pdf-open" href="${save.href}" target="_blank" rel="noopener">${t('openPdf')}</a>`)); return; }
+      const text = bytes && !/^(xlsx|docx|zip|gz|db|sqlite3?|pkl|npy|npz|pdf|parquet)$/.test(ext) ? new TextDecoder().decode(bytes.slice(0, 20000)) : null;
+      body.append(h(`<pre class="term-body wide">${text === null || text.includes('\u0000') ? t('noPreview') : esc(text)}</pre>`));
+    });
+    box.append(row);
+    if (show && type && ext !== 'html' && bytes) { row.open = true; show = false; } // the first picture or PDF is shown at once
+  });
+  return box;
+}
+
+/** What a Python program finds in its folder, and the words after its name (sys.argv). Small files can be edited. Returns a function that gives the present texts. */
+function addFilesPanel(root, opts, open) {
+  const files = opts.files || {};
+  const names = Object.keys(files);
+  const box = h(`<details class="ed-tables ed-files" ${open || names.some((n) => typeof files[n] === 'string') ? 'open' : ''}>
+    <summary>${icon('folder')}<span class="ed-tables-label">${t(names.length ? 'filesHere' : 'startedWith')}</span>
+      <span class="ed-tables-list">${names.map((n) => `<b>${esc(n)}</b>`).join(' ')}${opts.argv ? `<span class="ed-cmd">$ python main.py ${esc(opts.argv.join(' '))}</span>` : ''}</span></summary>
+    <div class="ed-tables-rows"></div></details>`);
+  const now = {};
+  names.forEach((n) => {
+    const x = files[n];
+    now[n] = x;
+    if (typeof x === 'string') {
+      const area = h(`<label class="ed-file"><span>${esc(n)}</span><textarea spellcheck="false" autocapitalize="off" rows="${Math.min(8, x.split('\n').length + (x.endsWith('\n') ? 0 : 1))}"></textarea></label>`);
+      const ta = $('textarea', area);
+      ta.value = x;
+      ta.addEventListener('input', () => { now[n] = ta.value; });
+      $('.ed-tables-rows', box).append(area);
+    } else if (x.data) {
+      const part = h(`<div class="ed-file"><span>${esc(n)} <a href="data/${esc(x.data)}" download="${esc(n)}">${icon('download')}${t('saveFile')}</a></span><pre>…</pre></div>`);
+      $('.ed-tables-rows', box).append(part);
+      let seen = false;
+      const show = () => {
+        if (seen || !box.open) return;
+        seen = true;
+        fetch(`data/${x.data}`).then((r) => r.text()).then((text) => {
+          const l = text.replace(/\n$/, '').split('\n');
+          $('pre', part).textContent = l.slice(0, 7).join('\n') + (l.length > 7 ? `\n… (${l.length} ${t('linesWord')})` : '');
+        }).catch(() => { seen = false; });
+      };
+      box.addEventListener('toggle', show);
+      show();
+    }
+  });
+  $('.ed-head', root).after(box);
+  return () => now;
+}
+
+/** Below the head of the editor: the tables of the practice database that this lesson uses. */
+function addDbPanel(root, opts, open) {
+  const box = h(`<details class="ed-tables ed-db" ${open ? 'open' : ''}><summary>${icon('database')}<span class="ed-tables-label">${t('database')} <b>${esc(opts.db)}</b></span><span class="ed-tables-list"></span></summary><div class="ed-tables-rows"></div></details>`);
+  $('.ed-head', root).after(box);
+  DBS[opts.db]?.().then(({ default: d }) => {
+    const list = $('.ed-tables-list', box);
+    const all = Object.keys(d.tables);
+    const text = `${opts.code || ''}\n${opts.check?.expect || ''}\n${opts.check?.sol || ''}`;
+    const used = all.filter((n) => new RegExp(`\\b${n}\\b`, 'i').test(text));
+    const line = (n) => `<button type="button" data-t="${n}"><b>${n}</b> (${d.tables[n].split(', ').map((c) => (d.keys?.[n]?.includes(c) ? `<u>${c}</u>` : c)).join(', ')})</button>`;
+    const paint = (names) => { list.innerHTML = names.map(line).join('') + (names.length < all.length ? `<button type="button" class="more" data-all="1">${t('allTables')} (${all.length})</button>` : ''); };
+    paint(used.length ? used : all);
+    const rows = $('.ed-tables-rows', box);
+    list.addEventListener('click', async (e) => {
+      const b = e.target.closest('button');
+      if (!b) return;
+      e.preventDefault();
+      if (b.dataset.all) { paint(all); return; }
+      const n = b.dataset.t;
+      box.open = true;
+      const had = $(`[data-rows="${n}"]`, rows);
+      if (had) { had.remove(); return; }
+      const wait = h(`<div data-rows="${n}" class="sql-meta">…</div>`);
+      rows.prepend(wait);
+      const res = await runSql(`SELECT * FROM ${n}`, { db: opts.db });
+      const table = sqlTable(res.results[0], n);
+      table.dataset.rows = n;
+      wait.replaceWith(table);
+    });
+  });
+}
+
 /** In SQL lessons: which tables the query uses, their columns, and (on tap) every row, so learners know the data. */
 function addTablePanel(root, src, open) {
   const used = Object.keys(TABLES).filter((n) => new RegExp(`\\b${n}\\b`, 'i').test(src));
@@ -310,11 +443,7 @@ function addTablePanel(root, src, open) {
     body.textContent = '…';
     const res = await runSql(used.map((n) => `SELECT * FROM ${n};`).join('\n'));
     body.textContent = '';
-    res.results.forEach((r, i) => {
-      body.append(h(`<div class="sql-result"><div class="sql-meta"><b>${used[i]}</b> · ${r.values.length} rows</div>
-        <div class="sql-scroll"><table><thead><tr>${r.columns.map((c) => `<th>${esc(c)}</th>`).join('')}</tr></thead>
-        <tbody>${r.values.map((row) => `<tr>${row.map((v) => `<td class="${v === null ? 'null' : typeof v === 'number' ? 'num' : ''}">${v === null ? 'NULL' : esc(v)}</td>`).join('')}</tr>`).join('')}</tbody></table></div></div>`));
-    });
+    res.results.forEach((r, i) => body.append(sqlTable(r, used[i])));
   };
   box.addEventListener('toggle', () => { if (box.open) load(); });
   if (open) load();
@@ -348,7 +477,8 @@ function tidyHtml(html) {
 /** Above a CSS editor: the HTML it styles, and the styles that are there already. */
 function addPagePanel(root, html, open) {
   const base = (html.match(/<style data-cs>([\s\S]*?)<\/style>/) || [])[1];
-  const text = tidyHtml(html.replace(/<style data-cs>[\s\S]*?<\/style>\s*/, '').trim());
+  const text = tidyHtml(html.replace(/<(style|script) data-cs>[\s\S]*?<\/\1>\s*/g, '').trim());
+  if (!text) return;
   const box = h(`<details class="ed-tables ed-page" ${open ? 'open' : ''}>
     <summary>${icon('brand-html5')}<span class="ed-tables-label">${t('pageHtml')}</span></summary>
     <div class="ed-tables-rows"><pre>${highlight(text, 'html')}</pre>${base ? `<details><summary>${t('pageCss')}</summary><pre>${highlight(base.replace(/^\s*@layer base \{\n?|\n?\}\s*$/g, '').replace(/^ {2}/gm, ''), 'css')}</pre></details>` : ''}</div></details>`);
@@ -389,7 +519,7 @@ export function showResult(code, lang = 'html', html = '') {
   const near = new IntersectionObserver((list) => {
     if (on || !list.at(-1).isIntersecting) return;
     on = true;
-    runWeb({ lang, code, html, host, onTitle: (title, tabIcon, frame) => { browserBar(host, frame, title, tabIcon, whole(lang, code, html)); host.style.minHeight = ''; } });
+    runWeb({ lang, code, html, host, onTitle: isJs(lang) ? () => { host.style.minHeight = '0'; } : (title, tabIcon, frame) => { browserBar(host, frame, title, tabIcon, whole(lang, code, html)); host.style.minHeight = '0'; } });
   }, { rootMargin: '400px' });
   const far = new IntersectionObserver((list) => {
     if (!on || list.at(-1).isIntersecting || host.classList.contains('is-full')) return;
@@ -402,6 +532,7 @@ export function showResult(code, lang = 'html', html = '') {
   return host;
 }
 
+/** XP pop and badge toast. Kept in one place so every reward looks the same. */
 export function celebrate(badges = [], xp = 0, anchor = null) {
   if (xp && anchor) {
     const r = anchor.getBoundingClientRect();

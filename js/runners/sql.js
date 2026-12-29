@@ -2,7 +2,9 @@
 import { CONFIG } from '../config.js';
 import { loadScript } from '../ui.js';
 import { SEED } from './sql-seed.js';
+import { DBS } from './dbs.js';
 import { addSqlFunctions } from './sql-extras.js';
+import { ordered, resultDiff, stateDiff, probeDiff } from './sql-compare.js';
 import { t } from '../i18n.js';
 
 const MAX_ROWS = 20000; // a recursive query without an end would fill the memory and freeze the page
@@ -39,18 +41,36 @@ function execAll(db, code) {
   return out;
 }
 
-function freshDb(S) {
+function freshDb(S, seed) {
   const db = new S.Database();
   addSqlFunctions(db);
-  db.run(SEED);
+  db.run(seed);
   return db;
 }
 
-/** Returns { results: [{columns, values}], changed, error }. */
-export async function runSql(code, { expect = null } = {}) {
+/** All tables and views with their rows, and the names of the indexes: for commands that give no table. */
+function stateOf(db) {
+  const out = {};
+  const names = db.exec("SELECT name FROM sqlite_master WHERE type IN ('table', 'view') AND name NOT LIKE 'sqlite_%' ORDER BY name")[0]?.values || [];
+  for (const [n] of names) {
+    const q = `"${n.replace(/"/g, '""')}"`;
+    out[n] = { columns: db.exec(`SELECT name FROM pragma_table_info('${n.replace(/'/g, "''")}')`)[0]?.values.map((r) => r[0]) || [], values: db.exec(`SELECT * FROM ${q}`)[0]?.values || [] };
+  }
+  const idx = db.exec("SELECT name || ' on ' || tbl_name FROM sqlite_master WHERE type = 'index' AND name NOT LIKE 'sqlite_%' ORDER BY 1")[0]?.values || [];
+  if (idx.length) out.index = { columns: ['name'], values: idx };
+  return out;
+}
+const tries = (db, probes) => probes.map((q) => { try { return { result: execAll(db, q).at(-1) }; } catch (e) { return { error: String(e.message || e) }; } });
+
+/**
+ * db: name of the practice database. expect: the solution. probe: commands that try what the learner made.
+ * Returns { results: [{columns, values}], changed, error, testOk, note }.
+ */
+export async function runSql(code, { expect = null, probe = null, db: name = 'practice' } = {}) {
   const S = await engine();
-  const db = freshDb(S);
-  const out = { results: [], changed: 0, error: null, testOk: undefined };
+  const seed = name === 'practice' ? SEED : (await DBS[name]()).default.seed;
+  const db = freshDb(S, seed);
+  const out = { results: [], changed: 0, error: null, testOk: undefined, note: null };
   const changes = () => db.exec('SELECT total_changes()')[0].values[0][0];
   const before = changes(); // the practice data itself was inserted too
   try {
@@ -59,29 +79,22 @@ export async function runSql(code, { expect = null } = {}) {
   } catch (e) {
     out.error = String(e.message || e);
   }
-  if (expect && !out.error) {
-    const ref = freshDb(S);
-    try {
-      const want = execAll(ref, expect);
-      out.testOk = sameResult(out.results.at(-1), want.at(-1), !/order\s+by/i.test(expect));
-    } catch {
-      out.testOk = false;
-    }
-    ref.close();
-  } else if (expect) {
+  if (expect) {
     out.testOk = false;
+    if (!out.error) {
+      const ref = freshDb(S, seed);
+      try {
+        const want = execAll(ref, expect);
+        if (want.length) out.note = resultDiff(out.results.at(-1), want.at(-1), ordered(expect));
+        else if (!probe) out.note = stateDiff(stateOf(db), stateOf(ref));
+        if (!out.note && probe) out.note = probeDiff(tries(db, probe), tries(ref, probe), probe);
+        out.testOk = !out.note;
+      } catch (e) {
+        out.note = { en: String(e.message || e), hi: String(e.message || e) };
+      }
+      ref.close();
+    }
   }
   db.close();
   return out;
-}
-
-/** Same rows and values. When the reference query has no ORDER BY, row order doesn't matter. */
-function sameResult(a, b, anyOrder) {
-  if (!a && !b) return true;
-  if (!a || !b) return false;
-  const rows = (r) => r.values.map((v) => JSON.stringify(v));
-  const x = rows(a);
-  const y = rows(b);
-  if (anyOrder) { x.sort(); y.sort(); }
-  return JSON.stringify(x) === JSON.stringify(y);
 }

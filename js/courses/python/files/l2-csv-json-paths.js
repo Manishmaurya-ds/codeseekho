@@ -66,6 +66,7 @@ with open("marks.csv", newline="", encoding="utf-8") as f:
 - **Line 11** file dekho: "Pune, MH" apne aap **quote** hua kyunki usme comma hai. \`.split(",")\` se lines todna yahan toot jaata; csv module nahi.
 - **Line 13–17** \`next(reader)\` header row leta hai; loop har data row unpack karta hai. CSV values hamesha **strings** hoti hain, isliye numbers \`int()\` se badlo.` } },
     { title: { en: 'DictReader and DictWriter', hi: 'DictReader aur DictWriter' },
+      files: { 'marks.csv': 'name,city,marks\nAsha,Delhi,91\nRavi,"Pune, MH",78\nMeera,Delhi,85\n' },
       code: c`import csv
 
 with open("marks.csv", newline="", encoding="utf-8") as f:

@@ -10,7 +10,7 @@
 import { highlight } from './highlight.js';
 import { icon } from './icons.js';
 import { t, tr } from './i18n.js';
-import { md } from './md.js';
+import { codeSpans, md } from './md.js';
 import * as store from './store.js';
 import { $, $$, h, esc } from './ui.js';
 import { celebrate } from './editor.js';
@@ -96,7 +96,7 @@ export function renderQuiz(items, lesson, ctx) {
       q.options.forEach((o, i) => {
         const b = h(`<button type="button" class="q-opt" aria-pressed="false"><span class="q-letter">${LETTERS[i]}</span><span class="q-otext"></span></button>`);
         const text = optText(o);
-        $('.q-otext', b).innerHTML = text.includes('`') ? esc(text).replace(/`([^`]+)`/g, '<code>$1</code>') : codey && typeof o === 'string' ? `<code>${esc(text)}</code>` : esc(text);
+        $('.q-otext', b).innerHTML = text.includes('`') ? codeSpans(esc(text)) : codey && typeof o === 'string' ? `<code>${esc(text)}</code>` : esc(text);
         b.addEventListener('click', () => {
           if (kind === 'mcq') {
             $$('.q-opt', opts).forEach((x) => x.classList.remove('picked', 'bad'));

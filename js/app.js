@@ -43,7 +43,7 @@ function shell() {
     </div>
     <p class="foot-review">${icon('mail')}<span>${getLang() === 'hi' ? 'Apna review ya suggestion yahan bhejo:' : 'Please write your review or suggestion to'}
       <a href="mailto:Manishmaurya.ds@gmail.com?subject=CodeSeekho%20review">Manishmaurya.ds@gmail.com</a></span></p>
-    <p class="foot-links"><a href="${CONFIG.github}" target="_blank" rel="noopener">${icon('external-link')}Open source on GitHub</a>
+    <p class="foot-links"><a href="${CONFIG.github}" target="_blank" rel="noopener">${icon('external-link')}Source code on GitHub</a>
       <span>Free forever. No sign-up.</span></p>`;
 }
 
@@ -111,7 +111,7 @@ function viewHome() {
     <section class="blobs hero">
       <div class="hero-copy">
         <div class="hero-kicker">
-          <p>${hi ? 'Free aur open source. Made in India 🇮🇳' : 'Free and open source. Made in India 🇮🇳'}</p>
+          <p>${hi ? 'Sabke liye free. Made in India 🇮🇳' : 'Free for everyone. Made in India 🇮🇳'}</p>
           <p>${t('madeBy')} <span class="heart" aria-label="love">❤️</span> ${t('by')} <strong>Manish Kumar Maurya</strong></p>
         </div>
         <h1>${hi ? 'Coding seekho.<br><span class="grad">Seedha browser mein.</span>' : 'Learn to code.<br><span class="grad">Right in your browser.</span>'}</h1>
@@ -228,7 +228,7 @@ function renderBlock(b, lesson, ctx = { ex: 0, example: 0, q: 0, subs: [] }) {
       ed.el.classList.add('static');
       return ed.el;
     }
-    const ed = createEditor({ lang, code: b.code, html: b.html, stdin: b.stdin, preview: b.preview, mode: 'example' });
+    const ed = createEditor({ lang, code: b.code, html: b.html, stdin: b.stdin, preview: b.preview, files: b.files, argv: b.argv, db: b.db, pg: b.pg, mode: 'example' });
     if (!b.title) return ed.el;
     ctx.example += 1;
     const card = h(`<div class="example"><p class="ex-title"><span class="ex-n">${t('example')} ${ctx.example}</span><span>${esc(tr(b.title))}</span></p></div>`);
@@ -244,6 +244,8 @@ function renderBlock(b, lesson, ctx = { ex: 0, example: 0, q: 0, subs: [] }) {
     const wrap = h(`<section class="exercise">
       <h3>${icon('target')}${numbered ? `${t('exercise')} ${ctx.ex}` : t('tryIt')}</h3>
       <div class="prose">${md(tr(x.task))}</div>
+      ${x.shape ? shapeTable(x.shape) : ''}
+      ${x.goal ? `<figure class="goal-pic"><img alt="${t('goalPic')}" src="data:image/webp;base64,${x.goal}" loading="lazy" decoding="async"><figcaption>${t('goalPic')}</figcaption></figure>` : ''}
       <div class="ex-help">
         ${x.hint ? `<details><summary>${icon('bulb')}${t('hint')}</summary><div class="prose">${md(tr(x.hint))}</div></details>` : ''}
         ${x.solution ? `<details class="sol"><summary>${icon('eye')}${t('solution')}</summary><pre class="sol-code"></pre></details>` : ''}
@@ -251,13 +253,21 @@ function renderBlock(b, lesson, ctx = { ex: 0, example: 0, q: 0, subs: [] }) {
     </section>`);
     if (x.solution) $('.sol-code', wrap).textContent = x.solution;
     const ed = createEditor({
-      lang, code: x.starter ?? '', html: x.html, stdin: x.stdin, preview: x.preview, mode: 'exercise', key,
-      check: { expect: x.expect, test: x.test }, storageKey: `codeseekho:ex:${key}`,
+      lang, code: x.starter ?? '', html: x.html, stdin: x.stdin, preview: x.preview, files: x.files, argv: x.argv, db: x.db, pg: x.pg, mode: 'exercise', key,
+      check: { expect: x.expect ?? (lang === 'sql' ? x.solution : undefined), test: x.test, types: x.types, sol: x.solution, probe: x.probe }, storageKey: `codeseekho:ex:${key}`,
     });
     $('.ex-help', wrap).before(ed.el);
     return wrap;
   }
   return h('<div></div>');
+}
+
+/** The table that a SQL task asks for: its columns, its number of rows and how it begins. */
+function shapeTable(s) {
+  const row = (r) => `<tr>${r.map((v) => (v === null ? '<td class="null">NULL</td>' : `<td>${esc(v)}</td>`)).join('')}</tr>`;
+  return `<div class="shape"><p>${icon('table')}${t('shape', { n: `${s.n} row${s.n === 1 ? '' : 's'}` })}</p>
+    <div class="sql-scroll"><table><thead><tr>${s.c.map((c) => `<th>${esc(c)}</th>`).join('')}</tr></thead>
+    ${s.r ? `<tbody>${s.r.map(row).join('')}<tr class="more"><td colspan="${s.c.length}">…</td></tr></tbody>` : ''}</table></div></div>`;
 }
 
 /** Puts the blocks of a loaded lesson on the page, with a list of its parts on top. */

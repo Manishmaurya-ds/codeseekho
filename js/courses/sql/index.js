@@ -60,6 +60,7 @@ import interviewMedium from './practice/l2-interview-medium.js';
 import interviewHard from './practice/l3-interview-hard.js';
 import interview from './practice/l4-interview.js';
 import caseStudies from './practice/l5-case-studies.js';
+import { practiceSections } from './extra.js';
 
 export const sqlSections = [
   { title: { en: 'Getting started', hi: 'Shuruaat' }, lessons: [intro, select, types] },
@@ -75,6 +76,7 @@ export const sqlSections = [
   { title: { en: 'Designing tables', hi: 'Tables design karna' }, lessons: [createTable, keys, alterDrop, normalization] },
   { title: { en: 'Advanced SQL', hi: 'Advanced SQL' }, lessons: [views, indexes, transactions, triggers, json, regex, procedures, security, metadata, admin] },
   { title: { en: 'Practice and interviews', hi: 'Practice aur interviews' }, lessons: [interviewEasy, interviewMedium, interviewHard, interview, caseStudies] },
+  ...practiceSections,
 ];
 
 // Old short lessons whose topics are now covered by the detailed lessons above.

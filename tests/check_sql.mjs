@@ -1,60 +1,49 @@
-// Checks every SQL block with sql.js, the same engine the browser uses.
-//   node tests/check_sql.mjs            (needs `npm install sql.js@1.12.0`; set SQLJS=/path/to/node_modules/sql.js)
-//   ONLY=lesson-id,lesson-id node tests/check_sql.mjs
-// Examples must run (and match `rows` when given); exercise solutions must give the same result as `expect`
-// (row order matters only when expect has ORDER BY); the starter must NOT already pass; quiz answers marked
-// out: 'rows' / 'value' must be right.
-import { createRequire } from 'module';
-import { execFileSync } from 'child_process';
-import { SEED } from '../js/runners/sql-seed.js';
-import { addSqlFunctions } from '../js/runners/sql-extras.js';
-const require = createRequire(import.meta.url);
-const initSqlJs = require(process.env.SQLJS || 'sql.js');
-const S = await initSqlJs();
-const only = process.env.ONLY ? new Set(process.env.ONLY.split(',')) : null;
-const blocks = JSON.parse(execFileSync('node', ['tests/dump_courses.mjs'], { maxBuffer: 1 << 28 }))
-  .filter((b) => b.lang === 'sql' && (!only || only.has(b.lesson)));
-function run(sql) {
-  const db = new S.Database(); addSqlFunctions(db); db.run(SEED);
-  // Like db.exec, but a SELECT that returns no rows still counts as a (empty) result.
-  let last = null;
-  try {
-    for (const st of db.iterateStatements(sql)) {
-      const rows = [];
-      while (st.step()) rows.push(st.get());
-      if (st.getColumnNames().length) last = rows;
-      st.free();
-    }
-    return last;
-  } finally { db.close(); }
+// Checks every SQL block with the engines and the comparison of the site: sql.js (SQLite) and PGlite (PostgreSQL).
+//   npm install sql.js@1.12.0 @electric-sql/pglite@0.5.17
+//   node tests/check_sql.mjs [lesson | les* ...]
+// Examples must run (and match `rows` when given), an answer must be accepted, the text in the editor at the beginning must not,
+// quiz answers marked out: 'rows' / 'value' must be right.
+import path from 'node:path';
+import { createRequire } from 'node:module';
+import { execFileSync } from 'node:child_process';
+import { fileURLToPath, pathToFileURL } from 'node:url';
+
+const root = path.join(path.dirname(fileURLToPath(import.meta.url)), '..');
+// What the SQL runner expects from a browser.
+const init = createRequire(import.meta.url)(process.env.SQLJS || 'sql.js');
+globalThis.window = { initSqlJs: () => init() };
+globalThis.document = { createElement: () => ({}), head: { append: (s) => setTimeout(() => s.onload(), 0) }, documentElement: {} };
+globalThis.localStorage = { getItem: () => null, setItem: () => {} };
+const { runSql } = await import('../js/runners/sql.js');
+await runSql('SELECT 1'); // sql.js is loaded now; PGlite would take a page without an address for a browser
+delete globalThis.window;
+const { startPg } = await import('../js/runners/pg-core.js');
+const { pgWork } = await import('../js/runners/pg-worker.js');
+const pgBase = process.env.PGLITE ? pathToFileURL(path.join(process.env.PGLITE, '/')).href : new URL('.', import.meta.resolve('@electric-sql/pglite')).href;
+
+const wish = process.argv.slice(2);
+const hit = (b) => !wish.length || wish.some((w) => (w.endsWith('*') ? b.lesson.startsWith(w.slice(0, -1)) : b.lesson === w));
+const blocks = JSON.parse(execFileSync('node', [path.join(root, 'tests/dump_courses.mjs')], { cwd: root, maxBuffer: 1 << 30 })).filter((b) => b.lang === 'sql' && hit(b));
+async function run(b, sql, check) {
+  const m = { db: b.db || 'practice', expect: check ? b.expect : null, probe: check ? b.probe || null : null };
+  if (!b.pg) return runSql(sql, m);
+  await startPg(pgBase, `${sql}\n${b.expect || ''}\n${(b.probe || []).join('\n')}`);
+  return pgWork({ sql, ...m });
 }
-const key = (rows, anyOrder) => { const x = rows.map((r) => JSON.stringify(r)); if (anyOrder) x.sort(); return JSON.stringify(x); };
-let fails = 0, ex = 0;
-const bad = (where, msg) => { fails++; console.log(where, msg); };
+let fails = 0;
+const bad = (b, ...text) => { fails += 1; console.log(`${b.course}/${b.lesson}#${b.i}`, ...text); };
 for (const b of blocks) {
-  const where = `${b.course}/${b.lesson}#${b.i} ${b.kind}`;
-  let got;
-  try { got = run(b.code); } catch (e) { bad(where, 'FAILED ' + e.message); continue; }
+  const r = await run(b, b.code, b.kind === 'exercise');
+  const rows = r.results?.at(-1)?.values;
   if (b.kind === 'sqlquiz') {
-    const ok = got && (b.mode === 'rows' ? got.length === Number(b.expect) : got.length > 0 && String(got[0][0]) === b.expect);
-    if (!ok) bad(where, `QUIZ ANSWER WRONG got ${JSON.stringify(got)} want ${b.expect}`);
-    continue;
+    if (r.error || !rows || (b.mode === 'rows' ? rows.length !== Number(b.expect) : String(rows[0]?.[0]) !== b.expect)) bad(b, 'QUIZ ANSWER', r.error || JSON.stringify(rows), 'should be', b.expect);
+  } else if (b.kind === 'example') {
+    if (r.error && !b.error && !/gives an error/.test(b.code)) bad(b, 'EXAMPLE', r.error);
+    else if (b.rows != null && rows?.length !== b.rows) bad(b, `EXAMPLE has ${rows?.length} rows, the text says ${b.rows}`);
+  } else {
+    if (r.error || !r.testOk) bad(b, 'ANSWER', r.error || r.note?.en);
+    if ((b.starter || '').trim()) { const s = await run(b, b.starter, true); if (!s.error && s.testOk) bad(b, 'STARTER PASSES'); }
   }
-  if (b.kind === 'example') {
-    if (!got && /\bselect\b/i.test(b.code) && !b.noresult) bad(where, 'NO RESULT');
-    if (b.rows != null && (!got || got.length !== b.rows)) bad(where, `ROWS ${got ? got.length : 'none'} but text says ${b.rows}`);
-    continue;
-  }
-  ex++;
-  let want;
-  try { want = run(b.expect); } catch (e) { bad(where, 'EXPECT FAILED ' + e.message); continue; }
-  if (!want) { bad(where, 'EXPECT GIVES NO RESULT'); continue; }
-  if (!want.length) bad(where, 'EXPECT IS EMPTY (0 rows)');
-  const anyOrder = !/order\s+by/i.test(b.expect);
-  if (!got || key(got, anyOrder) !== key(want, anyOrder)) bad(where, `MISMATCH got ${JSON.stringify(got)?.slice(0, 300)} want ${JSON.stringify(want).slice(0, 300)}`);
-  let st = null;
-  try { st = b.starter.trim() ? run(b.starter) : null; } catch { st = null; }
-  if (st && key(st, anyOrder) === key(want, anyOrder)) bad(where, 'STARTER PASSES');
 }
-console.log(`${blocks.length} sql blocks checked (${ex} exercises), ${fails} problems`);
+console.log(`${blocks.length} SQL blocks, ${fails} problems`);
 process.exit(fails ? 1 : 0);

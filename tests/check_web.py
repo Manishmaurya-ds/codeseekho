@@ -2,7 +2,7 @@
 import json, os, subprocess, sys
 from playwright.sync_api import sync_playwright
 BASE = sys.argv[1] if len(sys.argv) > 1 else 'http://127.0.0.1:8123'
-blocks = [b for b in json.loads(subprocess.check_output(['node', 'tests/dump_courses.mjs'])) if b['lang'] in ('html', 'css', 'js')]
+blocks = [b for b in json.loads(subprocess.check_output(['node', 'tests/dump_courses.mjs'])) if b['lang'] in ('html', 'css', 'js', 'ts', 'jsx')]
 # ONLY=css or ONLY=css/backgrounds,js/promises checks a subset
 if os.environ.get('ONLY'):
     keys = os.environ['ONLY'].split(',')
@@ -12,8 +12,8 @@ JS = """async (b) => {
   const norm = (s) => String(s ?? '').split('\\n').map((l) => l.replace(/\\s+$/, '')).join('\\n').replace(/\\n+$/, '');
   const go = async (code) => {
     const host = document.createElement('div'); document.body.append(host);
-    const showFrame = b.lang !== 'js' || !!b.html;
-    const r = await runWeb({ lang: b.lang, code, html: b.html, test: b.kind === 'exercise' ? b.test : null, showFrame, host, settle: b.kind === 'exercise' && b.lang === 'js' ? 350 : 0 });
+    const showFrame = !/^(js|ts)$/.test(b.lang) || !!b.html;
+    const r = await runWeb({ lang: b.lang, code, html: b.html, test: b.kind === 'exercise' ? b.test : null, types: b.kind === 'exercise' ? b.types : undefined, showFrame, host, settle: b.kind === 'exercise' && b.expect != null && /^(js|ts|jsx)$/.test(b.lang) ? 350 : 0 });
     host.remove();
     const errs = r.logs.filter((l) => l.level === 'error' && !l.text.startsWith('Assertion failed')).map((l) => l.text);
     let pass = null;
@@ -34,11 +34,11 @@ with sync_playwright() as p:
         def local(route):
             m = re.match(r'https://cdn\.jsdelivr\.net/npm/((?:@[^/]+/)?[^@/]+)@[^/]+/(.+)', route.request.url)
             f = m and os.path.join(os.environ['CDN'], 'node_modules', m[1], m[2])
-            route.fulfill(path=f, content_type='text/javascript') if f and os.path.exists(f) else route.abort()
-        page.route('https://cdn.jsdelivr.net/**', local)
+            route.fulfill(path=f, headers={'Access-Control-Allow-Origin': '*', 'Content-Type': 'text/css' if f.endswith('.css') else 'text/javascript'}) if f and os.path.exists(f) else route.abort()
+        page.context.route('https://cdn.jsdelivr.net/**', local)
     page.goto(BASE + '/tests/fakes/blank.html')
     N = int(os.environ.get('TABS', '8'))  # pages checked at the same time
-    html = [b for b in blocks if b['lang'] != 'js']; rest = [b for b in blocks if b['lang'] == 'js']
+    html = [b for b in blocks if b['lang'] in ('html', 'css')]; rest = [b for b in blocks if b['lang'] not in ('html', 'css')]
     groups = [html[i:i + N] for i in range(0, len(html), N)] + [[b] for b in rest]
     ALL = '(list) => Promise.all(list.map(' + JS + '))'
     for g in groups:
